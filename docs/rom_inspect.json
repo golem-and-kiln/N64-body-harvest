@@ -1,0 +1,87 @@
+{
+  "file": "<path/to/Nintedo> 64\\Body Harvest\\Body Harvest (U) [!].v64",
+  "filename": "Body Harvest (U) [!].v64",
+  "format": "v64 (byte-swapped)",
+  "rom_bytes": 12582912,
+  "rom_mb": 12.0,
+  "z64_sha1": "bbb6666f5014a473747ee4145f036d9fb25d7348",
+  "z64_md5": "3b8585ed03e8ddb89d7de456317545e7",
+  "title": "BODY HARVEST",
+  "game_id": "NBHE",
+  "revision": "1.0",
+  "entry_pc": "0x80000400",
+  "release": "0x00001448",
+  "clock_rate": "0x0000000F",
+  "pi_bsd_dom1": "0x80371240",
+  "crc1": "0x5326696F",
+  "crc2": "0xFE9A99C3",
+  "cic": "CIC-6102 / 7101",
+  "text_kb": 1428,
+  "prologs_nonleaf": 2301,
+  "jr_ra_count": 3331,
+  "compiler_guess": "IDO",
+  "markers": [
+    "MIO0(161)"
+  ],
+  "rsp_ucodes": [
+    "RSP Gfx ucode F3DEX         1.21 Yoshitaka Yasumoto Nintendo.",
+    "RSP Gfx ucode L3DEX         1.21 Yoshitaka Yasumoto Nintendo."
+  ],
+  "code_regions": [
+    {
+      "start": "0x001000",
+      "end": "0x02E800",
+      "size_kb": 182
+    },
+    {
+      "start": "0x040400",
+      "end": "0x061000",
+      "size_kb": 131
+    },
+    {
+      "start": "0x07F000",
+      "end": "0x14A800",
+      "size_kb": 814
+    },
+    {
+      "start": "0x158400",
+      "end": "0x175C00",
+      "size_kb": 118
+    },
+    {
+      "start": "0x18D800",
+      "end": "0x195C00",
+      "size_kb": 33
+    },
+    {
+      "start": "0x1EDC00",
+      "end": "0x1F9000",
+      "size_kb": 45
+    },
+    {
+      "start": "0x254400",
+      "end": "0x25E800",
+      "size_kb": 41
+    },
+    {
+      "start": "0x2B7000",
+      "end": "0x2C3000",
+      "size_kb": 48
+    },
+    {
+      "start": "0x318C00",
+      "end": "0x329000",
+      "size_kb": 65
+    },
+    {
+      "start": "0x486C00",
+      "end": "0x48A400",
+      "size_kb": 14
+    },
+    {
+      "start": "0x814400",
+      "end": "0x816800",
+      "size_kb": 9
+    }
+  ]
+}

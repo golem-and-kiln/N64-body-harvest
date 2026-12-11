@@ -1,0 +1,11 @@
+{
+  "mode": "semantic",
+  "platform": "n64",
+  "game": "Body Harvest",
+  "binary_id": "NBHE",
+  "verify_label": "Semantic C99 + Oracle",
+  "compiler": "clang -std=gnu99",
+  "target_compiler": "IDO",
+  "sdk_policy": "quarantined",
+  "oracle_repo": "../recomp"
+}
