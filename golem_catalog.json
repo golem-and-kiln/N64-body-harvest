@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "n64-body-harvest-u",
+  "gameKey": "body-harvest-u",
+  "displayTitle": "Body Harvest",
+  "platform": "n64",
+  "platformLabel": "Nintendo 64",
+  "releaseDate": "1998-10-20",
+  "releaseYear": "1998",
+  "developer": "DMA Design",
+  "publisher": "Midway Games",
+  "genre": "Action-adventure / Third-person shooter",
+  "summary": "Body Harvest is a 1998 open-environment action-adventure game developed by DMA Design for the Nintendo 64 following Adam Drake battling alien Harvesters across five historical eras.",
+  "libretroSystem": "Nintendo_-_Nintendo_64",
+  "libretroName": "Body Harvest (USA)",
+  "wikipediaSlug": "Body_Harvest",
+  "steamGridDbGameId": 36354
+}
