@@ -46,9 +46,9 @@
 - `bridge/` — Auto-generated ABI glue connecting C99 units to a local recompiler (no manual editing needed)
 - `pc-port/` — Native Windows C/C++ PC port source (`N64Recomp` + `RT64` + `SDL2` + `Golem Overlay`)
 
-## PC Port & Golem Play
+## PC Port & Golem
 
-Native Windows x64 PC port in [`pc-port/`](pc-port/) built on `N64Recomp` + `RSPRecomp` + `N64ModernRuntime` + `RT64` + `SDL2` + Golem Overlay (`F1` settings, Controller/Rumble Combo Pak, quicksave/load, modern/KB+M/classic bindings, menu mouse UX). Compiled builds and mods for **Golem Play** will be published via this repository's GitHub Releases (paired with your own legally dumped NTSC-U `.z64`/`.v64` ROM).
+Native Windows x64 PC port in [`pc-port/`](pc-port/) built on `N64Recomp` + `RSPRecomp` + `N64ModernRuntime` + `RT64` + `SDL2` + Golem Overlay (`F1` settings, Controller/Rumble Combo Pak, quicksave/load, modern/KB+M/classic bindings, menu mouse UX). Compiled builds and mods for **Golem** will be published via this repository's GitHub Releases (paired with your own legally dumped NTSC-U `.z64`/`.v64` ROM).
 
 ## Legal & Clean-Room Notice
 
