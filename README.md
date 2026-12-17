@@ -12,24 +12,13 @@
 
 ---
 
-**`bodyharvest64`** splits the clean vanilla decompilation and the native PC port / mods into two unmistakable top-level folders for **Body Harvest** (N64):
-
-| Folder | Purpose |
-|---|---|
-| **[`Kiln Decomp/`](Kiln%20Decomp/)** | Clean-room vanilla semantic C99 decompilation (`src/`, `include/`, `config/`, `docs/`, `bridge/`) &mdash; kept strictly separate from PC port changes and mods so researchers can inspect or appraise the vanilla decomp directly. |
-| **[`Golem PC Port/`](Golem%20PC%20Port/)** | Native PC port source, HAL, patches, CMake build configuration, and siloed `mods/` built with **Kiln** for **Golem**. |
-
-Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation live under **`Kiln Decomp/`**, while the native PC port source and mods live under **`Golem PC Port/`**.
-
 > **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
-- **C99 Source Units:** `246` clean files (`136,011` lines, `0` lint findings)
-- **Functions & Symbols:** `2,716` semantic C99 functions / `3,037` named symbols
-- **Recovered Types:** `1,736` structs / `11,693` named fields / `3,142` named globals
-
-## Subsystem Map (`Kiln Decomp/src/game/`)
+- 246 files totaling 136,011 lines of code
+- 2,716 functions with 3,037 symbols named
+- 1,736 structs, 11,693 fields, 3,142 globals
 
 | Folder | Files | Purpose |
 |---|---:|---|
@@ -45,10 +34,6 @@ Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, 
 | [`Kiln Decomp/src/game/render/`](Kiln%20Decomp/src/game/render/) | 37 | Scene rendering, particle emitters, lighting, and draw queues |
 | [`Kiln Decomp/src/game/vehicles/`](Kiln%20Decomp/src/game/vehicles/) | 15 | Vehicles subsystem routines and state |
 | [`Kiln Decomp/src/game/world/`](Kiln%20Decomp/src/game/world/) | 38 | World state, sound bank/save tasks, and channel management |
-
-## Golem PC Port Contents (`Golem PC Port/`)
-
-Native Windows x64 PC port source (port/, game/, patches/, CMakeLists.txt).
 
 ## Legal & Clean-Room Notice
 
