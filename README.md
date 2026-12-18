@@ -18,7 +18,7 @@
 
 ---
 
-> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
+> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`kiln_decomp/docs/GUIDE.md`)](kiln_decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
@@ -28,18 +28,18 @@
 
 | Folder | Files | Purpose |
 |---|---:|---|
-| [`Kiln Decomp/src/game/ai/`](Kiln%20Decomp/src/game/ai/) | 22 | Enemy/NPC behavior states, pathing, and encounter drops |
-| [`Kiln Decomp/src/game/audio/`](Kiln%20Decomp/src/game/audio/) | 9 | Sound banks, audio mixer channels, voice streams, and music playback |
-| [`Kiln Decomp/src/game/boot/`](Kiln%20Decomp/src/game/boot/) | 3 | Main loop, display setup, DMA, and scene submission |
-| [`Kiln Decomp/src/game/comms/`](Kiln%20Decomp/src/game/comms/) | 5 | Comms subsystem routines and state |
-| [`Kiln Decomp/src/game/core/`](Kiln%20Decomp/src/game/core/) | 17 | Core engine tasks, draw slots, overlays, and mesh submission |
-| [`Kiln Decomp/src/game/cutscene/`](Kiln%20Decomp/src/game/cutscene/) | 22 | Cutscene subsystem routines and state |
-| [`Kiln Decomp/src/game/eras/`](Kiln%20Decomp/src/game/eras/) | 41 | Eras subsystem routines and state |
-| [`Kiln Decomp/src/game/frontend/`](Kiln%20Decomp/src/game/frontend/) | 21 | Frontend subsystem routines and state |
-| [`Kiln Decomp/src/game/player/`](Kiln%20Decomp/src/game/player/) | 16 | Player state machine, actions, and movement physics |
-| [`Kiln Decomp/src/game/render/`](Kiln%20Decomp/src/game/render/) | 37 | Scene rendering, particle emitters, lighting, and draw queues |
-| [`Kiln Decomp/src/game/vehicles/`](Kiln%20Decomp/src/game/vehicles/) | 15 | Vehicles subsystem routines and state |
-| [`Kiln Decomp/src/game/world/`](Kiln%20Decomp/src/game/world/) | 38 | World state, sound bank/save tasks, and channel management |
+| [`kiln_decomp/src/game/ai/`](kiln_decomp/src/game/ai/) | 22 | Enemy/NPC behavior states, pathing, and encounter drops |
+| [`kiln_decomp/src/game/audio/`](kiln_decomp/src/game/audio/) | 9 | Sound banks, audio mixer channels, voice streams, and music playback |
+| [`kiln_decomp/src/game/boot/`](kiln_decomp/src/game/boot/) | 3 | Main loop, display setup, DMA, and scene submission |
+| [`kiln_decomp/src/game/comms/`](kiln_decomp/src/game/comms/) | 5 | Comms subsystem routines and state |
+| [`kiln_decomp/src/game/core/`](kiln_decomp/src/game/core/) | 17 | Core engine tasks, draw slots, overlays, and mesh submission |
+| [`kiln_decomp/src/game/cutscene/`](kiln_decomp/src/game/cutscene/) | 22 | Cutscene subsystem routines and state |
+| [`kiln_decomp/src/game/eras/`](kiln_decomp/src/game/eras/) | 41 | Eras subsystem routines and state |
+| [`kiln_decomp/src/game/frontend/`](kiln_decomp/src/game/frontend/) | 21 | Frontend subsystem routines and state |
+| [`kiln_decomp/src/game/player/`](kiln_decomp/src/game/player/) | 16 | Player state machine, actions, and movement physics |
+| [`kiln_decomp/src/game/render/`](kiln_decomp/src/game/render/) | 37 | Scene rendering, particle emitters, lighting, and draw queues |
+| [`kiln_decomp/src/game/vehicles/`](kiln_decomp/src/game/vehicles/) | 15 | Vehicles subsystem routines and state |
+| [`kiln_decomp/src/game/world/`](kiln_decomp/src/game/world/) | 38 | World state, sound bank/save tasks, and channel management |
 
 ## Legal & Clean-Room Notice
 
