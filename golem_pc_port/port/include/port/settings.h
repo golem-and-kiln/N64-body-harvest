@@ -25,6 +25,7 @@ typedef struct {
     int msaa;                /* 1, 2, 4, 8 */
     int texture_filter;      /* 0 = Smooth, 1 = Sharp */
     float sharpen;           /* 0.0 .. 1.0 */
+    float fov;               /* Vertical FOV in degrees (45..90, default 60.0f) */
 } BhVideoSettings;
 
 typedef struct {

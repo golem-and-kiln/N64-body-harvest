@@ -14,12 +14,14 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <memory>
 #include <mutex>
 #include <span>
 #include <string>
+#include <unordered_map>
 
 namespace {
 std::mutex g_vs_mutex;
@@ -31,7 +33,82 @@ std::atomic<uint64_t> g_frame_count{0};
 std::atomic<uint32_t> g_screen_updates{0};
 std::atomic<uint32_t> g_screen_fb{0};
 std::atomic<int> g_chosen_api_enum{0}; /* 0=Vulkan, 1=D3D12, 2=Auto */
+std::atomic<float> g_user_fov{60.0f};
+std::unordered_map<RT64::GBI *, RT64::GBIFunction> g_orig_mtx_map;
+RT64::GBI *g_active_gbi = nullptr;
 HWND g_active_hwnd = nullptr;
+
+static void bh_fov_scale_mtx(RT64::State *state, RT64::DisplayList **dl, uint8_t opcode) {
+    auto it = g_orig_mtx_map.find(g_active_gbi);
+    if (it == g_orig_mtx_map.end() || !it->second) return;
+    RT64::GBIFunction orig_fn = it->second;
+
+    const float user_fov = g_user_fov.load(std::memory_order_relaxed);
+    const bool is_proj = (opcode == 0xDAu)
+        ? (((*dl)->p0(0, 8) & 0x04u) != 0u)
+        : (((*dl)->p0(16, 8) & 0x01u) != 0u);
+    if (!is_proj || std::fabs(user_fov - 60.0f) < 0.05f || !state->RDRAM) {
+        orig_fn(state, dl);
+        return;
+    }
+
+    const uint32_t addr = state->rsp->fromSegmentedMasked((*dl)->w1);
+    if (addr > 0x00800000u - sizeof(RT64::FixedMatrix)) {
+        orig_fn(state, dl);
+        return;
+    }
+
+    auto *fm = reinterpret_cast<RT64::FixedMatrix *>(state->fromRDRAM(addr));
+    auto read_m = [fm](int i, int j) -> float {
+        const int xj = j ^ 1;
+        const uint32_t w = (uint32_t(uint16_t(fm->integer[i][xj])) << 16) | fm->frac[i][xj];
+        return int32_t(w) / 65536.0f;
+    };
+    const float m00 = read_m(0, 0);
+    const float m11 = read_m(1, 1);
+    const float m23 = read_m(2, 3);
+    const float m33 = read_m(3, 3);
+    if (std::fabs(m33) >= 0.05f || m23 >= -0.25f || m00 <= 0.05f || m11 <= 0.05f) {
+        orig_fn(state, dl);
+        return;
+    }
+
+    constexpr float kDegToRad = 3.14159265358979323846f / 180.0f;
+    const float k = std::tan(30.0f * kDegToRad) / std::tan(user_fov * 0.5f * kDegToRad);
+    RT64::FixedMatrix backup = *fm;
+    auto write_m = [fm](int i, int j, float v) {
+        const int xj = j ^ 1;
+        const int32_t fx = static_cast<int32_t>(std::lround(v * 65536.0f));
+        fm->integer[i][xj] = static_cast<int16_t>((fx >> 16) & 0xFFFF);
+        fm->frac[i][xj] = static_cast<uint16_t>(fx & 0xFFFF);
+    };
+    write_m(0, 0, m00 * k);
+    write_m(1, 1, m11 * k);
+    orig_fn(state, dl);
+    *fm = backup;
+}
+
+static void bh_fov_mtx_f3d(RT64::State *state, RT64::DisplayList **dl) {
+    bh_fov_scale_mtx(state, dl, 0x01u);
+}
+
+static void bh_fov_mtx_f3dex2(RT64::State *state, RT64::DisplayList **dl) {
+    bh_fov_scale_mtx(state, dl, 0xDAu);
+}
+
+static void bh_install_fov_hook(RT64::GBI *gbi) {
+    g_active_gbi = gbi;
+    if (!gbi) return;
+    if (gbi->ucode == RT64::GBIUCode::F3DEX2) {
+        if (gbi->map[0xDA] && gbi->map[0xDA] != &bh_fov_mtx_f3dex2) {
+            g_orig_mtx_map[gbi] = gbi->map[0xDA];
+            gbi->map[0xDA] = &bh_fov_mtx_f3dex2;
+        }
+    } else if (gbi->map[0x01] && gbi->map[0x01] != &bh_fov_mtx_f3d) {
+        g_orig_mtx_map[gbi] = gbi->map[0x01];
+        gbi->map[0x01] = &bh_fov_mtx_f3d;
+    }
+}
 
 static uint8_t s_dmem[0x1000]{};
 static uint8_t s_imem[0x1000]{};
@@ -259,6 +336,7 @@ public:
         if (!app_->interpreter->hleGBI) {
             return;
         }
+        bh_install_fov_hook(app_->interpreter->hleGBI);
         g_dl_count.fetch_add(1);
         const uint32_t dl_addr = static_cast<uint32_t>(task->t.data_ptr) & 0x00FFFFFFu;
         app_->processDisplayLists(rdram_, dl_addr, 0u, true);
@@ -304,9 +382,13 @@ private:
 
 void BhRenderer_SetVideoSettings(const BhVideoSettings *vs) {
     if (!vs) return;
-    std::lock_guard<std::mutex> lock(g_vs_mutex);
-    g_vs = *vs;
-    g_vs_set = true;
+    {
+        std::lock_guard<std::mutex> lock(g_vs_mutex);
+        g_vs = *vs;
+        g_vs_set = true;
+    }
+    g_user_fov.store(std::clamp((vs->fov >= 45.0f && vs->fov <= 90.0f) ? vs->fov : 60.0f, 45.0f, 90.0f),
+                     std::memory_order_relaxed);
 }
 
 void BhRenderer_SetDataDir(const char *dir) {

@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -157,9 +158,103 @@ static void resolve_userdata_paths(const char *argv0) {
     port_ensure_dir(g_rt64_dir.c_str());
 }
 
+static std::filesystem::path resolve_exe_dir_path(const char *argv0) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+#ifdef _WIN32
+    wchar_t exe_buf[4096]{};
+    DWORD n = GetModuleFileNameW(nullptr, exe_buf, 4095);
+    if (n > 0 && n < 4095) {
+        exe_buf[n] = L'\0';
+        return fs::path(exe_buf).parent_path();
+    }
+#endif
+    if (argv0 && argv0[0]) {
+        fs::path exe = fs::weakly_canonical(fs::path(reinterpret_cast<const char8_t *>(argv0)), ec);
+        if (ec || exe.empty()) {
+            ec.clear();
+            exe = fs::absolute(fs::path(argv0), ec);
+        }
+        if (!ec && exe.has_parent_path()) {
+            return exe.parent_path();
+        }
+    }
+    return fs::current_path(ec);
+}
+
+static void append_drop_rom_here_candidates(const std::filesystem::path &exe_dir,
+                                            const std::filesystem::path &port_root,
+                                            std::vector<std::filesystem::path> &candidates) {
+    namespace fs = std::filesystem;
+    std::vector<fs::path> search_dirs;
+    auto add_dir = [&](const fs::path &base) {
+        if (base.empty()) return;
+        std::error_code ec;
+        fs::path dir = base / "drop rom here";
+        fs::path norm = fs::weakly_canonical(dir, ec);
+        if (ec || norm.empty()) {
+            norm = dir.lexically_normal();
+        }
+        for (const fs::path &existing : search_dirs) {
+            if (existing == norm) return;
+        }
+        search_dirs.push_back(std::move(norm));
+    };
+    add_dir(exe_dir);
+    add_dir(port_root);
+
+    for (const fs::path &dir : search_dirs) {
+        std::error_code ec;
+        if (!fs::exists(dir, ec) || ec || !fs::is_directory(dir, ec) || ec) {
+            continue;
+        }
+        std::vector<fs::path> found;
+        for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec);
+             !ec && it != fs::directory_iterator();
+             it.increment(ec)) {
+            std::error_code file_ec;
+            const fs::path p = it->path();
+            if (!fs::is_regular_file(p, file_ec) || file_ec) {
+                continue;
+            }
+            const auto fname_u8 = p.filename().u8string();
+            if (fname_u8.empty() || fname_u8[0] == u8'.') {
+                continue;
+            }
+            const auto ext_u8 = p.extension().u8string();
+            std::string ext(reinterpret_cast<const char *>(ext_u8.data()), ext_u8.size());
+            for (char &c : ext) {
+                c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            }
+            if (ext == ".z64" || ext == ".v64" || ext == ".n64") {
+                found.push_back(p);
+            }
+        }
+        std::sort(found.begin(), found.end(), [](const fs::path &a, const fs::path &b) {
+            const auto au8 = a.filename().u8string();
+            const auto bu8 = b.filename().u8string();
+            std::string sa(reinterpret_cast<const char *>(au8.data()), au8.size());
+            std::string sb(reinterpret_cast<const char *>(bu8.data()), bu8.size());
+            for (char &c : sa) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            for (char &c : sb) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            if (sa != sb) return sa < sb;
+            return au8 < bu8;
+        });
+        candidates.insert(candidates.end(), found.begin(), found.end());
+    }
+}
+
 static bool load_and_byteswap_rom_readonly(const char *path, std::vector<uint8_t> &out_z64, uint64_t &out_hash) {
     if (!path || !path[0]) return false;
-    FILE *f = fopen(path, "rb");
+    FILE *f = nullptr;
+#ifdef _WIN32
+    f = _wfopen(std::filesystem::path(reinterpret_cast<const char8_t *>(path)).c_str(), L"rb");
+    if (!f) {
+        f = _wfopen(std::filesystem::path(path).c_str(), L"rb");
+    }
+#else
+    f = fopen(path, "rb");
+#endif
     if (!f) {
         fprintf(stderr, "[ROM] Cannot open read-only ROM '%s'\n", path);
         return false;
@@ -833,21 +928,40 @@ int main(int argc, char **argv) {
     const char *rom_path = g_cli_rom_override.empty() ? g_settings.rom_path : g_cli_rom_override.c_str();
     std::vector<uint8_t> rom_bytes;
     uint64_t rom_hash = 0;
-    bool rom_loaded = load_and_byteswap_rom_readonly(rom_path, rom_bytes, rom_hash);
+    bool rom_loaded = (rom_path && rom_path[0]) && load_and_byteswap_rom_readonly(rom_path, rom_bytes, rom_hash);
     if (!rom_loaded && g_cli_rom_override.empty()) {
         namespace fs = std::filesystem;
-        const fs::path rel_n64 = fs::path(reinterpret_cast<const char8_t *>(g_userdata_dir.c_str())) / ".." / ".." / ".." / "roms" / "n64";
+        std::vector<fs::path> candidates;
+        const fs::path exe_dir = resolve_exe_dir_path(argc > 0 ? argv[0] : nullptr);
+        fs::path port_root = fs::path(reinterpret_cast<const char8_t *>(g_userdata_dir.c_str())).parent_path();
+        if (exe_dir.filename() == "out" || exe_dir.filename() == "OUT") {
+            port_root = exe_dir.parent_path();
+        }
+        append_drop_rom_here_candidates(exe_dir, port_root, candidates);
+        const char *default_rom = port_default_rom_path();
+        if (default_rom && default_rom[0] && (!rom_path || strcmp(default_rom, rom_path) != 0)) {
+            candidates.emplace_back(reinterpret_cast<const char8_t *>(default_rom));
+        }
+        const fs::path rel_n64 = port_root / ".." / ".." / "roms" / "n64";
         static const char *const kNames[] = {
             "Body Harvest (U) [!].v64",
             "Body Harvest (U) [!].z64",
             "Body Harvest (U) [!].n64",
         };
         for (const char *name : kNames) {
+            candidates.push_back(rel_n64 / name);
+        }
+        for (const fs::path &raw_cand : candidates) {
             std::error_code ec;
-            fs::path cand = fs::weakly_canonical(rel_n64 / name, ec);
-            if (ec || !fs::exists(cand, ec)) continue;
+            fs::path cand = fs::weakly_canonical(raw_cand, ec);
+            if (ec || cand.empty()) {
+                cand = raw_cand.lexically_normal();
+            }
+            ec.clear();
+            if (!fs::exists(cand, ec) || ec) continue;
             auto u8 = cand.u8string();
             std::string s(reinterpret_cast<const char *>(u8.data()), u8.size());
+            if (rom_path && s == rom_path) continue;
             if (load_and_byteswap_rom_readonly(s.c_str(), rom_bytes, rom_hash)) {
                 snprintf(g_settings.rom_path, sizeof(g_settings.rom_path), "%s", s.c_str());
                 port_settings_save(g_settings_path.c_str(), &g_settings);
@@ -857,6 +971,9 @@ int main(int argc, char **argv) {
         }
     }
     if (!rom_loaded) {
+        fprintf(stderr,
+                "[FATAL] Failed to open read-only N64 ROM (%s). Drop your retail N64 ROM (.z64/.v64/.n64) into 'drop rom here', pass --rom <path>, or launch via Golem.\n",
+                (rom_path && rom_path[0]) ? rom_path : "<none>");
         return 2;
     }
     recomp::set_rom_contents(std::move(rom_bytes));

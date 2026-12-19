@@ -281,8 +281,12 @@ void sync_state_from_port(BhPortSettings *settings,
     d.msaa = settings->video.msaa;
     d.widescreen = settings->video.widescreen;
     d.has_widescreen_hud_option = false;
-    d.has_fov = false;
-    d.show_hfov_calc = false;
+    d.fov = (settings->video.fov >= 45.0f && settings->video.fov <= 90.0f) ? settings->video.fov : 60.0f;
+    d.fov_min = 45.0f;
+    d.fov_max = 90.0f;
+    d.fov_default = 60.0f;
+    d.has_fov = true;
+    d.show_hfov_calc = true;
     d.enhanced_visuals = settings->video.enhanced_visuals;
     d.enhanced_visuals_label = "Enhanced Visuals (32-bit Color / Hi-Res)";
     d.vsync = settings->video.vsync;
@@ -497,6 +501,7 @@ void sync_state_back_to_port(BhPortSettings *settings) {
     settings->video.fps_cap = d.fps_cap;
     settings->video.texture_filter = d.texture_filter;
     settings->video.sharpen = d.sharpen;
+    settings->video.fov = (d.fov >= 45.0f && d.fov <= 90.0f) ? d.fov : 60.0f;
 
     const auto &a = g_state.audio;
     settings->audio.master_volume = a.master_volume;

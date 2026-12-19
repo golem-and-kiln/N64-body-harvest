@@ -15,7 +15,7 @@
 #endif
 
 const char *port_default_rom_path(void) {
-    return "<path/to/Body> Harvest (U) [!].v64";
+    return "R:\\Golem\\roms\\n64\\Body Harvest (U) [!].v64";
 }
 
 void port_ensure_dir(const char *dir_path) {
@@ -57,6 +57,7 @@ void port_settings_default(BhPortSettings *out) {
     out->video.msaa = 1;
     out->video.texture_filter = 0;
     out->video.sharpen = 0.25f;
+    out->video.fov = 60.0f;
 
     out->audio.master_volume = 80;
     out->audio.mute = false;
@@ -161,6 +162,13 @@ bool port_settings_load(const char *path, BhPortSettings *out) {
         }
         cJSON *sh = cJSON_GetObjectItemCaseSensitive(disp, "sharpen");
         if (cJSON_IsNumber(sh)) out->video.sharpen = (float)sh->valuedouble;
+        cJSON *fv = cJSON_GetObjectItemCaseSensitive(disp, "fov");
+        if (cJSON_IsNumber(fv)) {
+            float f = (float)fv->valuedouble;
+            if (f < 45.0f) f = 45.0f;
+            if (f > 90.0f) f = 90.0f;
+            out->video.fov = f;
+        }
     }
 
     cJSON *aud = cJSON_GetObjectItemCaseSensitive(root, "audio");
@@ -277,6 +285,7 @@ bool port_settings_save(const char *path, const BhPortSettings *in) {
     cJSON_AddNumberToObject(disp, "native_msaa", in->video.msaa);
     cJSON_AddStringToObject(disp, "scaling", (in->video.texture_filter == 1) ? "sharp" : "smooth");
     cJSON_AddNumberToObject(disp, "sharpen", in->video.sharpen);
+    cJSON_AddNumberToObject(disp, "fov", (double)((int)(in->video.fov * 10.0f + 0.5f)) / 10.0);
 
     cJSON *aud = cJSON_AddObjectToObject(root, "audio");
     cJSON_AddNumberToObject(aud, "volume", in->audio.master_volume);
