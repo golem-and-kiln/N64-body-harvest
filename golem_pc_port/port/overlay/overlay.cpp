@@ -353,13 +353,13 @@ void sync_state_from_port(BhPortSettings *settings,
         }
     } else {
         c.controller_mapping_title = "Modern Twin-Stick Mapping";
-        c.mapping_bullets.push_back("Left Stick: Move  |  Right Stick: C-Buttons / Camera Strafe & Pitch");
-        c.mapping_bullets.push_back("RT: Z Trigger (Fire)  |  LT: R Shoulder (Manual Aim)  |  LB: L (Swap)");
-        c.mapping_bullets.push_back("A: A Button (Jump/Action)  |  B: B Button  |  D-Pad: D-Pad  |  Start: Start");
+        c.mapping_bullets.push_back("Left Stick: Decoupled Move/Strafe (Menu D-Pad)  |  Right Stick: Full 360/Pitch Camera");
+        c.mapping_bullets.push_back("RT: Fire (Z)  |  LT: Manual Aim (R)  |  LB: L  |  R3: Recenter Camera");
+        c.mapping_bullets.push_back("A: Action/Gas  |  B: Brake/Cancel  |  X: C-Down  |  Y: C-Up  |  D-Pad: D-Pad  |  Start: Pause");
     }
     c.mkb_mapping_bullets.clear();
-    c.mkb_mapping_bullets.push_back("WASD: Analog Stick  |  Arrow Keys: D-Pad  |  Enter: A + Start");
-    c.mkb_mapping_bullets.push_back("Space: Jump (A)  |  F: Secondary (B)  |  LMB: Fire (Z)  |  RMB: Aim (R)");
+    c.mkb_mapping_bullets.push_back("WASD: Move/Strafe (W/S Gas/Brake in Vehicles)  |  Mouse: 1:1 Look  |  Wheel: D-Pad Up/Down");
+    c.mkb_mapping_bullets.push_back("LMB: Fire (Z)  |  RMB: Manual Aim (R)  |  F/E: Use/C-Down  |  Q: L  |  V/Tab: C-Up  |  R/MMB: Recenter");
 
     int cap_idx = -1;
     bool capturing = BhControls_IsCapturing(&cap_idx);
@@ -390,6 +390,8 @@ void sync_state_from_port(BhPortSettings *settings,
     if (xb.rb) lp.buttons_mask |= (1u << 5);
     if (xb.back_select) lp.buttons_mask |= (1u << 6);
     if (xb.start) lp.buttons_mask |= (1u << 7);
+    if (xb.l3) lp.buttons_mask |= (1u << 8);
+    if (xb.r3) lp.buttons_mask |= (1u << 9);
     if (xb.dpad_up) lp.buttons_mask |= (1u << 10);
     if (xb.dpad_down) lp.buttons_mask |= (1u << 11);
     if (xb.dpad_left) lp.buttons_mask |= (1u << 12);
@@ -402,10 +404,10 @@ void sync_state_from_port(BhPortSettings *settings,
     /* Hotkeys */
     if (g_state.hotkeys.entries.empty()) {
         g_state.hotkeys.entries = {
-            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1",  "F1",  false},
-            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5",  "F5",  false},
-            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8",  "F8",  false},
-            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9",  "F9",  false},
+            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1 / Select+Start", "F1 / Select+Start", false},
+            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5 / Select+R1",    "F5 / Select+R1",    false},
+            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8 / Select+R3",    "F8 / Select+R3",    false},
+            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9 / Select+L1",    "F9 / Select+L1",    false},
             {"fullscreen", "Toggle Fullscreen", "Switch Windowed / Borderless",         "F11", "F11", false},
         };
         if (GolemOverlay_IsBugReportingEnabled()) {

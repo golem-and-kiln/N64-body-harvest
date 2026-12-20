@@ -140,6 +140,14 @@ typedef struct {
 } BhRawControllerSnapshot;
 
 typedef struct {
+    float yaw_vel;
+    float pitch_vel;
+    float accel_ramp;
+    float last_dir_x;
+    float last_dir_y;
+} BhTwinStickCamState;
+
+typedef struct {
     float move_x;
     float move_y;
     float right_stick_x;
@@ -159,6 +167,7 @@ typedef struct {
     bool objectives_edge;
     bool menu_accept_edge;
     bool menu_back_edge;
+    bool recenter_edge;
     bool mouse_lmb_held;
     bool mouse_rmb_held;
     int weapon_cycle_delta;
@@ -186,6 +195,31 @@ uint8_t BhControls_ParseBindSourceType(const char *str);
 void BhControls_FormatBinding(const BhCustomBinding *b, char *buf, int buf_size);
 
 float BhControls_ComputeEffectiveMouseSens(float base_sensitivity, bool aiming);
+void BhControls_ApplyRadialDeadzone(float x, float y, float deadzone, float *out_x, float *out_y);
+void BhControls_StepTwinStickCameraVel(float rx,
+                                       float ry,
+                                       float sensitivity,
+                                       bool aiming,
+                                       float zoom,
+                                       bool invert_x,
+                                       bool invert_y,
+                                       float dt_scale,
+                                       BhTwinStickCamState *state,
+                                       float *out_yaw_vel,
+                                       float *out_pitch_vel);
+bool BhControls_ShouldCaptureRelativeMouse(BhControlProfile profile,
+                                           bool overlay_open,
+                                           bool window_focused,
+                                           bool in_gameplay,
+                                           bool in_any_menu);
+void BhControls_OnGameplayResume(void);
+bool BhControls_ConsumeRecenterEdge(void);
+void BhControls_SetVehicleDrivingMode(bool in_ground_vehicle);
+bool BhControls_IsVehicleDrivingMode(void);
+bool BhControls_MapXboxToN64WithMenu(const BhXboxInput *in,
+                                     const BhControlConfig *cfg,
+                                     bool menu_mode,
+                                     BhN64Pad *out);
 void BhControls_MapXboxToN64(const BhXboxInput *in, const BhControlConfig *cfg, BhN64Pad *out);
 void BhControls_MapCustomToN64(const BhRawControllerSnapshot *raw, const BhControlConfig *cfg, BhN64Pad *out);
 
@@ -209,6 +243,9 @@ void BhControls_PeekModernInput(BhModernInputState *out);
 void BhControls_ConsumeModernInput(BhModernInputState *out);
 bool BhControls_HasAnyConnectedController(void);
 bool BhControls_CheckQuickMenuChord(void);
+bool BhControls_CheckFastForwardChord(void);
+bool BhControls_CheckSaveStateChord(void);
+bool BhControls_CheckLoadStateChord(void);
 void BhControls_PromoteControllerByInstanceId(int instance_id);
 void BhControls_GetControllerName(int port, char *buf, int buf_size);
 void BhControls_SetRumble(int port, float low_freq, float high_freq, uint32_t duration_ms);

@@ -282,12 +282,136 @@ float BhControls_ComputeEffectiveMouseSens(float base_sensitivity, bool aiming) 
     return aiming ? (s * 0.80f) : s;
 }
 
-void BhControls_MapXboxToN64(const BhXboxInput *in,
-                              const BhControlConfig *cfg,
-                              BhN64Pad *out) {
-    if (!out) return;
+void BhControls_ApplyRadialDeadzone(float x, float y, float deadzone, float *out_x, float *out_y) {
+    float cx = clampf_unit(x);
+    float cy = clampf_unit(y);
+    float dz = (deadzone >= 0.0f && deadzone < 0.90f) ? deadzone : 0.15f;
+    float mag = hypotf(cx, cy);
+    if (mag <= dz || mag <= 1e-6f) {
+        if (out_x) *out_x = 0.0f;
+        if (out_y) *out_y = 0.0f;
+        return;
+    }
+    const float kOuterCap = 0.96f;
+    float span = kOuterCap - dz;
+    float norm = (span > 1e-5f) ? ((mag - dz) / span) : 1.0f;
+    if (norm > 1.0f) norm = 1.0f;
+    float scale = norm / mag;
+    if (out_x) *out_x = cx * scale;
+    if (out_y) *out_y = cy * scale;
+}
+
+void BhControls_StepTwinStickCameraVel(float rx,
+                                       float ry,
+                                       float sensitivity,
+                                       bool aiming,
+                                       float zoom,
+                                       bool invert_x,
+                                       bool invert_y,
+                                       float dt_scale,
+                                       BhTwinStickCamState *state,
+                                       float *out_yaw_vel,
+                                       float *out_pitch_vel) {
+    if (!state) {
+        if (out_yaw_vel) *out_yaw_vel = 0.0f;
+        if (out_pitch_vel) *out_pitch_vel = 0.0f;
+        return;
+    }
+
+    const float kBaseYawRadPerTick   = 0.095f; /* ~163 deg/s at 1.0x before rim boost (30 Hz) */
+    const float kBasePitchRadPerTick = 0.062f; /* ~107 deg/s at 1.0x before rim boost (30 Hz) */
+    const float kMaxYawRadPerTick    = 0.240f;
+    const float kMaxPitchRadPerTick  = 0.160f;
+    const float kAccelThreshold      = 0.72f;
+    const float kAccelRampPerTick    = 0.085f;
+    const float kAccelDecay          = 0.70f;
+    const float kAccelMaxBoost       = 0.70f;
+
+    float dts = dt_scale;
+    if (dts < 0.25f) dts = 0.25f;
+    if (dts > 2.0f) dts = 2.0f;
+
+    float sens = sensitivity;
+    if (sens < 0.20f) sens = 0.20f;
+    if (sens > 3.00f) sens = 3.00f;
+
+    float inv_zoom = (zoom > 1.0f) ? (1.0f / zoom) : 1.0f;
+    float ads_scale = aiming ? (0.55f * inv_zoom) : 1.0f;
+
+    float mag = hypotf(rx, ry);
+    if (mag > 1.0f) mag = 1.0f;
+
+    if (mag > 0.001f) {
+        const float dir_x = rx / mag;
+        const float dir_y = ry / mag;
+        const float curved = 0.25f * mag + 0.75f * mag * mag * mag;
+        const float dot = dir_x * state->last_dir_x + dir_y * state->last_dir_y;
+
+        if (!aiming && mag >= kAccelThreshold && (dot > 0.5f || state->accel_ramp <= 0.0001f)) {
+            const float rim = (mag - kAccelThreshold) / (1.0f - kAccelThreshold);
+            state->accel_ramp += kAccelRampPerTick * dts * (0.4f + 0.6f * rim);
+            if (state->accel_ramp > 1.0f) state->accel_ramp = 1.0f;
+        } else if (dot < 0.0f) {
+            state->accel_ramp = 0.0f;
+        } else {
+            state->accel_ramp *= powf(kAccelDecay, dts);
+            if (state->accel_ramp < 0.01f) state->accel_ramp = 0.0f;
+        }
+
+        const float t = state->accel_ramp;
+        const float boost = aiming ? 1.0f : (1.0f + kAccelMaxBoost * (t * t * (3.0f - 2.0f * t)));
+        const float x_sign = invert_x ? -1.0f : 1.0f;
+        const float y_sign = invert_y ? -1.0f : 1.0f;
+
+        float target_yaw = x_sign * dir_x * curved * boost * sens * ads_scale * kBaseYawRadPerTick;
+        if (target_yaw > kMaxYawRadPerTick) target_yaw = kMaxYawRadPerTick;
+        if (target_yaw < -kMaxYawRadPerTick) target_yaw = -kMaxYawRadPerTick;
+
+        float target_pitch = y_sign * dir_y * curved * boost * sens * ads_scale * kBasePitchRadPerTick;
+        if (target_pitch > kMaxPitchRadPerTick) target_pitch = kMaxPitchRadPerTick;
+        if (target_pitch < -kMaxPitchRadPerTick) target_pitch = -kMaxPitchRadPerTick;
+
+        const float yaw_alpha = (state->yaw_vel * target_yaw < 0.0f) ? 0.72f : 0.52f;
+        const float pitch_alpha = (state->pitch_vel * target_pitch < 0.0f) ? 0.72f : 0.52f;
+
+        state->yaw_vel += (target_yaw - state->yaw_vel) * yaw_alpha;
+        state->pitch_vel += (target_pitch - state->pitch_vel) * pitch_alpha;
+        state->last_dir_x = dir_x;
+        state->last_dir_y = dir_y;
+    } else {
+        state->accel_ramp = 0.0f;
+        state->last_dir_x = 0.0f;
+        state->last_dir_y = 0.0f;
+        const float rel = powf(0.50f, dts);
+        state->yaw_vel *= rel;
+        if (fabsf(state->yaw_vel) < 0.0008f) state->yaw_vel = 0.0f;
+        state->pitch_vel *= rel;
+        if (fabsf(state->pitch_vel) < 0.0008f) state->pitch_vel = 0.0f;
+    }
+
+    if (out_yaw_vel) *out_yaw_vel = state->yaw_vel * dts;
+    if (out_pitch_vel) *out_pitch_vel = state->pitch_vel * dts;
+}
+
+bool BhControls_ShouldCaptureRelativeMouse(BhControlProfile profile,
+                                           bool overlay_open,
+                                           bool window_focused,
+                                           bool in_gameplay,
+                                           bool in_any_menu) {
+    return (profile == BH_PROFILE_MOUSE_KEYBOARD)
+        && !overlay_open
+        && window_focused
+        && in_gameplay
+        && !in_any_menu;
+}
+
+bool BhControls_MapXboxToN64WithMenu(const BhXboxInput *in,
+                                     const BhControlConfig *cfg,
+                                     bool menu_mode,
+                                     BhN64Pad *out) {
+    if (!out) return false;
     memset(out, 0, sizeof(*out));
-    if (!in) return;
+    if (!in) return false;
 
     BhControlConfig local_cfg;
     if (!cfg) {
@@ -299,32 +423,48 @@ void BhControls_MapXboxToN64(const BhXboxInput *in,
     if (cfg->classic_controls) {
         prof = BH_PROFILE_CLASSIC;
     }
-    float dz = (cfg->stick_deadzone >= 0.0f && cfg->stick_deadzone < 0.95f) ? cfg->stick_deadzone : 0.15f;
+    float dz = (cfg->stick_deadzone >= 0.0f && cfg->stick_deadzone < 0.90f) ? cfg->stick_deadzone : 0.15f;
+    float tt = (cfg->trigger_threshold >= 0.0f && cfg->trigger_threshold < 0.95f) ? cfg->trigger_threshold : 0.25f;
 
     if (prof == BH_PROFILE_MODERN) {
+        float lsx = 0.0f, lsy = 0.0f;
+        BhControls_ApplyRadialDeadzone(in->lx, in->ly, dz, &lsx, &lsy);
+        int isx = (int)lroundf(lsx * (float)BH_N64_STICK_MAX);
+        int isy = (int)lroundf(lsy * (float)BH_N64_STICK_MAX);
+        if (isx > BH_N64_STICK_MAX) isx = BH_N64_STICK_MAX;
+        if (isx < -BH_N64_STICK_MAX) isx = -BH_N64_STICK_MAX;
+        if (isy > BH_N64_STICK_MAX) isy = BH_N64_STICK_MAX;
+        if (isy < -BH_N64_STICK_MAX) isy = -BH_N64_STICK_MAX;
+        out->stick_x = (int8_t)isx;
+        out->stick_y = (int8_t)isy;
+
         uint16_t btns = 0;
-        if (in->a)     btns |= BH_N64_A;
-        if (in->b)     btns |= BH_N64_B;
-        if (in->start) btns |= BH_N64_START;
-        if (in->rt >= cfg->trigger_threshold) btns |= BH_N64_Z;
-        if (in->lt >= cfg->trigger_threshold) btns |= BH_N64_R;
-        if (in->lb)    btns |= BH_N64_L;
         if (in->dpad_up)    btns |= BH_N64_DPAD_UP;
         if (in->dpad_down)  btns |= BH_N64_DPAD_DOWN;
         if (in->dpad_left)  btns |= BH_N64_DPAD_LEFT;
         if (in->dpad_right) btns |= BH_N64_DPAD_RIGHT;
-        float c_thresh = (cfg->c_stick_threshold > 0.0f) ? cfg->c_stick_threshold : 0.45f;
-        float rx = cfg->invert_look_x ? -in->rx : in->rx;
-        float ry = cfg->invert_look_y ? -in->ry : in->ry;
-        if (rx >= c_thresh)  btns |= BH_N64_C_RIGHT;
-        if (rx <= -c_thresh) btns |= BH_N64_C_LEFT;
-        if (ry >= c_thresh)  btns |= BH_N64_C_UP;
-        if (ry <= -c_thresh) btns |= BH_N64_C_DOWN;
-        out->stick_x = scale_stick_component(clampf_unit(in->lx), dz);
-        out->stick_y = scale_stick_component(clampf_unit(in->ly), dz);
+        if (in->start)      btns |= BH_N64_START;
+
+        if (menu_mode) {
+            if (in->a) btns |= BH_N64_A;
+            if (in->b) btns |= BH_N64_B;
+            if (lsy >= dz)  btns |= BH_N64_DPAD_UP;
+            if (lsy <= -dz) btns |= BH_N64_DPAD_DOWN;
+            if (lsx <= -dz) btns |= BH_N64_DPAD_LEFT;
+            if (lsx >= dz)  btns |= BH_N64_DPAD_RIGHT;
+        } else {
+            /* Right Stick is strictly isolated for 3rd-person orbit & aim camera — never C-buttons. */
+            if (in->a)          btns |= BH_N64_A;       /* Interact / Enter / Accel / Ascend */
+            if (in->b)          btns |= BH_N64_B;       /* Brake / Reverse / Descend / Swim */
+            if (in->x)          btns |= BH_N64_C_DOWN;  /* Mount / Dismount Vehicle / Roll */
+            if (in->y)          btns |= BH_N64_C_UP;    /* Camera Zoom Toggle */
+            if (in->rt >= tt)   btns |= BH_N64_Z;       /* Fire */
+            if (in->lt >= tt)   btns |= BH_N64_R;       /* Manual / Turret Aim */
+            if (in->lb)         btns |= BH_N64_L;       /* Quick Action / Radio */
+        }
         out->buttons = btns;
         out->errnum = 0;
-        return;
+        return true;
     }
 
     uint16_t btns = 0;
@@ -377,6 +517,13 @@ void BhControls_MapXboxToN64(const BhXboxInput *in,
 
     out->buttons = btns;
     out->errnum = 0;
+    return true;
+}
+
+void BhControls_MapXboxToN64(const BhXboxInput *in,
+                             const BhControlConfig *cfg,
+                             BhN64Pad *out) {
+    (void)BhControls_MapXboxToN64WithMenu(in, cfg, false, out);
 }
 
 static float eval_binding_analog(const BhRawControllerSnapshot *raw,
@@ -503,18 +650,26 @@ static bool g_kb_state[BH_KB_COUNT];
 static uint8_t g_raw_key_down[512];
 
 static bool g_prev_xb_y = false;
+static bool g_prev_xb_r3 = false;
 static bool g_prev_xb_select = false;
 static bool g_prev_xb_dpad_up = false;
 static bool g_prev_xb_dpad_down = false;
 static bool g_prev_xb_dpad_left = false;
 static bool g_prev_xb_dpad_right = false;
 static bool g_prev_key_e = false;
+static bool g_prev_key_r = false;
 static bool g_prev_key_tab = false;
 static bool g_prev_key_z = false;
 static bool g_prev_key_x = false;
 static bool g_prev_lmb = false;
 static bool g_prev_rmb = false;
+static bool g_prev_mmb = false;
+static bool g_suppress_lmb_until_release = false;
+static bool g_suppress_rmb_until_release = false;
+static int  g_mkb_wpn_up_pulse = 0;
+static int  g_mkb_wpn_down_pulse = 0;
 static atomic_bool g_menu_mode = false;
+static atomic_bool g_in_ground_vehicle = false;
 
 static int g_capture_action = -1;
 static float g_capture_gc_baseline[8] = {0};
@@ -548,6 +703,20 @@ static uint32_t g_quick_menu_last_trigger_ms = 0u;
 static atomic_uint g_last_poll_ms = 0u;
 #endif
 static atomic_bool g_quick_menu_chord_pending = false;
+static atomic_bool g_ff_chord_pending = false;
+static atomic_bool g_save_chord_pending = false;
+static atomic_bool g_load_chord_pending = false;
+#ifndef BH_CONTROLS_NO_SDL
+static bool g_chord_prev_r3 = false;
+static bool g_chord_prev_rb = false;
+static bool g_chord_prev_lb = false;
+static bool g_chord_suppress_r3 = false;
+static bool g_chord_suppress_rb = false;
+static bool g_chord_suppress_lb = false;
+static uint32_t g_ff_chord_last_ms = 0u;
+static uint32_t g_save_chord_last_ms = 0u;
+static uint32_t g_load_chord_last_ms = 0u;
+#endif
 
 static uint32_t bh_controls_ticks_ms(void) {
 #ifndef BH_CONTROLS_NO_SDL
@@ -568,9 +737,10 @@ static bool bh_is_hotkey_scancode(int scancode) {
 enum {
     BH_SC_A = 4, BH_SC_C = 6, BH_SC_D = 7, BH_SC_E = 8,
     BH_SC_F = 9, BH_SC_Q = 20, BH_SC_R = 21, BH_SC_S = 22,
-    BH_SC_W = 26, BH_SC_X = 27, BH_SC_Z = 29,
+    BH_SC_V = 25, BH_SC_W = 26, BH_SC_X = 27, BH_SC_Z = 29,
     BH_SC_RETURN = 40, BH_SC_ESCAPE = 41, BH_SC_TAB = 43, BH_SC_SPACE = 44,
-    BH_SC_RIGHT = 79, BH_SC_LEFT = 80, BH_SC_DOWN = 81, BH_SC_UP = 82
+    BH_SC_RIGHT = 79, BH_SC_LEFT = 80, BH_SC_DOWN = 81, BH_SC_UP = 82,
+    BH_SC_LSHIFT = 225
 };
 #else
 #define BH_SC_A SDL_SCANCODE_A
@@ -581,6 +751,7 @@ enum {
 #define BH_SC_Q SDL_SCANCODE_Q
 #define BH_SC_R SDL_SCANCODE_R
 #define BH_SC_S SDL_SCANCODE_S
+#define BH_SC_V SDL_SCANCODE_V
 #define BH_SC_W SDL_SCANCODE_W
 #define BH_SC_X SDL_SCANCODE_X
 #define BH_SC_Z SDL_SCANCODE_Z
@@ -592,6 +763,7 @@ enum {
 #define BH_SC_LEFT SDL_SCANCODE_LEFT
 #define BH_SC_DOWN SDL_SCANCODE_DOWN
 #define BH_SC_UP SDL_SCANCODE_UP
+#define BH_SC_LSHIFT SDL_SCANCODE_LSHIFT
 #endif
 
 static void sample_raw_controller(int port, BhRawControllerSnapshot *snap) {
@@ -637,6 +809,18 @@ static void sample_raw_controller(int port, BhRawControllerSnapshot *snap) {
         snap->gc_buttons[SDL_CONTROLLER_BUTTON_START] = 0;
         snap->joy_buttons[6] = 0;
         snap->joy_buttons[7] = 0;
+    }
+    if (port == 0 && g_chord_suppress_r3) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_RIGHTSTICK] = 0;
+        snap->joy_buttons[9] = 0;
+    }
+    if (port == 0 && g_chord_suppress_rb) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = 0;
+        snap->joy_buttons[5] = 0;
+    }
+    if (port == 0 && g_chord_suppress_lb) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_LEFTSHOULDER] = 0;
+        snap->joy_buttons[4] = 0;
     }
 #else
     (void)port;
@@ -716,6 +900,8 @@ static void bh_read_raw_joystick_to_xbox(SDL_Joystick *joy, BhXboxInput *out) {
     out->rb          = (nb > 5) && SDL_JoystickGetButton(joy, 5) != 0;
     out->back_select = (nb > 6) && SDL_JoystickGetButton(joy, 6) != 0;
     out->start       = (nb > 7) && SDL_JoystickGetButton(joy, 7) != 0;
+    out->l3          = (nb > 8) && SDL_JoystickGetButton(joy, 8) != 0;
+    out->r3          = (nb > 9) && SDL_JoystickGetButton(joy, 9) != 0;
 
     if (SDL_JoystickNumHats(joy) > 0) {
         Uint8 hat = SDL_JoystickGetHat(joy, 0);
@@ -833,6 +1019,119 @@ static void bh_step_quick_menu_chord(bool raw_back, bool raw_start, uint32_t now
 }
 #endif
 
+#ifndef BH_CONTROLS_NO_SDL
+static void bh_step_emu_chords(bool raw_back, bool raw_r3, bool raw_rb, bool raw_lb,
+                                    uint32_t now_ms,
+                                    bool *io_back, bool *io_r3, bool *io_rb, bool *io_lb) {
+    if (!raw_r3) g_chord_suppress_r3 = false;
+    if (!raw_rb) g_chord_suppress_rb = false;
+    if (!raw_lb) g_chord_suppress_lb = false;
+
+    const bool allow_chords = !atomic_load(&g_overlay_open) && (g_capture_action < 0);
+    if (allow_chords && raw_back) {
+        if (raw_r3 && !g_chord_prev_r3) {
+            g_chord_state = BH_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_r3 = true;
+            if ((now_ms - g_ff_chord_last_ms) >= 250u) {
+                g_ff_chord_last_ms = now_ms;
+                atomic_store(&g_ff_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+R3 chord triggered (Fast Forward)\n");
+            }
+        }
+        if (raw_rb && !g_chord_prev_rb) {
+            g_chord_state = BH_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_rb = true;
+            if ((now_ms - g_save_chord_last_ms) >= 350u) {
+                g_save_chord_last_ms = now_ms;
+                atomic_store(&g_save_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+R1 chord triggered (Save State)\n");
+            }
+        }
+        if (raw_lb && !g_chord_prev_lb) {
+            g_chord_state = BH_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_lb = true;
+            if ((now_ms - g_load_chord_last_ms) >= 350u) {
+                g_load_chord_last_ms = now_ms;
+                atomic_store(&g_load_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+L1 chord triggered (Load State)\n");
+            }
+        }
+    }
+    g_chord_prev_r3 = raw_r3;
+    g_chord_prev_rb = raw_rb;
+    g_chord_prev_lb = raw_lb;
+
+    if (g_chord_state == BH_QM_CHORD_LATCHED && io_back) *io_back = false;
+    if (g_chord_suppress_r3 && io_r3) *io_r3 = false;
+    if (g_chord_suppress_rb && io_rb) *io_rb = false;
+    if (g_chord_suppress_lb && io_lb) *io_lb = false;
+}
+
+static void bh_fallback_poll_emu_chords(void) {
+    const uint32_t now_ms = bh_controls_ticks_ms();
+    const uint32_t last_poll = (uint32_t)atomic_load_explicit(&g_last_poll_ms, memory_order_acquire);
+    if ((now_ms - last_poll) <= 100u) return;
+    bool any_back = false, any_r3 = false, any_rb = false, any_lb = false;
+    for (int i = 0; i < BH_MAX_PADS; i++) {
+        if (g_controllers[i] && SDL_GameControllerGetAttached(g_controllers[i])) {
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_BACK)) any_back = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_RIGHTSTICK)) any_r3 = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) any_rb = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) any_lb = true;
+        } else if (g_raw_joysticks[i] && SDL_JoystickGetAttached(g_raw_joysticks[i])) {
+            int nb = SDL_JoystickNumButtons(g_raw_joysticks[i]);
+            if (nb > 4 && SDL_JoystickGetButton(g_raw_joysticks[i], 4)) any_lb = true;
+            if (nb > 5 && SDL_JoystickGetButton(g_raw_joysticks[i], 5)) any_rb = true;
+            if (nb > 6 && SDL_JoystickGetButton(g_raw_joysticks[i], 6)) any_back = true;
+            if (nb > 9 && SDL_JoystickGetButton(g_raw_joysticks[i], 9)) any_r3 = true;
+        }
+    }
+    bool eb = false, er3 = false, erb = false, elb = false;
+    lock_chord();
+    bh_step_emu_chords(any_back, any_r3, any_rb, any_lb, now_ms, &eb, &er3, &erb, &elb);
+    unlock_chord();
+}
+#endif
+
+bool BhControls_CheckFastForwardChord(void) {
+    if (atomic_exchange(&g_ff_chord_pending, false)) return true;
+#ifndef BH_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        bh_fallback_poll_emu_chords();
+        return atomic_exchange(&g_ff_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
+bool BhControls_CheckSaveStateChord(void) {
+    if (atomic_exchange(&g_save_chord_pending, false)) return true;
+#ifndef BH_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        bh_fallback_poll_emu_chords();
+        return atomic_exchange(&g_save_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
+bool BhControls_CheckLoadStateChord(void) {
+    if (atomic_exchange(&g_load_chord_pending, false)) return true;
+#ifndef BH_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        bh_fallback_poll_emu_chords();
+        return atomic_exchange(&g_load_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
 bool BhControls_CheckQuickMenuChord(void) {
     if (atomic_exchange(&g_quick_menu_chord_pending, false)) {
         return true;
@@ -875,7 +1174,27 @@ void BhControls_Init(void) {
     g_modern_state.mouse_norm_x = 0.5f;
     g_modern_state.mouse_norm_y = 0.5f;
     unlock_modern();
+    g_prev_xb_y = false;
+    g_prev_xb_r3 = false;
+    g_prev_xb_select = false;
+    g_prev_xb_dpad_up = false;
+    g_prev_xb_dpad_down = false;
+    g_prev_xb_dpad_left = false;
+    g_prev_xb_dpad_right = false;
+    g_prev_key_e = false;
+    g_prev_key_r = false;
+    g_prev_key_tab = false;
+    g_prev_key_z = false;
+    g_prev_key_x = false;
+    g_prev_lmb = false;
+    g_prev_rmb = false;
+    g_prev_mmb = false;
+    g_suppress_lmb_until_release = false;
+    g_suppress_rmb_until_release = false;
+    g_mkb_wpn_up_pulse = 0;
+    g_mkb_wpn_down_pulse = 0;
     atomic_store_explicit(&g_menu_mode, false, memory_order_release);
+    atomic_store_explicit(&g_in_ground_vehicle, false, memory_order_release);
     g_capture_action = -1;
 #ifndef BH_CONTROLS_NO_SDL
     g_chord_state = BH_QM_CHORD_IDLE;
@@ -883,6 +1202,20 @@ void BhControls_Init(void) {
     g_chord_tap_until_ms = 0u;
 #endif
     atomic_store(&g_quick_menu_chord_pending, false);
+    atomic_store(&g_ff_chord_pending, false);
+    atomic_store(&g_save_chord_pending, false);
+    atomic_store(&g_load_chord_pending, false);
+#ifndef BH_CONTROLS_NO_SDL
+    g_chord_prev_r3 = false;
+    g_chord_prev_rb = false;
+    g_chord_prev_lb = false;
+    g_chord_suppress_r3 = false;
+    g_chord_suppress_rb = false;
+    g_chord_suppress_lb = false;
+    g_ff_chord_last_ms = 0u;
+    g_save_chord_last_ms = 0u;
+    g_load_chord_last_ms = 0u;
+#endif
 
 #ifndef BH_CONTROLS_NO_SDL
     for (int i = 0; i < BH_MAX_PADS; i++) {
@@ -924,6 +1257,33 @@ void BhControls_FlushMouseDelta(void) {
     g_modern_state.mouse_dx = 0.0f;
     g_modern_state.mouse_dy = 0.0f;
     unlock_modern();
+}
+
+void BhControls_OnGameplayResume(void) {
+    lock_modern();
+    g_modern_state.mouse_dx = 0.0f;
+    g_modern_state.mouse_dy = 0.0f;
+    g_suppress_lmb_until_release = g_modern_state.mouse_lmb_held;
+    g_suppress_rmb_until_release = g_modern_state.mouse_rmb_held;
+    if (g_suppress_lmb_until_release) g_modern_state.fire_held = false;
+    if (g_suppress_rmb_until_release) g_modern_state.aim_held = false;
+    unlock_modern();
+}
+
+bool BhControls_ConsumeRecenterEdge(void) {
+    lock_modern();
+    bool edge = g_modern_state.recenter_edge;
+    g_modern_state.recenter_edge = false;
+    unlock_modern();
+    return edge;
+}
+
+void BhControls_SetVehicleDrivingMode(bool in_ground_vehicle) {
+    atomic_store_explicit(&g_in_ground_vehicle, in_ground_vehicle, memory_order_release);
+}
+
+bool BhControls_IsVehicleDrivingMode(void) {
+    return atomic_load_explicit(&g_in_ground_vehicle, memory_order_acquire);
 }
 
 void BhControls_SetOverlayOpen(bool open) {
@@ -1045,13 +1405,22 @@ void BhControls_FeedMouseButton(int button, bool pressed) {
     lock_modern();
     if (button == 1) {
         g_modern_state.mouse_lmb_held = pressed;
-        if (pressed && !g_prev_lmb) {
+        if (!pressed) {
+            g_suppress_lmb_until_release = false;
+        } else if (!g_prev_lmb) {
             g_modern_state.menu_accept_edge = true;
         }
         g_prev_lmb = pressed;
+    } else if (button == 2) {
+        if (pressed && !g_prev_mmb) {
+            g_modern_state.recenter_edge = true;
+        }
+        g_prev_mmb = pressed;
     } else if (button == 3) {
         g_modern_state.mouse_rmb_held = pressed;
-        if (pressed && !g_prev_rmb) {
+        if (!pressed) {
+            g_suppress_rmb_until_release = false;
+        } else if (!g_prev_rmb) {
             g_modern_state.menu_back_edge = true;
         }
         g_prev_rmb = pressed;
@@ -1063,12 +1432,11 @@ void BhControls_FeedMouseWheel(int wheel_y) {
     if (wheel_y == 0) return;
     BhControls_NoteMkbActivity();
     int dir = (wheel_y > 0) ? 1 : -1;
-    bool q_held = (g_raw_key_down[BH_SC_Q] != 0);
     lock_modern();
-    if (q_held) {
-        g_modern_state.gadget_cycle_delta += dir;
-    } else {
-        g_modern_state.weapon_cycle_delta += dir;
+    g_modern_state.weapon_cycle_delta += dir;
+    if (!atomic_load_explicit(&g_menu_mode, memory_order_acquire)) {
+        if (dir > 0) g_mkb_wpn_up_pulse = 2;
+        else         g_mkb_wpn_down_pulse = 2;
     }
     unlock_modern();
 }
@@ -1276,6 +1644,8 @@ void BhControls_Poll(const BhControlConfig *cfg) {
             xb.rb          = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) != 0;
             xb.back_select = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_BACK) != 0;
             xb.start       = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_START) != 0;
+            xb.l3          = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSTICK) != 0;
+            xb.r3          = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSTICK) != 0;
             xb.dpad_up     = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_UP) != 0;
             xb.dpad_down   = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_DOWN) != 0;
             xb.dpad_left   = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_LEFT) != 0;
@@ -1292,21 +1662,58 @@ void BhControls_Poll(const BhControlConfig *cfg) {
         }
         if (p == 0) {
             bool eb = false, es = false;
+            bool er3 = xb.r3, erb = xb.rb, elb = xb.lb;
+            const uint32_t now_ms = bh_controls_ticks_ms();
             lock_chord();
-            bh_step_quick_menu_chord(xb.back_select, xb.start, bh_controls_ticks_ms(), &eb, &es);
+            bh_step_quick_menu_chord(xb.back_select, xb.start, now_ms, &eb, &es);
+            bh_step_emu_chords(xb.back_select, xb.r3, xb.rb, xb.lb, now_ms, &eb, &er3, &erb, &elb);
             unlock_chord();
             xb.back_select = eb;
             xb.start = es;
-        } else if (xb.back_select && xb.start) {
+            xb.r3 = er3;
+            xb.rb = erb;
+            xb.lb = elb;
+        } else if (xb.back_select && (xb.start || xb.r3 || xb.rb || xb.lb)) {
             const uint32_t now_ms = bh_controls_ticks_ms();
+            const bool trig_start = xb.start;
+            const bool trig_r3 = xb.r3;
+            const bool trig_rb = xb.rb;
+            const bool trig_lb = xb.lb;
             xb.back_select = false;
-            xb.start = false;
             lock_chord();
             g_chord_state = BH_QM_CHORD_LATCHED;
-            if ((now_ms - g_quick_menu_last_trigger_ms) >= 400u) {
-                g_quick_menu_last_trigger_ms = now_ms;
-                atomic_store(&g_quick_menu_chord_pending, true);
-                fprintf(stderr, "[QuickMenu] Select+Start chord triggered (pad %d)\n", p);
+            if (trig_start) {
+                xb.start = false;
+                if ((now_ms - g_quick_menu_last_trigger_ms) >= 400u) {
+                    g_quick_menu_last_trigger_ms = now_ms;
+                    atomic_store(&g_quick_menu_chord_pending, true);
+                    fprintf(stderr, "[QuickMenu] Select+Start chord triggered (pad %d)\n", p);
+                }
+            } else if (!atomic_load(&g_overlay_open) && (g_capture_action < 0)) {
+                if (trig_r3) {
+                    xb.r3 = false;
+                    if ((now_ms - g_ff_chord_last_ms) >= 250u) {
+                        g_ff_chord_last_ms = now_ms;
+                        atomic_store(&g_ff_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+R3 chord triggered (pad %d)\n", p);
+                    }
+                }
+                if (trig_rb) {
+                    xb.rb = false;
+                    if ((now_ms - g_save_chord_last_ms) >= 350u) {
+                        g_save_chord_last_ms = now_ms;
+                        atomic_store(&g_save_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+R1 chord triggered (pad %d)\n", p);
+                    }
+                }
+                if (trig_lb) {
+                    xb.lb = false;
+                    if ((now_ms - g_load_chord_last_ms) >= 350u) {
+                        g_load_chord_last_ms = now_ms;
+                        atomic_store(&g_load_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+L1 chord triggered (pad %d)\n", p);
+                    }
+                }
             }
             unlock_chord();
         }
@@ -1367,6 +1774,8 @@ void BhControls_Poll(const BhControlConfig *cfg) {
                 if (g_pad_state[0].stick_y == 0) g_pad_state[0].stick_y = kb_pad.stick_y;
             }
         } else if (prof == BH_PROFILE_MOUSE_KEYBOARD && p == 0) {
+            const bool menu_mode = atomic_load_explicit(&g_menu_mode, memory_order_acquire);
+            const bool in_ground_veh = atomic_load_explicit(&g_in_ground_vehicle, memory_order_acquire);
             float mx = (g_raw_key_down[BH_SC_D] ? 1.0f : 0.0f) - (g_raw_key_down[BH_SC_A] ? 1.0f : 0.0f);
             float my = (g_raw_key_down[BH_SC_W] ? 1.0f : 0.0f) - (g_raw_key_down[BH_SC_S] ? 1.0f : 0.0f);
             float len = sqrtf(mx * mx + my * my);
@@ -1374,6 +1783,12 @@ void BhControls_Poll(const BhControlConfig *cfg) {
                 mx /= len;
                 my /= len;
             }
+            bool key_e = (g_raw_key_down[BH_SC_E] != 0);
+            bool key_r = (g_raw_key_down[BH_SC_R] != 0);
+            bool key_tab = (g_raw_key_down[BH_SC_TAB] != 0);
+            bool key_z = (g_raw_key_down[BH_SC_Z] != 0);
+            bool key_x = (g_raw_key_down[BH_SC_X] != 0);
+
             BhN64Pad mkb_pad;
             memset(&mkb_pad, 0, sizeof(mkb_pad));
             mkb_pad.stick_x = (int8_t)lroundf(mx * (float)BH_N64_STICK_MAX);
@@ -1382,71 +1797,103 @@ void BhControls_Poll(const BhControlConfig *cfg) {
             if (g_raw_key_down[BH_SC_DOWN])   mkb_pad.buttons |= BH_N64_DPAD_DOWN;
             if (g_raw_key_down[BH_SC_LEFT])   mkb_pad.buttons |= BH_N64_DPAD_LEFT;
             if (g_raw_key_down[BH_SC_RIGHT])  mkb_pad.buttons |= BH_N64_DPAD_RIGHT;
-            if (g_raw_key_down[BH_SC_SPACE])  mkb_pad.buttons |= BH_N64_A;
-            if (g_raw_key_down[BH_SC_F])      mkb_pad.buttons |= BH_N64_B;
-            if (g_raw_key_down[BH_SC_C])      mkb_pad.buttons |= BH_N64_C_DOWN;
-            if (g_raw_key_down[BH_SC_RETURN]) mkb_pad.buttons |= BH_N64_A | BH_N64_START;
-            if (g_raw_key_down[BH_SC_ESCAPE]) mkb_pad.buttons |= BH_N64_START;
-            const bool menu_mode = atomic_load_explicit(&g_menu_mode, memory_order_acquire);
-            if (!menu_mode) {
-                if (g_modern_state.mouse_lmb_held) mkb_pad.buttons |= BH_N64_Z;
-                if (g_modern_state.mouse_rmb_held) mkb_pad.buttons |= BH_N64_R;
+
+            lock_modern();
+            if (!g_modern_state.mouse_lmb_held) g_suppress_lmb_until_release = false;
+            if (!g_modern_state.mouse_rmb_held) g_suppress_rmb_until_release = false;
+            const bool eff_lmb = !menu_mode && g_modern_state.mouse_lmb_held && !g_suppress_lmb_until_release;
+            const bool eff_rmb = !menu_mode && g_modern_state.mouse_rmb_held && !g_suppress_rmb_until_release;
+
+            if (menu_mode) {
+                if (my > 0.35f)  mkb_pad.buttons |= BH_N64_DPAD_UP;
+                if (my < -0.35f) mkb_pad.buttons |= BH_N64_DPAD_DOWN;
+                if (mx < -0.35f) mkb_pad.buttons |= BH_N64_DPAD_LEFT;
+                if (mx > 0.35f)  mkb_pad.buttons |= BH_N64_DPAD_RIGHT;
+                if (g_raw_key_down[BH_SC_SPACE])  mkb_pad.buttons |= BH_N64_A;
+                if (g_raw_key_down[BH_SC_RETURN]) mkb_pad.buttons |= BH_N64_A | BH_N64_START;
+                if (g_raw_key_down[BH_SC_ESCAPE]) mkb_pad.buttons |= BH_N64_B | BH_N64_START;
+                g_mkb_wpn_up_pulse = 0;
+                g_mkb_wpn_down_pulse = 0;
+            } else {
+                if (in_ground_veh) {
+                    if (g_raw_key_down[BH_SC_W]) mkb_pad.buttons |= BH_N64_A; /* Gas */
+                    if (g_raw_key_down[BH_SC_S]) mkb_pad.buttons |= BH_N64_B; /* Brake / Reverse */
+                }
+                if (g_raw_key_down[BH_SC_SPACE])  mkb_pad.buttons |= BH_N64_A;       /* Interact / Accel / Ascend */
+                if (g_raw_key_down[BH_SC_LSHIFT] || g_raw_key_down[BH_SC_C]) mkb_pad.buttons |= BH_N64_B;
+                if (g_raw_key_down[BH_SC_F] || key_e) mkb_pad.buttons |= BH_N64_C_DOWN; /* Mount / Dismount / Roll */
+                if (g_raw_key_down[BH_SC_F])      mkb_pad.buttons |= BH_N64_A;       /* Enter building door */
+                if (g_raw_key_down[BH_SC_Q])      mkb_pad.buttons |= BH_N64_L;       /* Radio / Quick action */
+                if (g_raw_key_down[BH_SC_V] || key_tab) mkb_pad.buttons |= BH_N64_C_UP; /* Camera Zoom */
+                if (g_raw_key_down[BH_SC_RETURN]) mkb_pad.buttons |= BH_N64_A | BH_N64_START;
+                if (g_raw_key_down[BH_SC_ESCAPE]) mkb_pad.buttons |= BH_N64_START;
+                if (eff_lmb)                      mkb_pad.buttons |= BH_N64_Z;
+                if (eff_rmb)                      mkb_pad.buttons |= BH_N64_R;
+                if (g_mkb_wpn_up_pulse > 0) {
+                    mkb_pad.buttons |= BH_N64_DPAD_UP;
+                    g_mkb_wpn_up_pulse--;
+                } else if (g_mkb_wpn_down_pulse > 0) {
+                    mkb_pad.buttons |= BH_N64_DPAD_DOWN;
+                    g_mkb_wpn_down_pulse--;
+                }
+                if (key_r && !g_prev_key_r) g_modern_state.recenter_edge = true;
             }
             g_pad_state[0] = mkb_pad;
 
-            lock_modern();
             g_modern_state.move_x = mx;
             g_modern_state.move_y = my;
             g_modern_state.right_stick_x = 0.0f;
             g_modern_state.right_stick_y = 0.0f;
-            g_modern_state.fire_held = g_modern_state.mouse_lmb_held;
-            g_modern_state.aim_held = g_modern_state.mouse_rmb_held;
+            g_modern_state.fire_held = eff_lmb;
+            g_modern_state.aim_held = eff_rmb;
             g_modern_state.jump_held = (g_raw_key_down[BH_SC_SPACE] != 0);
             g_modern_state.crouch_held = (g_raw_key_down[BH_SC_C] != 0);
-            g_modern_state.use_held = (g_raw_key_down[BH_SC_F] != 0);
-            g_modern_state.reload_held = (g_raw_key_down[BH_SC_R] != 0);
+            g_modern_state.use_held = (g_raw_key_down[BH_SC_F] != 0 || key_e);
+            g_modern_state.reload_held = key_r;
             g_modern_state.pause_held = (g_raw_key_down[BH_SC_ESCAPE] != 0);
 
-            bool key_e = (g_raw_key_down[BH_SC_E] != 0);
-            bool key_tab = (g_raw_key_down[BH_SC_TAB] != 0);
-            bool key_z = (g_raw_key_down[BH_SC_Z] != 0);
-            bool key_x = (g_raw_key_down[BH_SC_X] != 0);
             if (key_e && !g_prev_key_e)     g_modern_state.switch_weapon_gadget_edge = true;
             if (key_tab && !g_prev_key_tab) g_modern_state.objectives_edge = true;
             if (key_z && !g_prev_key_z) {
                 if (g_raw_key_down[BH_SC_Q]) g_modern_state.gadget_cycle_delta -= 1;
-                else                          g_modern_state.weapon_cycle_delta -= 1;
+                else                         g_modern_state.weapon_cycle_delta -= 1;
             }
             if (key_x && !g_prev_key_x) {
                 if (g_raw_key_down[BH_SC_Q]) g_modern_state.gadget_cycle_delta += 1;
-                else                          g_modern_state.weapon_cycle_delta += 1;
+                else                         g_modern_state.weapon_cycle_delta += 1;
             }
             unlock_modern();
             g_prev_key_e = key_e;
+            g_prev_key_r = key_r;
             g_prev_key_tab = key_tab;
             g_prev_key_z = key_z;
             g_prev_key_x = key_x;
         } else {
+            const bool menu_mode = atomic_load_explicit(&g_menu_mode, memory_order_acquire);
             BhControlConfig map_cfg = *cfg;
             map_cfg.classic_controls = (prof == BH_PROFILE_CLASSIC);
             snprintf(map_cfg.profile_name, sizeof(map_cfg.profile_name), "%s",
                      (prof == BH_PROFILE_CLASSIC) ? "Classic" : "Modern");
-            BhControls_MapXboxToN64(&xb, &map_cfg, &g_pad_state[p]);
+            BhControls_MapXboxToN64WithMenu(&xb, &map_cfg, menu_mode, &g_pad_state[p]);
 
             if (p == 0 && prof == BH_PROFILE_MODERN) {
+                float lsx = 0.0f, lsy = 0.0f, rsx = 0.0f, rsy = 0.0f;
+                BhControls_ApplyRadialDeadzone(xb.lx, xb.ly, dz, &lsx, &lsy);
+                BhControls_ApplyRadialDeadzone(xb.rx, xb.ry, dz, &rsx, &rsy);
                 lock_modern();
-                g_modern_state.move_x = apply_radial_or_axis_deadzone(clampf_unit(xb.lx), dz);
-                g_modern_state.move_y = apply_radial_or_axis_deadzone(clampf_unit(xb.ly), dz);
-                g_modern_state.right_stick_x = apply_radial_or_axis_deadzone(clampf_unit(xb.rx), dz);
-                g_modern_state.right_stick_y = apply_radial_or_axis_deadzone(clampf_unit(xb.ry), dz);
-                g_modern_state.fire_held = (xb.rt >= tt);
-                g_modern_state.aim_held = (xb.lt >= tt);
+                g_modern_state.move_x = lsx;
+                g_modern_state.move_y = lsy;
+                g_modern_state.right_stick_x = menu_mode ? 0.0f : rsx;
+                g_modern_state.right_stick_y = menu_mode ? 0.0f : rsy;
+                g_modern_state.fire_held = !menu_mode && (xb.rt >= tt);
+                g_modern_state.aim_held = !menu_mode && (xb.lt >= tt);
                 g_modern_state.jump_held = xb.a;
                 g_modern_state.crouch_held = xb.b;
                 g_modern_state.use_held = xb.x;
                 g_modern_state.reload_held = xb.x;
                 g_modern_state.pause_held = xb.start;
 
+                if (!menu_mode && xb.r3 && !g_prev_xb_r3) g_modern_state.recenter_edge = true;
                 if (xb.y && !g_prev_xb_y)                g_modern_state.switch_weapon_gadget_edge = true;
                 if (xb.back_select && !g_prev_xb_select) g_modern_state.objectives_edge = true;
                 if (xb.dpad_up && !g_prev_xb_dpad_up)       g_modern_state.weapon_cycle_delta += 1;
@@ -1455,6 +1902,7 @@ void BhControls_Poll(const BhControlConfig *cfg) {
                 if (xb.dpad_left && !g_prev_xb_dpad_left)   g_modern_state.gadget_cycle_delta -= 1;
                 unlock_modern();
                 g_prev_xb_y = xb.y;
+                g_prev_xb_r3 = xb.r3;
                 g_prev_xb_select = xb.back_select;
                 g_prev_xb_dpad_up = xb.dpad_up;
                 g_prev_xb_dpad_down = xb.dpad_down;
@@ -1501,6 +1949,7 @@ void BhControls_ConsumeModernInput(BhModernInputState *out) {
     g_modern_state.objectives_edge = false;
     g_modern_state.menu_accept_edge = false;
     g_modern_state.menu_back_edge = false;
+    g_modern_state.recenter_edge = false;
     g_modern_state.weapon_cycle_delta = 0;
     g_modern_state.gadget_cycle_delta = 0;
     unlock_modern();

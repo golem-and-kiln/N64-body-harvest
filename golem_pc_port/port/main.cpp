@@ -3,6 +3,7 @@
 #include "port/overlay.h"
 #include "port/savestate.h"
 #include "port/menu_mouse.h"
+#include "port/modern_camera.h"
 #include "port/cursor.h"
 #include "port/hotkeys.h"
 #include "port/bug_media.h"
@@ -682,6 +683,19 @@ static void bh_update_gfx(void *gfx_data) {
     if (!BhControls_IsCapturing(nullptr) && BhControls_CheckQuickMenuChord()) {
         toggle_ovl = true;
     }
+    if (!BhControls_IsCapturing(nullptr) && !BhOverlay_IsOpen()) {
+        if (BhControls_CheckFastForwardChord()) {
+            toggle_ff = true;
+        }
+        if (BhControls_CheckSaveStateChord()) {
+            BhSaveState_RequestSave();
+            snprintf(g_status_msg, sizeof(g_status_msg), "%s", "Quicksave requested (Select+R1)...");
+        }
+        if (BhControls_CheckLoadStateChord()) {
+            BhSaveState_RequestLoad();
+            snprintf(g_status_msg, sizeof(g_status_msg), "%s", "Quickload requested (Select+L1)...");
+        }
+    }
 
     if (toggle_ovl) {
         BhOverlay_SetOpen(!BhOverlay_IsOpen());
@@ -721,10 +735,31 @@ static void bh_update_gfx(void *gfx_data) {
         BhMenuMouse_ClearInput();
     }
     const bool in_menu = BhMenuMouse_IsInMenu(runtime_rdram);
+    const bool in_gameplay = BhMenuMouse_IsInGameplay(runtime_rdram);
     BhControls_SetMenuMode(in_menu);
     BhInputBridge_SetRuntimeState(runtime_rdram, g_settings.video.widescreen, absorb_pad);
-    const bool mkb = (BhControls_GetEffectiveProfile(&g_settings.controls) == BH_PROFILE_MKB);
-    BhCursor_Update(g_window, mkb, ovl_open, in_menu);
+
+    const BhControlProfile cur_prof = BhControls_GetEffectiveProfile(&g_settings.controls);
+    const Uint32 win_flags = g_window ? SDL_GetWindowFlags(g_window) : 0u;
+    const bool window_focused = ((win_flags & SDL_WINDOW_INPUT_FOCUS) != 0u) && ((win_flags & SDL_WINDOW_MINIMIZED) == 0u);
+    const bool want_relative = BhControls_ShouldCaptureRelativeMouse(cur_prof, ovl_open, window_focused, in_gameplay, in_menu);
+
+    static bool s_prev_want_relative = false;
+    if (want_relative != s_prev_want_relative) {
+        s_prev_want_relative = want_relative;
+        if (want_relative) {
+            BhControls_FlushMouseDelta();
+            BhControls_OnGameplayResume();
+        } else if (g_window) {
+            int mx = 0, my = 0, ww = 1280, wh = 720;
+            SDL_GetMouseState(&mx, &my);
+            get_window_client_size(g_window, &ww, &wh);
+            BhMenuMouse_OnMotion(static_cast<float>(mx), static_cast<float>(my), ww, wh);
+        }
+    }
+
+    BhModernCamera_SetRuntimeState(ovl_open, want_relative);
+    BhCursor_Update(g_window, want_relative, in_menu || ovl_open);
 
     if (BhOverlay_IsOpen()) {
         BhOverlayStats stats{};
@@ -743,6 +778,7 @@ static void bh_update_gfx(void *gfx_data) {
         if (rflags & 1u) {
             BhAudio_SetControls(g_settings.audio.master_volume, g_settings.audio.mute);
             BhInputBridge_SetConfig(&g_settings.controls);
+            BhModernCamera_SetConfig(&g_settings.controls);
             port_settings_save(g_settings_path.c_str(), &g_settings);
         }
         if (rflags & 2u) {
@@ -983,6 +1019,7 @@ int main(int argc, char **argv) {
     sync_ultramodern_gfx_config();
     BhAudio_SetControls(g_settings.audio.master_volume, g_settings.audio.mute);
     BhInputBridge_SetConfig(&g_settings.controls);
+    BhModernCamera_SetConfig(&g_settings.controls);
     BhSaveState_Init(g_savestate_dir.c_str());
     BhBugReport_Init(g_reports_dir.c_str(), g_settings_path.c_str());
 
