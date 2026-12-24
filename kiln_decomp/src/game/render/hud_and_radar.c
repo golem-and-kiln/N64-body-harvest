@@ -21,9 +21,9 @@ static u32 Hud_PtrToAddr(void *ptr) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Hud_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Hud_AddrToPtr(gBhState_0023);
-    BhHudGfxCmd *cmd = cmd_raw;
+    HudAndRadarBhHudGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhHudGfxCmd);
+    gBhState_0023 += (u32)sizeof(HudAndRadarBhHudGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }

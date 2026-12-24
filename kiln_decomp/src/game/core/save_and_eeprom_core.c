@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "core/save_and_eeprom_core.h"
 
-STATIC_ASSERT(sizeof(BhRumbleMesg) == 8, "BhRumbleMesg size mismatch");
+STATIC_ASSERT(sizeof(SaveAndEepromBhRumbleMesg) == 8, "BhRumbleMesg size mismatch");
 STATIC_ASSERT(sizeof(BhContStatus) == 4, "BhContStatus size mismatch");
 STATIC_ASSERT(sizeof(BhSavePacketHeader) == 4, "BhSavePacketHeader size mismatch");
 
@@ -15,7 +15,7 @@ static void *BhSave_HandleFromU32(u32 value) {
 
 static void BhRumble_SendCommand(s16 cmd, s32 port) {
     void *mesg_raw = &gBhState_0089;
-    BhRumbleMesg *mesg = mesg_raw;
+    SaveAndEepromBhRumbleMesg *mesg = mesg_raw;
 
     mesg->port = port;
     mesg->cmd = cmd;

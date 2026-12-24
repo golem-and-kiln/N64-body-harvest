@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "eras/era_america_handlers.h"
 
-STATIC_ASSERT(sizeof(BhAmericaActorSlot) == 0x50, "BhAmericaActorSlot must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraAmericaHandlersBhAmericaActorSlot) == 0x50, "BhAmericaActorSlot must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhAmericaActorTypeInfo) == 0x68, "BhAmericaActorTypeInfo must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhAmericaGfxCmd) == 8, "BhAmericaGfxCmd must be 8 bytes");
 
@@ -89,8 +89,8 @@ static void America_RegisterGateHitbox(u16 hitbox_id, s16 pos_x) {
 
 void America_Task_072(s32 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActorSlot *actors = actors_raw;
-    BhAmericaActorSlot *actor = &actors[(u32)actor_idx & BH_AMERICA_ACTOR_INDEX_MASK];
+    EraAmericaHandlersBhAmericaActorSlot *actors = actors_raw;
+    EraAmericaHandlersBhAmericaActorSlot *actor = &actors[(u32)actor_idx & BH_AMERICA_ACTOR_INDEX_MASK];
 
     if ((actor->flags & BH_AMERICA_ACTOR_FLAG_DEAD) == 0U) {
         void *types_raw = &gArenaWork_0011;

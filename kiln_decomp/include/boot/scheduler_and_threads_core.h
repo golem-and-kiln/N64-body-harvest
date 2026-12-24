@@ -138,8 +138,8 @@ typedef struct BhFrameArena {
 } BhFrameArena;
 
 /* 0x90-byte scheduler graphics task structure (gBhState_0324[2]). */
-typedef struct BhScTask {
-    struct BhScTask *next;
+typedef struct SchedulerAndThreadsBhScTask {
+    struct SchedulerAndThreadsBhScTask *next;
     u32 state;
     u32 flags;
     void *framebuffer;
@@ -166,7 +166,7 @@ typedef struct BhScTask {
     u8 msg_payload[0x1E];
     void *target_fb;
     u32 reserved_8c;
-} BhScTask;
+} SchedulerAndThreadsBhScTask;
 
 /* PI I/O message control block (0x18 bytes). */
 typedef struct BhIoMesg {
@@ -174,9 +174,9 @@ typedef struct BhIoMesg {
 } BhIoMesg;
 
 /* Scheduler client registration node (0x20 bytes). */
-typedef struct BhScClient {
+typedef struct SchedulerAndThreadsBhScClient {
     u32 words[8];
-} BhScClient;
+} SchedulerAndThreadsBhScClient;
 
 /* Generic scheduler event message header read from osRecvMesg. */
 typedef struct BhSchedMesg {

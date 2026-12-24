@@ -79,13 +79,13 @@ typedef union BhCsAddrConv {
 } BhCsAddrConv;
 
 /* 8-byte RSP/RDP display-list command record. */
-typedef struct BhCsGfxCmd {
+typedef struct IntroAndEndingBhCsGfxCmdV2 {
     u32 w0;             /* 0x00: Primary command word */
     u32 w1;             /* 0x04: Secondary parameter or physical address */
-} BhCsGfxCmd;
+} IntroAndEndingBhCsGfxCmdV2;
 
 /* 16-byte N64 RSP textured/colored vertex entry. */
-typedef struct BhCsVtx {
+typedef struct IntroAndEndingBhCsVtxV2 {
     s16 x;              /* 0x00: World-space X coordinate */
     s16 y;              /* 0x02: World-space Y coordinate */
     s16 z;              /* 0x04: World-space Z coordinate */
@@ -96,13 +96,13 @@ typedef struct BhCsVtx {
     u8 g;               /* 0x0D: Vertex green component */
     u8 b;               /* 0x0E: Vertex blue component */
     u8 a;               /* 0x0F: Vertex alpha component */
-} BhCsVtx;
+} IntroAndEndingBhCsVtxV2;
 
 /* Camera-aligned billboard basis vectors stored at gCsData_0250 (0x18 bytes). */
-typedef struct BhCsBillboardAxes {
+typedef struct IntroAndEndingBhCsBillboardAxesV2 {
     Vec3f right;        /* 0x00: Camera right vector */
     Vec3f up;           /* 0x0C: Camera up vector */
-} BhCsBillboardAxes;
+} IntroAndEndingBhCsBillboardAxesV2;
 
 /* 0x14-byte generic flat-effect pool entry in gCsData_0277[20]. */
 typedef struct BhCsFlatEffect {
@@ -145,7 +145,7 @@ typedef struct BhCsFlatEffectColor {
 } BhCsFlatEffectColor;
 
 /* 0x0C-byte special-effect emitter slot entry in gCsData_0259[15]. */
-typedef struct BhCsEffectSlot {
+typedef struct IntroAndEndingBhCsEffectSlotV2 {
     u8 type;            /* 0x00: Effect type ID or BH_CS_EFFECT_SLOT_FREE */
     u8 slot_01;         /* 0x01: Alignment byte */
     s16 linked_slot;    /* 0x02: Paired slot index */
@@ -154,12 +154,12 @@ typedef struct BhCsEffectSlot {
     s16 head_unit;      /* 0x06: First unit index or BH_CS_UNIT_LIST_EMPTY */
     s16 tail_unit;      /* 0x08: Last unit index or BH_CS_UNIT_LIST_EMPTY */
     s16 aux_unit;       /* 0x0A: Auxiliary unit index */
-} BhCsEffectSlot;
+} IntroAndEndingBhCsEffectSlotV2;
 
 /* 0x16-byte pooled particle unit entry in gCsData_0270[200]. */
-typedef struct BhCsEffectUnit {
+typedef struct IntroAndEndingBhCsEffectUnitV2 {
     u8 active;          /* 0x00: Nonzero while unit is allocated */
     u8 data_01[21];     /* 0x01..0x15: Remaining unit payload fields */
-} BhCsEffectUnit;
+} IntroAndEndingBhCsEffectUnitV2;
 
 #endif /* CUTSCENE_INTRO_AND_ENDING_HELPERS_H */

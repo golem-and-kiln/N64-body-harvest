@@ -139,7 +139,7 @@ typedef struct BhCsRoomAuxRecord {
 } BhCsRoomAuxRecord;
 
 /* 0x48-byte cutscene object type descriptor entry pointed to by gCsData_0121. */
-typedef struct BhCsObjectTypeInfo {
+typedef struct CutsceneEngineCoreBhCsObjectTypeInfo {
     u32 model_id_00;        /* 0x00: Model/asset ID (0 skips instance placement) */
     u8 data_04[4];          /* 0x04..0x07: Leading object type metadata */
     s16 walk_to_x_off;      /* 0x08: Walk-to X offset relative to instance */
@@ -162,15 +162,15 @@ typedef struct BhCsObjectTypeInfo {
     u8 data_32[0x0E];       /* 0x32..0x3F: Collision and sub-box parameters */
     u32 flags_40;           /* 0x40: Primary object behavior and animation flags */
     u32 flags_44;           /* 0x44: Secondary object flags */
-} BhCsObjectTypeInfo;
+} CutsceneEngineCoreBhCsObjectTypeInfo;
 
 /* 0x900-byte per-room bank of 32 object type descriptors in gCsData_0011. */
 typedef struct BhCsObjectBank {
-    BhCsObjectTypeInfo entries[BH_CS_OBJ_BANK_CAPACITY];
+    CutsceneEngineCoreBhCsObjectTypeInfo entries[BH_CS_OBJ_BANK_CAPACITY];
 } BhCsObjectBank;
 
 /* 0x30-byte placed room object instance entry in gCsData_0169. */
-typedef struct BhCsObjectInstance {
+typedef struct CutsceneEngineCoreBhCsObjectInstance {
     u8 type_id;             /* 0x00: Object type index into gCsData_0121 */
     u8 slot_01;             /* 0x01: Reserved byte */
     s16 pos_x;              /* 0x02: Room X position */
@@ -192,15 +192,15 @@ typedef struct BhCsObjectInstance {
     u8 bitmask_idx_2D;      /* 0x2D: World bitmask reference (low 6 bits) */
     u8 flags_2E;            /* 0x2E: Active/hidden status bitmask */
     u8 slot_2F;             /* 0x2F: Trailing alignment byte */
-} BhCsObjectInstance;
+} CutsceneEngineCoreBhCsObjectInstance;
 
 /* Indoor player/actor spatial block anchored at gCsData_0193. */
-typedef struct BhCsActorState {
+typedef struct CutsceneEngineCoreBhCsActorState {
     u8 data_00[0x4C];       /* 0x00..0x4B: Leading actor fields */
     f32 pos_x;              /* 0x4C: World X coordinate */
     f32 pos_y;              /* 0x50: World Y coordinate */
     f32 pos_z;              /* 0x54: World Z coordinate */
-} BhCsActorState;
+} CutsceneEngineCoreBhCsActorState;
 
 /* Room layout script header passed to Cs_Task_008 and stored in gCsData_0130. */
 typedef struct BhCsRoomScript {

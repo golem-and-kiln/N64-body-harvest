@@ -100,13 +100,13 @@ typedef union BhFeStageAddrConv {
 } BhFeStageAddrConv;
 
 /* 64-bit RSP/RDP display list command pair emitted into gBhState_0023. */
-typedef struct BhFeStageGfxCmd {
+typedef struct StageAndSlotBhFeStageGfxCmdV2 {
     u32 word0;                  /* 0x00: High command word */
     u32 word1;                  /* 0x04: Low command / address word */
-} BhFeStageGfxCmd;
+} StageAndSlotBhFeStageGfxCmdV2;
 
 /* 16-byte F3DEX vertex entry emitted into gBhState_0040. */
-typedef struct BhFeStageVtx {
+typedef struct StageAndSlotBhFeStageVtxV2 {
     s16 x;                      /* 0x00: Vertex X coordinate */
     s16 y;                      /* 0x02: Vertex Y coordinate */
     s16 z;                      /* 0x04: Vertex Z coordinate */
@@ -117,7 +117,7 @@ typedef struct BhFeStageVtx {
     u8 g;                       /* 0x0D: Vertex green / normal Y */
     u8 b;                       /* 0x0E: Vertex blue / normal Z */
     u8 a;                       /* 0x0F: Vertex alpha */
-} BhFeStageVtx;
+} StageAndSlotBhFeStageVtxV2;
 
 /* Camera-aligned right and up basis vectors stored starting at gFeData_0256 (24 bytes). */
 typedef struct BhFeStageBillboardAxes {

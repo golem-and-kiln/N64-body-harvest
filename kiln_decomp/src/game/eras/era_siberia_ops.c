@@ -2,16 +2,16 @@
 #include "game_api.h"
 #include "eras/era_siberia_ops.h"
 
-STATIC_ASSERT(sizeof(BhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaOpsBhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhSiberiaVehicle) == 0x5C, "BhSiberiaVehicle must be 0x5C bytes");
 STATIC_ASSERT(sizeof(BhSiberiaBuilding) == 0x18, "BhSiberiaBuilding must be 0x18 bytes");
 STATIC_ASSERT(offsetof(BhSiberiaBuilding, flags_0A) == 0x0A, "BhSiberiaBuilding.flags_0A must be at 0x0A");
 STATIC_ASSERT(offsetof(BhSiberiaBuilding, health) == 0x0F, "BhSiberiaBuilding.health must be at 0x0F");
-STATIC_ASSERT(offsetof(BhSiberiaPlayerView, timer_34) == 0x34, "BhSiberiaPlayerView.timer_34 must be at 0x34");
+STATIC_ASSERT(offsetof(EraSiberiaOpsBhSiberiaPlayerView, timer_34) == 0x34, "BhSiberiaPlayerView.timer_34 must be at 0x34");
 STATIC_ASSERT(offsetof(BhSiberiaCollisionEvent, param_09) == 0x09, "BhSiberiaCollisionEvent.param_09 must be at 0x09");
 
 /* Returns the active player/vehicle record pointed to by gBhState_0019. */
-static BhSiberiaPlayerView *Siberia_GetPlayer(void) {
+static EraSiberiaOpsBhSiberiaPlayerView *Siberia_GetPlayer(void) {
     BhSiberiaAddrConv conv = { 0 };
 
     conv.addr = (uintptr_t)gBhState_0019;
@@ -90,11 +90,11 @@ void Siberia_Task_024(void) {
 
 void Siberia_Task_025(void) {
     void *actors_raw = &gBhState_0007;
-    BhSiberiaActor *actors = actors_raw;
+    EraSiberiaOpsBhSiberiaActor *actors = actors_raw;
     void *vehicles_raw = &gBhState_0011;
     BhSiberiaVehicle *vehicles = vehicles_raw;
     const u8 *active_actors = &gArenaWork_0069;
-    BhSiberiaPlayerView *player;
+    EraSiberiaOpsBhSiberiaPlayerView *player;
     s32 i;
 
     Siberia_UnregisterOverlayHook(Siberia_Task_022);
@@ -105,7 +105,7 @@ void Siberia_Task_025(void) {
     Siberia_StartCutscene(NULL, BH_SIBERIA_CUTSCENE_MODE_19, 0);
 
     for (i = 0; i < (s32)gArenaWork_0070; i++) {
-        BhSiberiaActor *actor = &actors[active_actors[i]];
+        EraSiberiaOpsBhSiberiaActor *actor = &actors[active_actors[i]];
 
         if (actor->type_24 == BH_SIBERIA_ACTOR_TYPE_1B) {
             CameraAnd_064(&actor->pos_x);
@@ -139,8 +139,8 @@ void Siberia_Task_028(s32 pos_x, s32 pos_z, s32 flag_bit) {
 
     if (actor_idx != BH_SIBERIA_ACTOR_INVALID) {
         void *actors_raw = &gBhState_0007;
-        BhSiberiaActor *actors = actors_raw;
-        BhSiberiaActor *actor = &actors[actor_idx];
+        EraSiberiaOpsBhSiberiaActor *actors = actors_raw;
+        EraSiberiaOpsBhSiberiaActor *actor = &actors[actor_idx];
         BhSiberiaCollisionEvent event = { 0 };
         void *event_raw = &event;
         s32 *event_words = event_raw;

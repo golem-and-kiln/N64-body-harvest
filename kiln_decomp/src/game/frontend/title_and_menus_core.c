@@ -5,7 +5,7 @@
 STATIC_ASSERT(sizeof(BhFeTitleWindow) == 0x2A, "BhFeTitleWindow must be 0x2A bytes");
 STATIC_ASSERT(sizeof(BhFeHighScoreEntry) == 0x14, "BhFeHighScoreEntry must be 0x14 bytes");
 STATIC_ASSERT(sizeof(BhFeEraSummary) == 8, "BhFeEraSummary must be 8 bytes");
-STATIC_ASSERT(sizeof(BhFeFrameBufferPair) == 8, "BhFeFrameBufferPair must be 8 bytes");
+STATIC_ASSERT(sizeof(TitleAndMenusBhFeFrameBufferPair) == 8, "BhFeFrameBufferPair must be 8 bytes");
 
 /* Converts a 32-bit guest address into a generic pointer without a pointer cast. */
 static void *Fe_TitleAddrToPtr(u32 addr) {
@@ -36,7 +36,7 @@ static void Fe_TitleEmitGfxCmd(u32 word0, u32 word1) {
 /* Copies the active framebuffer to the complementary buffer via BhMemory_CopyFramebufferWords. */
 static void Fe_TitleCopyFramebuffer(void) {
     void *fb_raw = &gBhState_0269;
-    const BhFeFrameBufferPair *fb_pair = fb_raw;
+    const TitleAndMenusBhFeFrameBufferPair *fb_pair = fb_raw;
     BhFeTitleFnBridge bridge;
 
     bridge.void_fn = BhMemory_CopyFramebufferWords;
@@ -756,7 +756,7 @@ void Fe_Task_054(void) {
 
 void Fe_Task_055(s32 bg_mode) {
     void *fb_raw = &gBhState_0269;
-    const BhFeFrameBufferPair *fb_pair = fb_raw;
+    const TitleAndMenusBhFeFrameBufferPair *fb_pair = fb_raw;
     void *dl_start_raw = &gBhConst_0180;
     void *dl_end_raw = &gBhConst_0181;
 
@@ -1054,7 +1054,7 @@ void Fe_Task_060(void) {
 
     if (gBhState_0170 == 0) {
         void *fb_raw = &gBhState_0269;
-        const BhFeFrameBufferPair *fb_pair = fb_raw;
+        const TitleAndMenusBhFeFrameBufferPair *fb_pair = fb_raw;
         void *src_tile_raw = &gArenaWork_0115;
         s16 *src_tile = src_tile_raw;
         void *dst_tile_raw = &gArenaWork_0117;

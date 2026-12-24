@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "eras/era_siberia_update.h"
 
-STATIC_ASSERT(sizeof(BhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaPartNode) == 0x10, "BhSiberiaPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaActorTypeInfo) == 0x68, "BhSiberiaActorTypeInfo must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaUpdateBhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaUpdateBhSiberiaPartNode) == 0x10, "BhSiberiaPartNode must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaUpdateBhSiberiaActorTypeInfo) == 0x68, "BhSiberiaActorTypeInfo must be 0x68 bytes");
 
 /* Converts a 32-bit guest virtual address integer into a generic pointer without pointer casts. */
 static void *BhSiberia_AddrToPtr(u32 addr) {
@@ -15,34 +15,34 @@ static void *BhSiberia_AddrToPtr(u32 addr) {
 }
 
 /* Returns the typed actor table at gBhState_0007. */
-static BhSiberiaActor *BhSiberia_GetActors(void) {
+static EraSiberiaUpdateBhSiberiaActor *BhSiberia_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the articulated part table at gArenaWork_0002. */
-static BhSiberiaPartNode *BhSiberia_GetParts(void) {
+static EraSiberiaUpdateBhSiberiaPartNode *BhSiberia_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the actor archetype table at gArenaWork_0010. */
-static BhSiberiaActorTypeInfo *BhSiberia_GetActorTypes(void) {
+static EraSiberiaUpdateBhSiberiaActorTypeInfo *BhSiberia_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
 }
 
 /* Returns the active player/vehicle entity pointed to by gBhState_0019. */
-static BhSiberiaPlayer *BhSiberia_GetPlayer(void) {
+static EraSiberiaUpdateBhSiberiaPlayer *BhSiberia_GetPlayer(void) {
     return BhSiberia_AddrToPtr(gBhState_0019);
 }
 
 /* Computes vertical hover coordinate with sine-wave bobbing above base_y. */
 static s16 BhSiberia_CalcHoverY(s32 base_y, u8 type_id) {
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
     f64 bob = ((f64)(f32)sins((u16)(gBhState_0017 * BH_SIBERIA_HOVER_BOB_FREQ)) / BH_SIBERIA_FIXED16_SCALE) *
               BH_SIBERIA_HOVER_BOB_AMP;
 
@@ -50,7 +50,7 @@ static s16 BhSiberia_CalcHoverY(s32 base_y, u8 type_id) {
 }
 
 void Siberia_Task_048(u8 actor_idx, s16 part_a, s16 part_b) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
 
     if ((actor->flags & BH_SIBERIA_FLAG_ATTACK_1000) != 0U) {
         s16 part_ids[2];
@@ -79,9 +79,9 @@ void Siberia_Task_048(u8 actor_idx, s16 part_a, s16 part_b) {
 }
 
 void Siberia_Task_049(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    BhSiberiaPlayer *player = BhSiberia_GetPlayer();
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    EraSiberiaUpdateBhSiberiaPlayer *player = BhSiberia_GetPlayer();
     s8 sib_idx;
     s16 part_a;
     s16 part_b;
@@ -170,11 +170,11 @@ void Siberia_Task_050(u8 actor_idx) {
 }
 
 void Siberia_Task_051(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    const BhSiberiaPartNode *sib_part;
-    const BhSiberiaActorTypeInfo *actor_type;
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    const EraSiberiaUpdateBhSiberiaPartNode *sib_part;
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_type;
     u8 type_id;
     s16 leaf_idx;
     s32 ground_y;
@@ -224,7 +224,7 @@ void Siberia_Task_051(u8 actor_idx) {
         u16 yaw_angle = actor->yaw;
         f32 sin_val = (f32)(((f64)(f32)sins(yaw_angle) / BH_SIBERIA_FIXED16_SCALE) * 15.0);
         f32 cos_val = (f32)(((f64)(f32)coss(yaw_angle) / BH_SIBERIA_FIXED16_SCALE) * -15.0);
-        const BhSiberiaPartNode *leaf_part = &parts[leaf_idx];
+        const EraSiberiaUpdateBhSiberiaPartNode *leaf_part = &parts[leaf_idx];
 
         CameraAnd_066(
             actor_idx,
@@ -284,10 +284,10 @@ void Siberia_Task_051(u8 actor_idx) {
 }
 
 void Siberia_Task_052(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    const BhSiberiaPlayer *player = BhSiberia_GetPlayer();
-    const BhSiberiaPartNode *sub_part;
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    const EraSiberiaUpdateBhSiberiaPlayer *player = BhSiberia_GetPlayer();
+    const EraSiberiaUpdateBhSiberiaPartNode *sub_part;
     s16 part_a;
     s16 part_b;
     s32 dx;
@@ -349,8 +349,8 @@ void Siberia_Task_052(u8 actor_idx) {
 }
 
 void Siberia_Task_053(s32 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[(u8)actor_idx];
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[(u8)actor_idx];
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
 
     if ((actor->flags & BH_SIBERIA_FLAG_DEAD) == 0U) {
         DestructiblesAnd_035(
@@ -365,7 +365,7 @@ void Siberia_Task_053(s32 actor_idx) {
 }
 
 void Siberia_Task_054(u8 actor_idx, s16 part_a, s16 part_b, s16 part_c) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
     s16 part_ids[3];
     u8 seq_step;
 
@@ -383,9 +383,9 @@ void Siberia_Task_054(u8 actor_idx, s16 part_a, s16 part_b, s16 part_c) {
 }
 
 void Siberia_Task_055(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    const BhSiberiaActorTypeInfo *actor_type = &actor_types[actor->type_id];
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_type = &actor_types[actor->type_id];
     s32 accel_scale = ((actor->flags & BH_SIBERIA_FLAG_ACTIVE_MASK) == 0U) ? 4 : 1;
     s16 target_speed;
 
@@ -404,9 +404,9 @@ void Siberia_Task_055(u8 actor_idx) {
 }
 
 void Siberia_Task_056(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    const BhSiberiaPlayer *player = BhSiberia_GetPlayer();
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    const EraSiberiaUpdateBhSiberiaPlayer *player = BhSiberia_GetPlayer();
     s16 root_part_idx = actor->root_part_idx;
     s8 child_idx = parts[root_part_idx].child_idx;
     s16 clamped_y = (s16)(gArenaWork_0009 - BH_SIBERIA_WATER_Y_OFFSET);
@@ -468,7 +468,7 @@ void Siberia_Task_056(u8 actor_idx) {
 
 void Siberia_Task_057(s32 actor_idx) {
     u8 idx = (u8)actor_idx;
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[idx];
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[idx];
     s16 clamped_y = (s16)(gArenaWork_0009 - BH_SIBERIA_WATER_Y_OFFSET);
 
     if (clamped_y < actor->pos_y) {
@@ -478,14 +478,14 @@ void Siberia_Task_057(s32 actor_idx) {
 }
 
 void Siberia_Task_058(s32 actor_idx) {
-    BhSiberiaActor *actors = BhSiberia_GetActors();
-    BhSiberiaActor *actor = &actors[(u8)actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    EraSiberiaUpdateBhSiberiaActor *actors = BhSiberia_GetActors();
+    EraSiberiaUpdateBhSiberiaActor *actor = &actors[(u8)actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
     s8 child_idx = parts[actor->root_part_idx].child_idx;
 
     if ((actor->flags & BH_SIBERIA_FLAG_DEAD) == 0U) {
-        const BhSiberiaPartNode *child_part = &parts[child_idx];
+        const EraSiberiaUpdateBhSiberiaPartNode *child_part = &parts[child_idx];
         s32 world_x;
         s32 world_y;
         s32 world_z;
@@ -529,7 +529,7 @@ void Siberia_Task_058(s32 actor_idx) {
                 BH_SIBERIA_BLAST_KIND_0
             );
             if (parent_idx != BH_SIBERIA_ACTOR_NONE) {
-                BhSiberiaActor *parent = &actors[parent_idx];
+                EraSiberiaUpdateBhSiberiaActor *parent = &actors[parent_idx];
 
                 if (parent->type_id == BH_SIBERIA_PARENT_TYPE_26) {
                     parent->child_count = (u8)(parent->child_count - 1U);
@@ -540,17 +540,17 @@ void Siberia_Task_058(s32 actor_idx) {
 }
 
 void Siberia_Task_059(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
-    const BhSiberiaPartNode *parts = BhSiberia_GetParts();
-    const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    const BhSiberiaPlayer *player = BhSiberia_GetPlayer();
+    EraSiberiaUpdateBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *parts = BhSiberia_GetParts();
+    const EraSiberiaUpdateBhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
+    const EraSiberiaUpdateBhSiberiaPlayer *player = BhSiberia_GetPlayer();
     void *attack_fn_raw = CameraAnd_045;
     BhSiberiaAttackStartFn attack_start_fn = attack_fn_raw;
     s16 root_part_idx = actor->root_part_idx;
-    const BhSiberiaPartNode *root_part = &parts[(u8)root_part_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *root_part = &parts[(u8)root_part_idx];
     s8 part_a_idx = root_part->child_idx;
     u8 sib_a_idx = (u8)parts[(u8)part_a_idx].sibling_idx;
-    const BhSiberiaPartNode *sib_a_part = &parts[sib_a_idx];
+    const EraSiberiaUpdateBhSiberiaPartNode *sib_a_part = &parts[sib_a_idx];
     s8 part_b_idx = sib_a_part->child_idx;
     s8 part_c_idx = parts[sib_a_part->sibling_idx].child_idx;
     s16 type_id = (s16)actor->type_id;

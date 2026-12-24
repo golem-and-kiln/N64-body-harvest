@@ -6,7 +6,7 @@ STATIC_ASSERT(sizeof(BhCsControllerState) == 6, "BhCsControllerState must match 
 STATIC_ASSERT(offsetof(BhCsPlayerInside, yaw) == 0x0E, "BhCsPlayerInside.yaw must be at 0x0E");
 STATIC_ASSERT(offsetof(BhCsPlayerInside, real_x) == 0x4C, "BhCsPlayerInside.real_x must be at 0x4C");
 STATIC_ASSERT(offsetof(BhCsPlayerInside, real_z) == 0x54, "BhCsPlayerInside.real_z must be at 0x54");
-STATIC_ASSERT(offsetof(BhCsRoomHeader, cam_height_packed) == 0x2E, "BhCsRoomHeader.cam_height_packed must be at 0x2E");
+STATIC_ASSERT(offsetof(CameraPathsCoreBhCsRoomHeader, cam_height_packed) == 0x2E, "BhCsRoomHeader.cam_height_packed must be at 0x2E");
 STATIC_ASSERT(sizeof(BhCsRayHitResult) == 0x20, "BhCsRayHitResult must be 0x20 bytes");
 
 static void *Cs_AddrToPtr(u32 addr) {
@@ -99,7 +99,7 @@ void Cs_Task_120(void *out_pos_ptr, f32 *target_pos_ptr, s16 yaw, u16 pitch, f32
 }
 
 void Cs_Task_121(void) {
-    BhCsRoomHeader *room = Cs_AddrToPtr(gCsData_0207);
+    CameraPathsCoreBhCsRoomHeader *room = Cs_AddrToPtr(gCsData_0207);
     void *interp_start_raw = &gCsData_0214;
     void *player_raw = &gCsData_0193;
     Vec3f *interp_start = interp_start_raw;

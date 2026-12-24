@@ -59,11 +59,11 @@ typedef s32 (*BhContInitFn)(void *mq, u8 *bitpattern, void *status);
 typedef s32 (*BhContResetFn)(s32 mode);
 
 /* Rumble worker thread command message stored at gBhState_0089. */
-typedef struct BhRumbleMesg {
+typedef struct SaveAndEepromBhRumbleMesg {
     s16 cmd;
     u16 reserved_02;
     s32 port;
-} BhRumbleMesg;
+} SaveAndEepromBhRumbleMesg;
 
 /* 4-byte N64 OSContStatus entry populated during controller/pak probing. */
 typedef struct BhContStatus {

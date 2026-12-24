@@ -173,14 +173,11 @@ void BhCursor_Reapply(void) {
     }
 }
 
-void BhCursor_Update(void *sdl_window, bool mouse_aim_profile, bool overlay_open, bool in_menu) {
+void BhCursor_Update(void *sdl_window, bool want_relative, bool wake_cursor_on_release) {
     SDL_Window *win = static_cast<SDL_Window *>(sdl_window);
     if (!win) return;
 
     ensure_blank_cursor();
-    const Uint32 flags = SDL_GetWindowFlags(win);
-    const bool has_focus = (flags & (SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_MOUSE_FOCUS)) != 0;
-    const bool want_relative = mouse_aim_profile && !overlay_open && !in_menu && has_focus;
 
     if (want_relative != g_relative_active) {
         SDL_SetRelativeMouseMode(want_relative ? SDL_TRUE : SDL_FALSE);
@@ -191,7 +188,7 @@ void BhCursor_Update(void *sdl_window, bool mouse_aim_profile, bool overlay_open
                 SDL_SetCursor(g_blank_cursor);
             }
             SDL_ShowCursor(SDL_DISABLE);
-        } else {
+        } else if (wake_cursor_on_release) {
             BhCursor_NoteActivity();
         }
     }

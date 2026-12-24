@@ -2,18 +2,18 @@
 #include "game_api.h"
 #include "world/world_grid_and_sectors_update.h"
 
-STATIC_ASSERT(sizeof(BhWgActorSlot) == 0x50, "BhWgActorSlot must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhWgActorType) == 0x68, "BhWgActorType must be 0x68 bytes");
+STATIC_ASSERT(sizeof(WorldGridAndBhWgActorSlotV2) == 0x50, "BhWgActorSlot must be 0x50 bytes");
+STATIC_ASSERT(sizeof(WorldGridAndBhWgActorType) == 0x68, "BhWgActorType must be 0x68 bytes");
 
 /* Returns the base pointer to the 0x50-byte dynamic actor table at gBhState_0007. */
-static BhWgActorSlot *BhWg_GetActors(void) {
+static WorldGridAndBhWgActorSlotV2 *BhWg_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the base pointer to the 0x68-byte actor archetype table at gArenaWork_0010. */
-static const BhWgActorType *BhWg_GetActorTypes(void) {
+static const WorldGridAndBhWgActorType *BhWg_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
@@ -45,7 +45,7 @@ static s16 BhWg_ProbeFallbackSector(u8 actor_idx, u32 type_flags) {
 }
 
 /* Accelerates or decelerates actor forward speed toward the archetype cruise speed. */
-static void BhWg_StepSpeedTowardTarget(BhWgActorSlot *actor, const BhWgActorType *type_info, s32 step_mult) {
+static void BhWg_StepSpeedTowardTarget(WorldGridAndBhWgActorSlotV2 *actor, const WorldGridAndBhWgActorType *type_info, s32 step_mult) {
     s16 cur_speed = actor->speed_fixed;
     s32 delta = (s32)type_info->accel_3E * step_mult;
 
@@ -57,7 +57,7 @@ static void BhWg_StepSpeedTowardTarget(BhWgActorSlot *actor, const BhWgActorType
 }
 
 s32 WorldGrid_049(u8 actor_idx, u8 type_id) {
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
     u32 type_flags = actor_types[type_id].flags_54;
     s16 sector_slot;
 
@@ -75,11 +75,11 @@ s32 WorldGrid_049(u8 actor_idx, u8 type_id) {
 }
 
 s32 WorldGrid_050(u8 actor_idx, u8 type_id) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    const BhWgActorType *type_info = &actor_types[type_id];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    const WorldGridAndBhWgActorType *type_info = &actor_types[type_id];
     u32 type_flags = type_info->flags_54;
-    BhWgActorSlot *actor;
+    WorldGridAndBhWgActorSlotV2 *actor;
     s16 sector_slot;
 
     if ((type_flags & BH_WGU_TYPE_FLAG_STATIC_SECTOR) != 0U) {
@@ -128,13 +128,13 @@ s32 WorldGrid_050(u8 actor_idx, u8 type_id) {
 }
 
 void WorldGrid_051(void) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
     void *end_raw = &gBhState_0444;
-    BhWgActorSlot *actors_end = end_raw;
+    WorldGridAndBhWgActorSlotV2 *actors_end = end_raw;
     void *active_raw = &gArenaWork_0223;
     const u8 *active_list = active_raw;
-    BhWgActorSlot *actor;
+    WorldGridAndBhWgActorSlotV2 *actor;
     s32 i;
 
     for (i = 0; i < (s32)BH_WGU_ACTOR_POOL_LIMIT; i++) {
@@ -168,7 +168,7 @@ void WorldGrid_051(void) {
 
     for (i = 0; i < (s32)gArenaWork_0230; i++) {
         u8 actor_idx = active_list[i];
-        const BhWgActorSlot *active_actor = &actors[actor_idx];
+        const WorldGridAndBhWgActorSlotV2 *active_actor = &actors[actor_idx];
         u8 type_id = active_actor->type_id;
 
         if (((actor_types[type_id].flags_54 & BH_WGU_TYPE_FLAG_UPDATE_MASK) != 0U) &&
@@ -217,9 +217,9 @@ void WorldGrid_052(s32 unused) {
 }
 
 void WorldGrid_053(u8 actor_idx) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[actor_idx];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
     u32 flags = actor->flags_20;
     s32 next_x = (s32)actor->pos_x;
     s32 next_z = (s32)actor->pos_z;
@@ -257,8 +257,8 @@ void WorldGrid_053(u8 actor_idx) {
 }
 
 void WorldGrid_054(u8 actor_idx) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorSlot *actor = &actors[actor_idx];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
     s32 step_scale = (s32)actor->speed_fixed * BH_WGU_FAST_LOOKAHEAD_MULT;
     f64 cos_val = (f64)(f32)coss((u16)actor->move_yaw) / BH_WGU_TRIG_SCALE_D;
     f64 sin_val = (f64)(f32)sins((u16)actor->move_yaw) / BH_WGU_TRIG_SCALE_D;
@@ -269,9 +269,9 @@ void WorldGrid_054(u8 actor_idx) {
 }
 
 s32 WorldGrid_055(u8 actor_idx, s16 next_x, s16 next_z) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[actor_idx];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
     u8 radius = actor_types[actor->type_id].collision_radius_0D;
     s32 hit = TerrainCollision_104(next_x, next_z, (s16)radius);
 
@@ -294,9 +294,9 @@ s32 WorldGrid_055(u8 actor_idx, s16 next_x, s16 next_z) {
 }
 
 void WorldGrid_056(s32 actor_idx, s16 *unused_surface_y) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[(u32)actor_idx & BH_WGU_ACTOR_INDEX_MASK];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[(u32)actor_idx & BH_WGU_ACTOR_INDEX_MASK];
     u8 type_id = actor->type_id;
     s16 surface_y = 0;
     s16 ground_y;
@@ -329,10 +329,10 @@ void WorldGrid_056(s32 actor_idx, s16 *unused_surface_y) {
 }
 
 void WorldGrid_057(u8 actor_idx) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[actor_idx];
-    const BhWgActorType *type_info = &actor_types[actor->type_id];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
+    const WorldGridAndBhWgActorType *type_info = &actor_types[actor->type_id];
     s32 step_mult = ((actor->flags_20 & BH_WGU_FLAG_SECTOR_WAIT_MASK) != 0U) ? 1 : BH_WGU_FAST_STEER_MULT;
 
     if (WorldGrid_060(actor_idx, &actor->move_yaw) == 0) {
@@ -347,10 +347,10 @@ void WorldGrid_057(u8 actor_idx) {
 }
 
 void WorldGrid_058(u8 actor_idx) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[actor_idx];
-    const BhWgActorType *type_info = &actor_types[actor->type_id];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
+    const WorldGridAndBhWgActorType *type_info = &actor_types[actor->type_id];
     s32 step_mult = ((actor->flags_20 & BH_WGU_FLAG_SECTOR_WAIT_MASK) != 0U) ? 1 : BH_WGU_FAST_STEER_MULT;
 
     WorldGrid_060(actor_idx, &actor->move_yaw);
@@ -358,8 +358,8 @@ void WorldGrid_058(u8 actor_idx) {
 }
 
 s32 WorldGrid_059(u8 actor_idx, s32 range) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorSlot *actor = &actors[actor_idx];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
 
     if ((actor->pos_x < (actor->target_x + range)) &&
         ((actor->target_x - range) < actor->pos_x) &&
@@ -375,10 +375,10 @@ s32 WorldGrid_059(u8 actor_idx, s32 range) {
 }
 
 s32 WorldGrid_060(u8 actor_idx, s16 *yaw_out) {
-    BhWgActorSlot *actors = BhWg_GetActors();
-    const BhWgActorType *actor_types = BhWg_GetActorTypes();
-    BhWgActorSlot *actor = &actors[actor_idx];
-    const BhWgActorType *type_info = &actor_types[actor->type_id];
+    WorldGridAndBhWgActorSlotV2 *actors = BhWg_GetActors();
+    const WorldGridAndBhWgActorType *actor_types = BhWg_GetActorTypes();
+    WorldGridAndBhWgActorSlotV2 *actor = &actors[actor_idx];
+    const WorldGridAndBhWgActorType *type_info = &actor_types[actor->type_id];
     s16 turn_rate = type_info->turn_rate_42;
     s32 step_mult = 1;
     u32 flags;

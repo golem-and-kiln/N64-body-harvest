@@ -6,7 +6,7 @@ STATIC_ASSERT(sizeof(BhCsVec3f) == 0x0C, "BhCsVec3f must be 0x0C bytes");
 STATIC_ASSERT(sizeof(BhCsPadInput) == 0x04, "BhCsPadInput must be 0x04 bytes");
 STATIC_ASSERT(sizeof(BhCsSceneObject) == 0x30, "BhCsSceneObject must be 0x30 bytes");
 STATIC_ASSERT(sizeof(BhCsAnimDesc) == 0x34, "BhCsAnimDesc must be 0x34 bytes");
-STATIC_ASSERT(sizeof(BhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
+STATIC_ASSERT(sizeof(ActorChoreographyStateBhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
 STATIC_ASSERT(sizeof(BhCsAnimPartState) == 0x40, "BhCsAnimPartState must be 0x40 bytes");
 STATIC_ASSERT(sizeof(BhCsPlayerAnimState) == 0x41C, "BhCsPlayerAnimState must be 0x41C bytes");
 
@@ -102,7 +102,7 @@ s32 Cs_Task_094(s32 pos_x, s32 pos_z) {
 
 void Cs_Task_095(void) {
     void *actor_raw = &gCsData_0193;
-    BhCsActorState *actor = actor_raw;
+    ActorChoreographyStateBhCsActorState *actor = actor_raw;
     void *anim_raw = &gCsData_0196;
     BhCsPlayerAnimState *anim_state = anim_raw;
     void *bones_raw = &gBhConst_0185;
@@ -179,17 +179,17 @@ f32 Cs_Task_099(void *pad_ptr) {
 }
 
 void Cs_Task_100(void *actor_ptr, u16 *pad_buttons) {
-    BhCsActorState *actor = actor_ptr;
+    ActorChoreographyStateBhCsActorState *actor = actor_ptr;
     void *pad_raw = pad_buttons;
     const BhCsPadInput *pad = pad_raw;
     void *player_raw = BhCs_AddrToPtr(gBhState_0019);
-    const BhCsPlayerView *player = player_raw;
+    const ActorChoreographyStateBhCsPlayerView *player = player_raw;
     void *anim_raw = &gCsData_0196;
     const BhCsPlayerAnimState *anim_state = anim_raw;
     void *anim_table_raw = &gCsData_0026;
     const BhCsAnimDesc *anim_table = anim_table_raw;
     void *cs_actor_raw = &gCsData_0193;
-    BhCsActorState *cs_actor = cs_actor_raw;
+    ActorChoreographyStateBhCsActorState *cs_actor = cs_actor_raw;
     void *vel_raw = &gCsData_0204;
     BhCsVec3f *vel = vel_raw;
     void *probe_pos_raw = &gCsData_0178;
@@ -326,7 +326,7 @@ void Cs_Task_100(void *actor_ptr, u16 *pad_buttons) {
 }
 
 void Cs_Task_101(void *actor_ptr, s16 target_yaw, s32 unused_param) {
-    BhCsActorState *actor = actor_ptr;
+    ActorChoreographyStateBhCsActorState *actor = actor_ptr;
     void *anim_raw = &gCsData_0196;
     const BhCsPlayerAnimState *anim_state = anim_raw;
     void *anim_table_raw = &gCsData_0026;
@@ -375,7 +375,7 @@ void Cs_Task_102(void) {
 
 void Cs_Task_103(s32 target_id, s32 target_x, s32 target_z, s32 object_id, u32 search_style) {
     void *actor_raw = &gCsData_0193;
-    const BhCsActorState *actor = actor_raw;
+    const ActorChoreographyStateBhCsActorState *actor = actor_raw;
 
     Cs_Task_106(&gCsData_0196, BH_CS_ANIM_IDLE, 0, 0.0f, BH_CS_PART_COUNT);
     gCsData_0179 = target_id;

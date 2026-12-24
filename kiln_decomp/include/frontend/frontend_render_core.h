@@ -88,10 +88,10 @@ typedef union BhFeAddrConv {
 } BhFeAddrConv;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhFeGfxCmd {
+typedef struct FrontendRenderCoreBhFeGfxCmd {
     u32 word0;
     u32 word1;
-} BhFeGfxCmd;
+} FrontendRenderCoreBhFeGfxCmd;
 
 /* Particle / smoke trail list descriptor in gFeData_0272 (0x0C bytes per list). */
 typedef struct BhFeFxList {

@@ -50,9 +50,9 @@ static u32 Fe_PtrToAddr(void *ptr) {
 /* Appends one 64-bit RDP command pair to the active display list cursor. */
 static void Fe_EmitGfxCmd(u32 w0, u32 w1) {
     void *cmd_raw = Fe_AddrToPtr(gBhState_0023);
-    BhFeRenderGfxCmd *cmd = cmd_raw;
+    FrontendRenderStateBhFeRenderGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeRenderGfxCmd);
+    gBhState_0023 += (u32)sizeof(FrontendRenderStateBhFeRenderGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }

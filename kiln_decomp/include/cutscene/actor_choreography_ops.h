@@ -98,10 +98,10 @@ typedef struct BhCsPropType {
 } BhCsPropType;
 
 /* Interior actor/player work structure at gCsData_0193 */
-typedef struct BhCsActorState {
+typedef struct ActorChoreographyOpsBhCsActorState {
     u8 data_00[0x4C];
     Vec3f position;
-} BhCsActorState;
+} ActorChoreographyOpsBhCsActorState;
 
 /* Swept-circle vs AABB collision query result (0x20 bytes at gCsData_0186) */
 typedef struct BhCsCollisionHit {

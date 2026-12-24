@@ -4,7 +4,7 @@
  "platform": "n64",
  "mode": "semantic",
  "verify": "Semantic C99 + Oracle",
- "generated": "2026-12-13",
+ "generated": "2026-12-24",
  "measures": {
   "complete_code": 1435640,
   "complete_code_percent": 100.0,
@@ -21,6 +21,8 @@
   "named_code": 0,
   "named_functions": 3037,
   "oracle_verified_functions": 2528,
+  "oracle_shadow_functions": 19,
+  "oracle_trace_only_functions": 2509,
   "oracle_shadow_calls": 2670,
   "oracle_shadow_mismatches": 0,
   "shadow_verified": true,
@@ -93,7 +95,9 @@
   "unresolved_extern_unique": 0,
   "unresolved_externs_sample": [],
   "lint_findings": 0,
-  "lint_by_rule": {}
+  "lint_by_rule": {},
+  "nul_corrupt_files": 0,
+  "nul_corrupt_sample": []
  },
  "readability": {
   "total_structs": 1736,
@@ -119,6 +123,7 @@
   "raw_float_constants": 0,
   "local_declarations": 0,
   "local_declarations_in_headers": 0,
+  "local_volatile": 0,
   "total_globals": 3142,
   "named_globals": 3142
  },
@@ -134,11 +139,32 @@
   "max_file_lines": 1722,
   "c_file_count": 246,
   "export_ready": true,
-  "export_dir": "<path/to/body-harvest-u-decomp>",
+  "export_dir": "exports/body-harvest-u-decomp",
   "hex_globals_sample": [],
   "shadow_calls": 2670,
   "shadow_mismatches": 0,
   "shadow_verified": true
+ },
+ "standards": {
+  "version": "2026-12-24.1",
+  "refuse_total": 0,
+  "refuse_by_rule": {},
+  "flag_total": 8688,
+  "flag_by_rule": {
+   "todo_fields": 0,
+   "trace_only_overrides": 2509,
+   "untagged_provenance": 6179,
+   "local_volatile": 0,
+   "raw_case_labels": 0,
+   "plain_pointer_casts": 0,
+   "partial_files": 0
+  },
+  "exceptions_applied": 0,
+  "provenance": {
+   "tagged_symbols": 0,
+   "untagged_named_symbols": 6179,
+   "by_source": {}
+  }
  },
  "units": [
   {

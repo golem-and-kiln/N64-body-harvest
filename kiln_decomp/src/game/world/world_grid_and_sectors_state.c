@@ -7,7 +7,7 @@ STATIC_ASSERT(sizeof(BhWgLodPreset) == 0x12, "BhWgLodPreset must be 0x12 bytes")
 STATIC_ASSERT(sizeof(BhWgLookAt) == 0x20, "BhWgLookAt must be 0x20 bytes");
 STATIC_ASSERT(sizeof(BhWgActorLodDlRow) == 0x104, "BhWgActorLodDlRow must be 0x104 bytes");
 STATIC_ASSERT(sizeof(BhWgPartNode) == 0x10, "BhWgPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhWgActorSlot) == 0x50, "BhWgActorSlot must be 0x50 bytes");
+STATIC_ASSERT(sizeof(WorldGridAndBhWgActorSlot) == 0x50, "BhWgActorSlot must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhWgColliderProps) == 0x3C, "BhWgColliderProps must be 0x3C bytes");
 STATIC_ASSERT(sizeof(BhWgActorType) == 0x68, "BhWgActorType must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhWgVehicleType) == 0x70, "BhWgVehicleType must be 0x70 bytes");
@@ -30,7 +30,7 @@ static u32 BhWg_PtrToAddr(const void *ptr) {
 }
 
 /* Returns the base pointer to the 0x50-byte actor pool at gBhState_0007. */
-static BhWgActorSlot *BhWg_GetActors(void) {
+static WorldGridAndBhWgActorSlot *BhWg_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -189,7 +189,7 @@ static s32 BhWg_CheckEntityOverlap(s16 *actor_words, s16 *other_words) {
 }
 
 /* Selects the LOD tier (0..3) and animation frame index for a soldier/humanoid actor. */
-static s16 BhWg_SelectSoldierLodAndFrame(BhWgActorSlot *actor, u8 actor_idx, s32 *out_lod) {
+static s16 BhWg_SelectSoldierLodAndFrame(WorldGridAndBhWgActorSlot *actor, u8 actor_idx, s32 *out_lod) {
     f32 dx = (f32)actor->pos_x - (gBhConstFlt_0062 * BH_WGS_POS_WORLD_SCALE);
     f32 dy = (f32)actor->pos_y - (gBhConstFlt_0063 * BH_WGS_POS_WORLD_SCALE);
     f32 dz = (f32)actor->pos_z - (gBhConstFlt_0064 * BH_WGS_POS_WORLD_SCALE);
@@ -252,7 +252,7 @@ static s16 BhWg_SelectSoldierLodAndFrame(BhWgActorSlot *actor, u8 actor_idx, s32
 }
 
 /* Computes an actor's new turn-rate-scaled avoidance timer after setting target_yaw_2A. */
-static s16 BhWg_ComputeTurnTimer(const BhWgActorSlot *actor, const BhWgActorType *actor_types) {
+static s16 BhWg_ComputeTurnTimer(const WorldGridAndBhWgActorSlot *actor, const BhWgActorType *actor_types) {
     s16 turn_rate = actor_types[actor->type_id].turn_rate_42;
 
     if (turn_rate != 0) {
@@ -266,7 +266,7 @@ static s16 BhWg_ComputeTurnTimer(const BhWgActorSlot *actor, const BhWgActorType
 }
 
 /* Clears negative vertical velocity on landing impact if moving toward the colliding actor. */
-static void BhWg_ClampVerticalImpact(BhWgActorSlot *actor, s16 dy) {
+static void BhWg_ClampVerticalImpact(WorldGridAndBhWgActorSlot *actor, s16 dy) {
     s32 dy_sign = (dy < 0) ? -1 : 1;
     s32 pitch_sign = (actor->pitch_10 < 0) ? -1 : 1;
 
@@ -276,7 +276,7 @@ static void BhWg_ClampVerticalImpact(BhWgActorSlot *actor, s16 dy) {
 }
 
 void WorldGrid_037(void) {
-    BhWgActorSlot *actors = BhWg_GetActors();
+    WorldGridAndBhWgActorSlot *actors = BhWg_GetActors();
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     void *active_raw = &gArenaWork_0223;
     const u8 *active_indices = active_raw;
@@ -321,7 +321,7 @@ void WorldGrid_037(void) {
     active_count = gArenaWork_0230;
     for (i = 0U; i < active_count; i++) {
         u8 actor_idx = active_indices[i];
-        BhWgActorSlot *actor = &actors[actor_idx];
+        WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
         u32 flags = actor->flags_20;
 
         if (((flags & BH_WGS_ACTOR_FLAG_SLEEPING) == 0U) ||
@@ -427,7 +427,7 @@ void WorldGrid_037(void) {
         if (pass1_count > 0) {
             for (idx = 0; idx < pass1_count; idx++) {
                 u8 actor_idx = render_indices[idx];
-                BhWgActorSlot *actor = &actors[actor_idx];
+                WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
                 u32 flags = actor->flags_20;
 
                 if (((flags & BH_WGS_ACTOR_FLAG_ACTIVE_PAIR) != 0U) &&
@@ -509,7 +509,7 @@ void WorldGrid_037(void) {
 
         for (idx = pass2_start; idx < pass2_end; idx++) {
             u8 actor_idx = render_indices[idx];
-            BhWgActorSlot *actor = &actors[actor_idx];
+            WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
             u32 flags = actor->flags_20;
 
             if ((actor->type_id != 0U) &&
@@ -567,12 +567,12 @@ void WorldGrid_037(void) {
 }
 
 void WorldGrid_038(void) {
-    BhWgActorSlot *actors = BhWg_GetActors();
+    WorldGridAndBhWgActorSlot *actors = BhWg_GetActors();
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     s32 actor_idx = (s32)(gBhState_0017 & 3U);
 
     for (; actor_idx < BH_WGS_ACTOR_POOL_LIMIT; actor_idx += 4) {
-        BhWgActorSlot *actor = &actors[actor_idx];
+        WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
         u8 type_id = actor->type_id;
 
         if (type_id == 0U) {
@@ -639,7 +639,7 @@ void WorldGrid_038(void) {
 }
 
 void WorldGrid_039(void) {
-    BhWgActorSlot *actors = BhWg_GetActors();
+    WorldGridAndBhWgActorSlot *actors = BhWg_GetActors();
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     const BhWgVehicleType *vehicle_types = BhWg_GetVehicleTypes();
     BhWgPartNode *parts = BhWg_GetPartNodes();
@@ -654,7 +654,7 @@ void WorldGrid_039(void) {
 
     while ((u32)list_idx < active_count) {
         u8 actor_idx = active_indices[list_idx];
-        BhWgActorSlot *actor = &actors[actor_idx];
+        WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
         u8 type_id = actor->type_id;
         u32 flags;
         const BhWgActorType *type_info;
@@ -895,7 +895,7 @@ void WorldGrid_039(void) {
                             actor->target_yaw_2A = WorldGrid_065(actor_idx);
                         }
                         if ((flags & BH_WGS_ACTOR_FLAG_FLYING_CHASE) != 0U) {
-                            BhWgActorSlot *linked = &actors[actor->linked_idx_25];
+                            WorldGridAndBhWgActorSlot *linked = &actors[actor->linked_idx_25];
                             s32 diff_x = (s32)actor->pos_x - (s32)linked->pos_x;
                             s32 diff_z = (s32)actor->pos_z - (s32)linked->pos_z;
                             s32 dist_sq = (diff_x * diff_x) + (diff_z * diff_z);
@@ -1031,7 +1031,7 @@ void WorldGrid_041(s16 *actor_words, s16 *other_words) {
 
 s32 WorldGrid_042(s16 *actor_words, s16 wall_yaw) {
     void *actor_raw = actor_words;
-    BhWgActorSlot *actor = actor_raw;
+    WorldGridAndBhWgActorSlot *actor = actor_raw;
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     s16 cur_yaw = actor->move_yaw;
     u8 type_id = actor->type_id;
@@ -1094,7 +1094,7 @@ s32 WorldGrid_042(s16 *actor_words, s16 wall_yaw) {
 
 void WorldGrid_043(s16 *actor_words, s16 min_yaw, s16 max_yaw) {
     void *actor_raw = actor_words;
-    BhWgActorSlot *actor = actor_raw;
+    WorldGridAndBhWgActorSlot *actor = actor_raw;
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     u8 type_id = actor->type_id;
     s16 cur_yaw;
@@ -1146,8 +1146,8 @@ void WorldGrid_043(s16 *actor_words, s16 min_yaw, s16 max_yaw) {
 s32 WorldGrid_044(s16 *entity_a_words, s16 *entity_b_words) {
     void *a_raw = entity_a_words;
     void *b_raw = entity_b_words;
-    BhWgActorSlot *actor_a = a_raw;
-    BhWgActorSlot *actor_b = b_raw;
+    WorldGridAndBhWgActorSlot *actor_a = a_raw;
+    WorldGridAndBhWgActorSlot *actor_b = b_raw;
     const BhWgEntity *ent_a = a_raw;
     const BhWgEntity *ent_b = b_raw;
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
@@ -1197,7 +1197,7 @@ s32 WorldGrid_044(s16 *entity_a_words, s16 *entity_b_words) {
 }
 
 void WorldGrid_045(u8 actor_idx) {
-    BhWgActorSlot *actor = &BhWg_GetActors()[actor_idx];
+    WorldGridAndBhWgActorSlot *actor = &BhWg_GetActors()[actor_idx];
     u32 flags = actor->flags_20;
 
     actor->pos_x = actor->prev_x_2E;
@@ -1211,7 +1211,7 @@ void WorldGrid_045(u8 actor_idx) {
 }
 
 void WorldGrid_046(u8 actor_idx) {
-    BhWgActorSlot *actor = &BhWg_GetActors()[actor_idx];
+    WorldGridAndBhWgActorSlot *actor = &BhWg_GetActors()[actor_idx];
     u32 flags = actor->flags_20;
 
     actor->pos_x = actor->prev_x_2E;
@@ -1257,7 +1257,7 @@ void WorldGrid_047(void *entity_a_raw, void *entity_b_raw) {
 }
 
 s32 WorldGrid_048(u8 actor_idx, s32 start_active_idx, u8 commit_move) {
-    BhWgActorSlot *actors = BhWg_GetActors();
+    WorldGridAndBhWgActorSlot *actors = BhWg_GetActors();
     const BhWgActorType *actor_types = BhWg_GetActorTypes();
     BhWgVehicleSlot *vehicles = BhWg_GetVehicles();
     void *active_actors_raw = &gArenaWork_0223;
@@ -1265,7 +1265,7 @@ s32 WorldGrid_048(u8 actor_idx, s32 start_active_idx, u8 commit_move) {
     void *visible_veh_raw = &gArenaWork_0537;
     const u8 *visible_vehicles = visible_veh_raw;
     void *player_raw = BhWg_AddrToPtr(gBhState_0019);
-    BhWgActorSlot *actor = &actors[actor_idx];
+    WorldGridAndBhWgActorSlot *actor = &actors[actor_idx];
     u8 type_id = actor->type_id;
     const BhWgActorType *type_info;
     u32 list_idx = (u32)start_active_idx & BH_WGS_BYTE_MASK;
@@ -1418,7 +1418,7 @@ s32 WorldGrid_048(u8 actor_idx, s32 start_active_idx, u8 commit_move) {
         ((type_info->flags_54 & BH_WGS_TYPE_FLAG_ACTOR_COL) != 0U)) {
         for (; list_idx < gArenaWork_0230; list_idx = (list_idx + 1U) & BH_WGS_BYTE_MASK) {
             u8 other_idx = active_actors[list_idx];
-            BhWgActorSlot *other = &actors[other_idx];
+            WorldGridAndBhWgActorSlot *other = &actors[other_idx];
             u8 other_type_id = other->type_id;
             const BhWgActorType *other_type = &actor_types[other_type_id];
 

@@ -2,10 +2,10 @@
 #include "game_api.h"
 #include "cutscene/intro_and_ending_ops.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
-STATIC_ASSERT(sizeof(BhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
-STATIC_ASSERT(offsetof(BhCsActorState, pos_x) == 0x4C, "BhCsActorState.pos_x must be at 0x4C");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsGfxCmdV3) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsEffectSlotV3) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
+STATIC_ASSERT(offsetof(IntroAndEndingBhCsActorState, pos_x) == 0x4C, "BhCsActorState.pos_x must be at 0x4C");
 
 /* Extracts the 32-bit address of a pointer without plain pointer casts. */
 static u32 Cs_PtrToAddr(void *ptr) {
@@ -31,16 +31,16 @@ static void *Cs_AddrToPtr(u32 addr) {
 /* Appends one 8-byte F3DEX display list command to gBhState_0023. */
 static void Cs_EmitGfx(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    IntroAndEndingBhCsGfxCmdV3 *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(IntroAndEndingBhCsGfxCmdV3);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
 
 void Cs_Task_219(void) {
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlotV3 *slots = slots_raw;
     s32 slot_idx;
 
     Cs_EmitGfx(BH_CS_GFX_SP_MTX_MV_LOAD, Cs_PtrToPhysAddr(&gBhConst_0179));
@@ -103,7 +103,7 @@ void Cs_Task_219(void) {
 
 void Cs_Task_220(void) {
     void *actor_raw = &gCsData_0193;
-    const BhCsActorState *actor = actor_raw;
+    const IntroAndEndingBhCsActorState *actor = actor_raw;
     void *prev_raw = &gCsData_0257;
     Vec3s *prev_pos = prev_raw;
     void *delta_raw = &gCsData_0258;

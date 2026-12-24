@@ -2,12 +2,12 @@
 #include "game_api.h"
 #include "cutscene/intro_and_ending_core.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsVtx) == 0x10, "BhCsVtx must be 16 bytes");
-STATIC_ASSERT(sizeof(BhCsBillboardAxes) == 0x18, "BhCsBillboardAxes must be 24 bytes");
-STATIC_ASSERT(sizeof(BhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 12 bytes");
-STATIC_ASSERT(offsetof(BhCsEffectSlot, head_unit) == 0x06, "BhCsEffectSlot.head_unit must be at 0x06");
-STATIC_ASSERT(sizeof(BhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 22 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsVtx) == 0x10, "BhCsVtx must be 16 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsBillboardAxes) == 0x18, "BhCsBillboardAxes must be 24 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 12 bytes");
+STATIC_ASSERT(offsetof(IntroAndEndingBhCsEffectSlot, head_unit) == 0x06, "BhCsEffectSlot.head_unit must be at 0x06");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 22 bytes");
 STATIC_ASSERT(sizeof(BhCsOscSpriteUnit) == 0x16, "BhCsOscSpriteUnit must be 22 bytes");
 STATIC_ASSERT(offsetof(BhCsOscSpriteUnit, alpha_delta) == 0x12, "BhCsOscSpriteUnit.alpha_delta must be at 0x12");
 STATIC_ASSERT(offsetof(BhCsOscSpriteUnit, radial_offset) == 0x15, "BhCsOscSpriteUnit.radial_offset must be at 0x15");
@@ -15,8 +15,8 @@ STATIC_ASSERT(sizeof(BhCsJitterQuadUnit) == 0x16, "BhCsJitterQuadUnit must be 22
 STATIC_ASSERT(offsetof(BhCsJitterQuadUnit, jitter_11) == 0x11, "BhCsJitterQuadUnit.jitter_11 must be at 0x11");
 STATIC_ASSERT(sizeof(BhCsSpurtAnchorUnit) == 0x16, "BhCsSpurtAnchorUnit must be 22 bytes");
 STATIC_ASSERT(offsetof(BhCsSpurtAnchorUnit, env_r) == 0x11, "BhCsSpurtAnchorUnit.env_r must be at 0x11");
-STATIC_ASSERT(sizeof(BhCsSpurtCtrlUnit) == 0x16, "BhCsSpurtCtrlUnit must be 22 bytes");
-STATIC_ASSERT(offsetof(BhCsSpurtCtrlUnit, spawn_delay) == 0x0E, "BhCsSpurtCtrlUnit.spawn_delay must be at 0x0E");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsSpurtCtrlUnit) == 0x16, "BhCsSpurtCtrlUnit must be 22 bytes");
+STATIC_ASSERT(offsetof(IntroAndEndingBhCsSpurtCtrlUnit, spawn_delay) == 0x0E, "BhCsSpurtCtrlUnit.spawn_delay must be at 0x0E");
 STATIC_ASSERT(sizeof(BhCsJetEmitterUnit) == 0x16, "BhCsJetEmitterUnit must be 22 bytes");
 STATIC_ASSERT(offsetof(BhCsJetEmitterUnit, active_emit) == 0x11, "BhCsJetEmitterUnit.active_emit must be at 0x11");
 STATIC_ASSERT(offsetof(BhCsJetEmitterUnit, color_mode) == 0x12, "BhCsJetEmitterUnit.color_mode must be at 0x12");
@@ -53,23 +53,23 @@ static s32 Cs_HasMoreUnits(s16 unit_idx) {
 /* Appends one 64-bit RSP/RDP command word pair to the active display list. */
 static void Cs_EmitGfx(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    IntroAndEndingBhCsGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(IntroAndEndingBhCsGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
 
 /* Allocates contiguous RSP vertices from the active frame vertex buffer. */
-static BhCsVtx *Cs_AllocVertices(u32 count) {
+static IntroAndEndingBhCsVtx *Cs_AllocVertices(u32 count) {
     void *vtx_raw = Cs_AddrToPtr(gBhState_0040);
 
-    gBhState_0040 += count * (u32)sizeof(BhCsVtx);
+    gBhState_0040 += count * (u32)sizeof(IntroAndEndingBhCsVtx);
     return vtx_raw;
 }
 
 /* Populates a single 16-byte RSP vertex entry. */
-static void Cs_WriteVtx(BhCsVtx *vtx, s16 x, s16 y, s16 z, s16 s, s16 t, u8 r, u8 g, u8 b, u8 a) {
+static void Cs_WriteVtx(IntroAndEndingBhCsVtx *vtx, s16 x, s16 y, s16 z, s16 s, s16 t, u8 r, u8 g, u8 b, u8 a) {
     vtx->x = x;
     vtx->y = y;
     vtx->z = z;
@@ -160,7 +160,7 @@ void Cs_Task_196(void) {
     void *units_raw = &gCsData_0270;
     const BhCsJitterQuadUnit *units = units_raw;
     void *axes_raw = &gCsData_0250;
-    const BhCsBillboardAxes *axes = axes_raw;
+    const IntroAndEndingBhCsBillboardAxes *axes = axes_raw;
     s16 unit_idx = gCsData_0265;
 
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
@@ -174,7 +174,7 @@ void Cs_Task_196(void) {
         f32 off_12 = (f32)unit->jitter_12;
         f32 off_13 = (f32)unit->jitter_13;
         f32 off_14 = (f32)unit->jitter_14;
-        BhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_QUAD);
+        IntroAndEndingBhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_QUAD);
 
         Cs_WriteVtx(&vtx[0], unit->pos_x, unit->pos_y, unit->pos_z,
                     BH_CS_VTX_TEX_FULL, 0,
@@ -203,7 +203,7 @@ void Cs_Task_196(void) {
 
 void Cs_Task_197(void) {
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
+    IntroAndEndingBhCsEffectUnit *units = units_raw;
     s16 unit_idx = gCsData_0264;
 
     gCsData_0255 = BH_CS_TEX_SIZE_32;
@@ -214,7 +214,7 @@ void Cs_Task_197(void) {
     Cs_EmitI4TextureLoad32(gRspSegment_0029);
 
     while (Cs_HasMoreUnits(unit_idx)) {
-        BhCsEffectUnit *unit = &units[unit_idx];
+        IntroAndEndingBhCsEffectUnit *unit = &units[unit_idx];
 
         Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
         gCsFlt_0028 = (f32)unit->pos_x;
@@ -230,14 +230,14 @@ void Cs_Task_197(void) {
 
 void Cs_Task_198(s32 slot_id) {
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
+    IntroAndEndingBhCsEffectUnit *units = units_raw;
     BhCsSpurtAnchorUnit *anchors = units_raw;
-    const BhCsSpurtCtrlUnit *ctrls = units_raw;
-    const BhCsEffectSlot *slot = &slots[slot_id & BH_CS_FX_SLOT_MASK];
+    const IntroAndEndingBhCsSpurtCtrlUnit *ctrls = units_raw;
+    const IntroAndEndingBhCsEffectSlot *slot = &slots[slot_id & BH_CS_FX_SLOT_MASK];
     BhCsSpurtAnchorUnit *anchor = &anchors[slot->head_unit];
-    const BhCsSpurtCtrlUnit *ctrl = &ctrls[anchor->next_unit];
+    const IntroAndEndingBhCsSpurtCtrlUnit *ctrl = &ctrls[anchor->next_unit];
     s16 unit_idx = ctrl->next_unit;
 
     gCsData_0255 = BH_CS_TEX_SIZE_16;
@@ -253,7 +253,7 @@ void Cs_Task_198(s32 slot_id) {
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
 
     while (Cs_HasMoreUnits(unit_idx)) {
-        const BhCsEffectUnit *unit = &units[unit_idx];
+        const IntroAndEndingBhCsEffectUnit *unit = &units[unit_idx];
         u32 prim_color = ((u32)anchor->color_r << 24) | ((u32)anchor->color_g << 16) |
                          ((u32)anchor->color_b << 8) | (u32)unit->alpha;
         u32 env_color = ((u32)anchor->env_r << 24) | ((u32)anchor->env_g << 16) |
@@ -277,7 +277,7 @@ void Cs_Task_198(s32 slot_id) {
 
 void Cs_Task_199(f32 *pos_ptr, void *color_raw, u16 size, u8 alpha) {
     void *axes_raw = &gCsData_0250;
-    const BhCsBillboardAxes *axes = axes_raw;
+    const IntroAndEndingBhCsBillboardAxes *axes = axes_raw;
     const u8 *rgb = color_raw;
     f32 scale = (f32)size;
     f32 rx = scale * axes->right.x;
@@ -286,7 +286,7 @@ void Cs_Task_199(f32 *pos_ptr, void *color_raw, u16 size, u8 alpha) {
     f32 ux = scale * axes->up.x;
     f32 uy = scale * axes->up.y;
     f32 uz = scale * axes->up.z;
-    BhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_TRI);
+    IntroAndEndingBhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_TRI);
 
     Cs_WriteVtx(&vtx[0],
                 (s16)(s32)(pos_ptr[0] + rx),
@@ -311,7 +311,7 @@ void Cs_Task_199(f32 *pos_ptr, void *color_raw, u16 size, u8 alpha) {
 void Cs_Task_200(s32 slot_id) {
     u8 slot_idx = (u8)(slot_id & BH_CS_FX_SLOT_MASK);
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
     void *units_raw = &gCsData_0270;
     const BhCsJetEmitterUnit *emitters = units_raw;
     BhCsJetParticleUnit *particles = units_raw;
@@ -396,7 +396,7 @@ s16 Cs_Task_201(s16 pos_x, s16 pos_y, s16 pos_z, s8 vel_x, s8 vel_y, s8 vel_z, u
 
 void Cs_Task_202(s32 pos_x, s32 pos_y, s32 pos_z, s32 slot_id) {
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
     void *units_raw = &gCsData_0270;
     BhCsJetEmitterUnit *emitters = units_raw;
     BhCsJetEmitterUnit *emitter = &emitters[slots[slot_id & BH_CS_FX_SLOT_MASK].head_unit];
@@ -409,10 +409,10 @@ void Cs_Task_202(s32 pos_x, s32 pos_y, s32 pos_z, s32 slot_id) {
 void Cs_Task_203(s8 slot_id) {
     u8 slot_idx = (u8)slot_id;
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
 
     if ((u32)slot_idx < BH_CS_FX_MAX_SLOTS) {
-        const BhCsEffectSlot *slot = &slots[slot_idx];
+        const IntroAndEndingBhCsEffectSlot *slot = &slots[slot_idx];
 
         if (slot->type == BH_CS_FX_TYPE_JET_STREAM) {
             void *units_raw = &gCsData_0270;
@@ -431,11 +431,11 @@ void Cs_Task_203(s8 slot_id) {
 void Cs_Task_204(s32 slot_id) {
     u8 slot_idx = (u8)(slot_id & BH_CS_FX_SLOT_MASK);
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
     void *units_raw = &gCsData_0270;
     const BhCsJetEmitterUnit *emitters = units_raw;
     BhCsJetParticleUnit *particles = units_raw;
-    const BhCsEffectSlot *slot = &slots[slot_idx];
+    const IntroAndEndingBhCsEffectSlot *slot = &slots[slot_idx];
     const BhCsJetEmitterUnit *emitter = &emitters[slot->head_unit];
     s16 unit_idx = emitter->next_unit;
 
@@ -496,7 +496,7 @@ void Cs_Task_204(s32 slot_id) {
 
 void Cs_Task_205(s32 slot_id) {
     void *slots_raw = &gCsData_0259;
-    const BhCsEffectSlot *slots = slots_raw;
+    const IntroAndEndingBhCsEffectSlot *slots = slots_raw;
     void *units_raw = &gCsData_0270;
     const BhCsJetEmitterUnit *emitters = units_raw;
     BhCsJetParticleUnit *particles = units_raw;
@@ -537,7 +537,7 @@ void Cs_Task_206(void) {
     s16 z_pos = (s16)(s32)(gCsFlt_0030 + gCsFlt_0031);
     s16 z_neg = (s16)(s32)(gCsFlt_0030 - gCsFlt_0031);
     u8 alpha = gCsData_0254;
-    BhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_QUAD);
+    IntroAndEndingBhCsVtx *vtx = Cs_AllocVertices(BH_CS_VTX_PER_QUAD);
 
     Cs_WriteVtx(&vtx[0], x_pos, y, z_pos, 0, 0, rgb[0], rgb[1], rgb[2], alpha);
     Cs_WriteVtx(&vtx[1], x_neg, y, z_pos, tex_s, 0, rgb[0], rgb[1], rgb[2], alpha);

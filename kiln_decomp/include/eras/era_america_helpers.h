@@ -137,7 +137,7 @@ typedef union BhAmericaAddrConv {
 } BhAmericaAddrConv;
 
 /* 0x50-byte actor table entry in gBhState_0007. */
-typedef struct BhAmericaActor {
+typedef struct EraAmericaHelpersBhAmericaActor {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -165,13 +165,13 @@ typedef struct BhAmericaActor {
     u8 slot_3D[0x0A];   /* 0x3D..0x46: Actor runtime bytes */
     u8 status_47;       /* 0x47: Status flags (bit 0 = ground contact) */
     u8 slot_48[8];      /* 0x48..0x4F: Trailing actor runtime bytes */
-} BhAmericaActor;
+} EraAmericaHelpersBhAmericaActor;
 
 /* 0x68-byte actor archetype entry starting at gArenaWork_0011. */
-typedef struct BhAmericaActorTypeInfo {
+typedef struct EraAmericaHelpersBhAmericaActorTypeInfo {
     s16 radius;         /* 0x00: Bounding radius / vertical clearance */
     u8 slot_02[0x66];   /* 0x02..0x67: Remaining archetype parameters */
-} BhAmericaActorTypeInfo;
+} EraAmericaHelpersBhAmericaActorTypeInfo;
 
 /* 0x10-byte waypoint/spawn node entry in gArenaWork_0002 (gArenaWork_0005 is offset 0x0C). */
 typedef struct BhAmericaWaypointNode {

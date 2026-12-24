@@ -18,7 +18,7 @@ static void *BhVoiceOps_VoiceToPtr(s16 voice_id) {
 
 void Audio_Routine_080(f32 duration, f32 start_level, f32 end_level) {
     void *fade_raw = &gBhConst_0089;
-    BhGlobalAudioFadeState *global_fade = fade_raw;
+    VoiceChannelsOpsBhGlobalAudioFadeState *global_fade = fade_raw;
 
     global_fade->timer = duration;
     global_fade->duration = duration;
@@ -33,9 +33,9 @@ void Audio_Routine_081(s8 channel) {
     void *tracks_raw = &gBhConst_0086;
     s8 *channel_tracks = tracks_raw;
     void *fade_raw = &gBhConst_0088;
-    BhSeqChannelFadeState *fade = fade_raw;
+    VoiceChannelsOpsBhSeqChannelFadeState *fade = fade_raw;
     void *global_fade_raw = &gBhConst_0089;
-    BhGlobalAudioFadeState *global_fade = global_fade_raw;
+    VoiceChannelsOpsBhGlobalAudioFadeState *global_fade = global_fade_raw;
     void *vols_raw = &gBhConst_0090;
     s32 *seq_volumes = vols_raw;
     void *players_raw = &gBhState_0338;
@@ -64,9 +64,9 @@ void Audio_Routine_081(s8 channel) {
 
 void Audio_Routine_082(void) {
     void *global_fade_raw = &gBhConst_0089;
-    BhGlobalAudioFadeState *global_fade = global_fade_raw;
+    VoiceChannelsOpsBhGlobalAudioFadeState *global_fade = global_fade_raw;
     void *node_raw;
-    BhAudioVoiceNode *node;
+    VoiceChannelsOpsBhAudioVoiceNode *node;
 
     if (gBhState_0348 == 0) {
         return;
@@ -103,9 +103,9 @@ void Audio_Routine_083(s16 preset_index) {
     const BhSfxVolumePresets *presets_table = presets_raw;
     BhSfxVolumePresets presets = *presets_table;
     void *global_fade_raw = &gBhConst_0089;
-    BhGlobalAudioFadeState *global_fade = global_fade_raw;
+    VoiceChannelsOpsBhGlobalAudioFadeState *global_fade = global_fade_raw;
     void *node_raw;
-    BhAudioVoiceNode *node;
+    VoiceChannelsOpsBhAudioVoiceNode *node;
 
     if (gBhState_0348 == 0) {
         return;

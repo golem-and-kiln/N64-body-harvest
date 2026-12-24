@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "ai/alien_harvesters_update.h"
 
-STATIC_ASSERT(sizeof(BhWalkerLeg) == 0x24, "BhWalkerLeg must be 0x24 bytes");
-STATIC_ASSERT(sizeof(BhWalker) == 0x170, "BhWalker must be 0x170 bytes");
+STATIC_ASSERT(sizeof(AlienHarvestersUpdateBhWalkerLeg) == 0x24, "BhWalkerLeg must be 0x24 bytes");
+STATIC_ASSERT(sizeof(AlienHarvestersUpdateBhWalker) == 0x170, "BhWalker must be 0x170 bytes");
 STATIC_ASSERT(sizeof(BhWalkerConfig) == 0x16, "BhWalkerConfig must be 0x16 bytes");
 STATIC_ASSERT(sizeof(BhWalkerEraTable) == 0x108, "BhWalkerEraTable must be 0x108 bytes");
 STATIC_ASSERT(sizeof(BhWalkerActorView) == 0x50, "BhWalkerActorView must be 0x50 bytes");
@@ -18,7 +18,7 @@ static s8 *BhHarvester_GetSlotTable(void) {
 }
 
 /* Returns the walker instance array from gArenaWork_0516 without pointer casts. */
-static BhWalker *BhHarvester_GetWalkers(void) {
+static AlienHarvestersUpdateBhWalker *BhHarvester_GetWalkers(void) {
     void *raw = &gArenaWork_0516;
 
     return raw;
@@ -70,9 +70,9 @@ static f64 BhHarvester_CosNorm(u16 angle) {
 }
 
 /* Logs debug diagnostics if a walker slot index is out of range or unallocated, then returns the walker pointer. */
-static BhWalker *BhHarvester_ValidateWalker(u8 walker_id, const char *unalloc_msg) {
+static AlienHarvestersUpdateBhWalker *BhHarvester_ValidateWalker(u8 walker_id, const char *unalloc_msg) {
     const s8 *slot_table = BhHarvester_GetSlotTable();
-    BhWalker *walkers = BhHarvester_GetWalkers();
+    AlienHarvestersUpdateBhWalker *walkers = BhHarvester_GetWalkers();
 
     if (walker_id >= BH_WALKER_SLOTS_LIMIT_9) {
         osSyncPrintf("Error in walker index");
@@ -84,7 +84,7 @@ static BhWalker *BhHarvester_ValidateWalker(u8 walker_id, const char *unalloc_ms
 }
 
 /* Resets collapse counters and chooses initial vertical fall speed from the walker's configuration. */
-static void BhHarvester_InitCollapseTimers(BhWalker *walker, const BhWalkerConfig *cfg) {
+static void BhHarvester_InitCollapseTimers(AlienHarvestersUpdateBhWalker *walker, const BhWalkerConfig *cfg) {
     walker->collapse_tick = 0;
     walker->body_y = 0;
     if (cfg->collapse_threshold >= BH_WALKER_HEAVY_THRESHOLD) {
@@ -96,7 +96,7 @@ static void BhHarvester_InitCollapseTimers(BhWalker *walker, const BhWalkerConfi
 
 /* Transitions a walker into a collapse mode and triggers detachment on all active legs. */
 static void BhHarvester_EnterCollapseMode(s8 walker_id, u8 mode) {
-    BhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
     const BhWalkerConfig *configs = BhHarvester_GetConfigs();
     const BhWalkerConfig *cfg = &configs[walker->config_id];
     u8 leg_count = cfg->leg_count;
@@ -104,7 +104,7 @@ static void BhHarvester_EnterCollapseMode(s8 walker_id, u8 mode) {
 
     walker->mode_flags = mode;
     for (leg_idx = 0; leg_idx < (s32)leg_count; leg_idx++) {
-        BhWalkerLeg *leg = &walker->legs[leg_idx];
+        AlienHarvestersUpdateBhWalkerLeg *leg = &walker->legs[leg_idx];
 
         if (leg->leg_state == BH_LEG_STATE_DETACHING) {
             leg->leg_state = BH_LEG_STATE_DETACHED;
@@ -116,7 +116,7 @@ static void BhHarvester_EnterCollapseMode(s8 walker_id, u8 mode) {
 }
 
 void AlienHarvesters_049(void *walker_ptr) {
-    BhWalker *walker = walker_ptr;
+    AlienHarvestersUpdateBhWalker *walker = walker_ptr;
     const BhWalkerConfig *configs = BhHarvester_GetConfigs();
     const BhWalkerConfig *cfg = &configs[walker->config_id];
     s16 angle_step = cfg->leg_angle_step;
@@ -148,7 +148,7 @@ void AlienHarvesters_049(void *walker_ptr) {
 
     half_legs = (s32)leg_count / 2;
     for (pair_idx = 0; pair_idx < half_legs; pair_idx++) {
-        BhWalkerLeg *left_leg = &walker->legs[pair_idx];
+        AlienHarvestersUpdateBhWalkerLeg *left_leg = &walker->legs[pair_idx];
 
         if (left_leg->leg_state == BH_LEG_STATE_ACTIVE) {
             f64 foot_rad_d = (f64)foot_radius;
@@ -157,7 +157,7 @@ void AlienHarvesters_049(void *walker_ptr) {
             f64 base_z_d = (f64)target_z;
             u16 left_angle = (u16)((facing_yaw - leg_angle) - BH_WALKER_ANGLE_QUARTER);
             u16 right_angle = (u16)(facing_yaw + leg_angle + BH_WALKER_ANGLE_QUARTER);
-            BhWalkerLeg *right_leg = &walker->legs[pair_idx + half_legs];
+            AlienHarvestersUpdateBhWalkerLeg *right_leg = &walker->legs[pair_idx + half_legs];
 
             left_leg->foot_target_x = (s16)(s32)((BhHarvester_CosNorm(left_angle) * foot_rad_d) + base_x_d);
             left_leg->foot_target_z = (s16)(s32)((BhHarvester_SinNorm(left_angle) * foot_rad_d) + base_z_d);
@@ -175,7 +175,7 @@ void AlienHarvesters_049(void *walker_ptr) {
 }
 
 void AlienHarvesters_050(s8 walker_id, s16 pos_x, s16 pos_z) {
-    BhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to force unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to force unallocated walker ID");
 
     if (walker->mode_flags != BH_WALKER_MODE_COLLAPSE_2) {
         const BhWalkerConfig *configs = BhHarvester_GetConfigs();
@@ -193,7 +193,7 @@ void AlienHarvesters_050(s8 walker_id, s16 pos_x, s16 pos_z) {
 
         leg_count = configs[walker->config_id].leg_count;
         for (leg_idx = 0; leg_idx < (s32)leg_count; leg_idx++) {
-            BhWalkerLeg *leg = &walker->legs[leg_idx];
+            AlienHarvestersUpdateBhWalkerLeg *leg = &walker->legs[leg_idx];
 
             if (leg->leg_state == BH_LEG_STATE_ACTIVE) {
                 leg->hip_cur_x = leg->hip_target_x;
@@ -212,7 +212,7 @@ void AlienHarvesters_050(s8 walker_id, s16 pos_x, s16 pos_z) {
 }
 
 void AlienHarvesters_051(u8 walker_id, s16 speed, s16 move_yaw, s16 facing_yaw, u8 flags) {
-    BhWalker *walker = BhHarvester_ValidateWalker(walker_id, "Attempt to move unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker(walker_id, "Attempt to move unallocated walker ID");
     const BhWalkerConfig *configs = BhHarvester_GetConfigs();
     u8 mode = walker->mode_flags;
     s16 neg_speed = (s16)(-speed);
@@ -247,7 +247,7 @@ void AlienHarvesters_053(s8 walker_id) {
 }
 
 void AlienHarvesters_054(s32 walker_id, s32 leg_mask_bits) {
-    BhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
     const BhWalkerConfig *configs = BhHarvester_GetConfigs();
     const BhWalkerConfig *cfg = &configs[walker->config_id];
     u8 leg_count = cfg->leg_count;
@@ -256,7 +256,7 @@ void AlienHarvesters_054(s32 walker_id, s32 leg_mask_bits) {
 
     walker->mode_flags = BH_WALKER_MODE_DETACH_4;
     for (leg_idx = 0; leg_idx < (s32)leg_count; leg_idx++) {
-        BhWalkerLeg *leg = &walker->legs[leg_idx];
+        AlienHarvestersUpdateBhWalkerLeg *leg = &walker->legs[leg_idx];
 
         if (leg->leg_state == BH_LEG_STATE_DETACHING) {
             leg->leg_state = BH_LEG_STATE_DETACHED;
@@ -270,7 +270,7 @@ void AlienHarvesters_054(s32 walker_id, s32 leg_mask_bits) {
 }
 
 void AlienHarvesters_055(s8 walker_id) {
-    BhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker((u8)walker_id, "Attempt to move unallocated walker ID");
     const BhWalkerActorView *actors = BhHarvester_GetActors();
     const BhWalkerPartY *part_y_table = BhHarvester_GetPartYTable();
     const BhWalkerActorView *actor = &actors[walker->actor_idx];
@@ -282,14 +282,14 @@ void AlienHarvesters_055(s8 walker_id) {
 }
 
 void AlienHarvesters_056(s32 walker_id) {
-    BhWalker *walkers = BhHarvester_GetWalkers();
+    AlienHarvestersUpdateBhWalker *walkers = BhHarvester_GetWalkers();
 
     walkers[(u8)walker_id].mode_flags = BH_WALKER_MODE_NONE;
 }
 
 void AlienHarvesters_057(u8 walker_id, s16 aux_param) {
     const s8 *slot_table = BhHarvester_GetSlotTable();
-    BhWalker *walker = BhHarvester_ValidateWalker(walker_id, "Attempt to move unallocated walker ID");
+    AlienHarvestersUpdateBhWalker *walker = BhHarvester_ValidateWalker(walker_id, "Attempt to move unallocated walker ID");
 
     if ((walker_id < BH_WALKER_MAX_COUNT) && (slot_table[walker_id] == BH_WALKER_SLOT_ALLOCATED)) {
         walker->aux_param = aux_param;
@@ -339,7 +339,7 @@ void AlienHarvesters_059(s8 walker_id) {
 }
 
 s16 AlienHarvesters_060(void *walker_ptr, s16 ref_y, s16 pos_x, s16 pos_z) {
-    const BhWalker *walker = walker_ptr;
+    const AlienHarvestersUpdateBhWalker *walker = walker_ptr;
     const BhWalkerActorView *actors = BhHarvester_GetActors();
     const BhWalkerActorTypeStep *actor_steps = BhHarvester_GetActorTypeSteps();
     s16 ground_y;

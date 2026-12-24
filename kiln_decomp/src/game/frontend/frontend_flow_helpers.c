@@ -2,11 +2,11 @@
 #include "game_api.h"
 #include "frontend/frontend_flow_helpers.h"
 
-STATIC_ASSERT(sizeof(BhFeWindow) == 0x2A, "BhFeWindow must be 0x2A bytes");
-STATIC_ASSERT(offsetof(BhFeWindow, state) == 0x1C, "BhFeWindow.state must be at 0x1C");
-STATIC_ASSERT(offsetof(BhFeWindow, nav_left) == 0x22, "BhFeWindow.nav_left must be at 0x22");
-STATIC_ASSERT(offsetof(BhFeWindow, window_id) == 0x26, "BhFeWindow.window_id must be at 0x26");
-STATIC_ASSERT(offsetof(BhFeWindow, timer) == 0x28, "BhFeWindow.timer must be at 0x28");
+STATIC_ASSERT(sizeof(FrontendFlowHelpersBhFeWindow) == 0x2A, "BhFeWindow must be 0x2A bytes");
+STATIC_ASSERT(offsetof(FrontendFlowHelpersBhFeWindow, state) == 0x1C, "BhFeWindow.state must be at 0x1C");
+STATIC_ASSERT(offsetof(FrontendFlowHelpersBhFeWindow, nav_left) == 0x22, "BhFeWindow.nav_left must be at 0x22");
+STATIC_ASSERT(offsetof(FrontendFlowHelpersBhFeWindow, window_id) == 0x26, "BhFeWindow.window_id must be at 0x26");
+STATIC_ASSERT(offsetof(FrontendFlowHelpersBhFeWindow, timer) == 0x28, "BhFeWindow.timer must be at 0x28");
 STATIC_ASSERT(sizeof(BhFeEraItemRow) == 0x68, "BhFeEraItemRow must be 0x68 bytes");
 
 /* Converts a 32-bit guest/segment address into a generic pointer without pointer casts. */
@@ -36,14 +36,14 @@ static void Fe_EmitGfxCmd(u32 word0, u32 word1) {
 }
 
 /* Returns the base pointer to the frontend window template table. */
-static BhFeWindow *Fe_GetWindowTemplates(void) {
+static FrontendFlowHelpersBhFeWindow *Fe_GetWindowTemplates(void) {
     void *templates_raw = &gFeData_0001;
 
     return templates_raw;
 }
 
 /* Returns the pointer to the last slot in the active frontend window array. */
-static BhFeWindow *Fe_GetLastActiveWindow(void) {
+static FrontendFlowHelpersBhFeWindow *Fe_GetLastActiveWindow(void) {
     void *active_raw = &gFeData_0188;
 
     return active_raw;
@@ -57,8 +57,8 @@ static s32 Fe_UpdateWindowStateRange(
     s32 require_disabled,
     s32 clear_timer
 ) {
-    BhFeWindow *templates = Fe_GetWindowTemplates();
-    BhFeWindow *active_win = Fe_GetLastActiveWindow();
+    FrontendFlowHelpersBhFeWindow *templates = Fe_GetWindowTemplates();
+    FrontendFlowHelpersBhFeWindow *active_win = Fe_GetLastActiveWindow();
     s32 idx;
 
     for (idx = BH_FE_WINDOW_LAST_IDX; idx >= 0; idx--) {
@@ -111,11 +111,11 @@ static void Fe_ArmHoldRepeat(u32 *ready_flag, u32 *repeat_timer) {
 }
 
 /* Follows a window's directional neighbor link, skipping any disabled windows. */
-static s16 Fe_FollowNavLink(const BhFeWindow *templates, s16 start_id, u32 dir_offset) {
+static s16 Fe_FollowNavLink(const FrontendFlowHelpersBhFeWindow *templates, s16 start_id, u32 dir_offset) {
     s16 next_id = start_id;
 
     do {
-        const BhFeWindow *win = &templates[next_id];
+        const FrontendFlowHelpersBhFeWindow *win = &templates[next_id];
 
         switch (dir_offset) {
         case 0U:
@@ -169,7 +169,7 @@ static void Fe_CycleWeaponSlot(s32 dir) {
 
     if (gFeData_0194 != 0) {
         void *win_raw = Fe_Task_003(BH_FE_WIN_WEAPON_SELECT);
-        BhFeWindow *win = win_raw;
+        FrontendFlowHelpersBhFeWindow *win = win_raw;
 
         win->timer = BH_FE_SELECT_FLASH_TIMER;
         Audio_Routine_059(BH_FE_SFX_ITEM_CYCLE);
@@ -201,7 +201,7 @@ static void Fe_CycleGadgetSlot(s32 dir) {
 
     {
         void *win_raw = Fe_Task_003(BH_FE_WIN_GADGET_SELECT);
-        BhFeWindow *win = win_raw;
+        FrontendFlowHelpersBhFeWindow *win = win_raw;
 
         win->timer = BH_FE_SELECT_FLASH_TIMER;
         Audio_Routine_059(BH_FE_SFX_ITEM_CYCLE);
@@ -280,8 +280,8 @@ void Fe_Task_016(s16 base_id, s16 count, s16 tick) {
 }
 
 void Fe_Task_017(void) {
-    const BhFeWindow *templates = Fe_GetWindowTemplates();
-    const BhFeWindow *cur_win;
+    const FrontendFlowHelpersBhFeWindow *templates = Fe_GetWindowTemplates();
+    const FrontendFlowHelpersBhFeWindow *cur_win;
     s32 moved_up = 0;
     s16 next_id;
 
@@ -395,8 +395,8 @@ void Fe_Task_018(s32 base_window_id, s16 mode) {
 void Fe_Task_019(void) {
     void *cur_raw = Fe_Task_003(gFeData_0190);
     void *prev_raw = Fe_Task_003(gFeData_0191);
-    BhFeWindow *cur_win = cur_raw;
-    BhFeWindow *prev_win = prev_raw;
+    FrontendFlowHelpersBhFeWindow *cur_win = cur_raw;
+    FrontendFlowHelpersBhFeWindow *prev_win = prev_raw;
 
     if ((cur_win != NULL) && (cur_win != prev_win) && (cur_win->state != BH_FE_WIN_STATE_DISABLED)) {
         gFeData_0191 = gFeData_0190;
@@ -414,7 +414,7 @@ void Fe_Task_019(void) {
 }
 
 s32 Fe_Task_020(void) {
-    BhFeWindow *active_win = Fe_GetLastActiveWindow();
+    FrontendFlowHelpersBhFeWindow *active_win = Fe_GetLastActiveWindow();
     s32 idx;
 
     for (idx = BH_FE_WINDOW_LAST_IDX; idx >= 0; idx--) {

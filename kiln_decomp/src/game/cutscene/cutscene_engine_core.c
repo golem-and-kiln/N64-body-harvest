@@ -4,10 +4,10 @@
 
 STATIC_ASSERT(sizeof(BhCsRoomDoorInfo) == 0x38, "BhCsRoomDoorInfo must be 0x38 bytes");
 STATIC_ASSERT(sizeof(BhCsRoomAuxRecord) == 0x20, "BhCsRoomAuxRecord must be 0x20 bytes");
-STATIC_ASSERT(sizeof(BhCsObjectTypeInfo) == 0x48, "BhCsObjectTypeInfo must be 0x48 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineCoreBhCsObjectTypeInfo) == 0x48, "BhCsObjectTypeInfo must be 0x48 bytes");
 STATIC_ASSERT(sizeof(BhCsObjectBank) == 0x900, "BhCsObjectBank must be 0x900 bytes");
-STATIC_ASSERT(sizeof(BhCsObjectInstance) == 0x30, "BhCsObjectInstance must be 0x30 bytes");
-STATIC_ASSERT(sizeof(BhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineCoreBhCsObjectInstance) == 0x30, "BhCsObjectInstance must be 0x30 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineCoreBhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
 STATIC_ASSERT(sizeof(BhCsRoomScript) == 0xE9, "BhCsRoomScript must be 0xE9 bytes");
 STATIC_ASSERT(sizeof(BhCsBuildingFlagsSlot) == 0x18, "BhCsBuildingFlagsSlot must be 0x18 bytes");
 STATIC_ASSERT(sizeof(BhCsEraCharSizeRow) == 0x1E, "BhCsEraCharSizeRow must be 0x1E bytes");
@@ -47,7 +47,7 @@ void Cs_Task_001(f32 *unused_param) {
     void *door_raw = Cs_AddrToPtr(gCsData_0124);
     const BhCsRoomDoorInfo *door = door_raw;
     void *actor_raw = &gCsData_0193;
-    const BhCsActorState *actor = actor_raw;
+    const CutsceneEngineCoreBhCsActorState *actor = actor_raw;
 
     (void)unused_param;
     if ((gCsData_0126 != 0) &&
@@ -109,11 +109,11 @@ f32 Cs_Task_006(void) {
 
 void Cs_Task_007(s32 *out_x, s32 *out_z, s32 obj_slot_idx) {
     void *insts_raw = &gCsData_0169;
-    const BhCsObjectInstance *instances = insts_raw;
-    const BhCsObjectInstance *inst = &instances[obj_slot_idx];
+    const CutsceneEngineCoreBhCsObjectInstance *instances = insts_raw;
+    const CutsceneEngineCoreBhCsObjectInstance *inst = &instances[obj_slot_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[inst->type_id];
+    const CutsceneEngineCoreBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineCoreBhCsObjectTypeInfo *type_info = &obj_types[inst->type_id];
 
     *out_x = (s32)inst->pos_x;
     *out_z = (s32)inst->pos_z;
@@ -161,7 +161,7 @@ void Cs_Task_008(void *room_data) {
     void *grid_dst_raw = &gCsData_0176;
     u8 *grid_dst = grid_dst_raw;
     void *insts_raw = &gCsData_0169;
-    BhCsObjectInstance *instances = insts_raw;
+    CutsceneEngineCoreBhCsObjectInstance *instances = insts_raw;
     void *stage_saved_raw = &gBhState_0154;
     const u32 *stage_saved_bits = stage_saved_raw;
     void *stage_masks_raw = &gBhState_0153;
@@ -200,14 +200,14 @@ void Cs_Task_008(void *room_data) {
     out_idx = 0;
 
     for (raw_idx = 0; raw_idx < gCsData_0161; raw_idx++) {
-        BhCsObjectInstance *inst = &instances[out_idx];
+        CutsceneEngineCoreBhCsObjectInstance *inst = &instances[out_idx];
         void *types_raw = Cs_AddrToPtr(gCsData_0121);
-        BhCsObjectTypeInfo *obj_types = types_raw;
+        CutsceneEngineCoreBhCsObjectTypeInfo *obj_types = types_raw;
         u8 spec = room->obj_spec[raw_idx];
         u8 type_id = spec & BH_CS_SPEC_TYPE_MASK;
         u8 grid_x = room->grid_x[raw_idx];
         u8 grid_z = room->grid_z[raw_idx];
-        BhCsObjectTypeInfo *type_info = &obj_types[type_id];
+        CutsceneEngineCoreBhCsObjectTypeInfo *type_info = &obj_types[type_id];
         s32 stage_id = gBhState_0395;
         s32 bit_idx;
         u32 obj_flags;
@@ -384,11 +384,11 @@ void Cs_Task_008(void *room_data) {
 void Cs_Task_009(s16 frame_offset, s32 type_id, s32 inst_idx) {
     s32 slot_idx = inst_idx & 0xFF;
     void *insts_raw = &gCsData_0169;
-    BhCsObjectInstance *instances = insts_raw;
-    BhCsObjectInstance *inst = &instances[slot_idx];
+    CutsceneEngineCoreBhCsObjectInstance *instances = insts_raw;
+    CutsceneEngineCoreBhCsObjectInstance *inst = &instances[slot_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[type_id & 0xFF];
+    const CutsceneEngineCoreBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineCoreBhCsObjectTypeInfo *type_info = &obj_types[type_id & 0xFF];
     void *masks_raw = &gBhState_0151;
     const s16 *stage_masks = masks_raw;
 

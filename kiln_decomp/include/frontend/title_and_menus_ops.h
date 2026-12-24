@@ -176,10 +176,10 @@ typedef union BhFeTitleOpsFnBridge {
 } BhFeTitleOpsFnBridge;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhFeOpsGfxCmd {
+typedef struct TitleAndMenusBhFeOpsGfxCmd {
     u32 word0;                  /* 0x00: High command word */
     u32 word1;                  /* 0x04: Low command / data word */
-} BhFeOpsGfxCmd;
+} TitleAndMenusBhFeOpsGfxCmd;
 
 /* LookAt buffer pair (32 bytes) populated by guLookAtReflect. */
 typedef struct BhFeOpsLookAtPair {

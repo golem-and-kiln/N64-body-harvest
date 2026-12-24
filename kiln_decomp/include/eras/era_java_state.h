@@ -129,25 +129,25 @@ typedef struct BhJavaStageConfig {
 } BhJavaStageConfig;
 
 /* Active player/vehicle work record referenced by gBhState_0019. */
-typedef struct BhJavaPlayerView {
+typedef struct EraJavaStateBhJavaPlayerView {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
     u8 data_06[0x14];           /* 0x06..0x19: Intermediate transform and physics fields */
     u8 vehicle_type;            /* 0x1A: Active vehicle/player archetype index (0 when on foot) */
     u8 data_1B[5];              /* 0x1B..0x1F: Trailing status bytes */
-} BhJavaPlayerView;
+} EraJavaStateBhJavaPlayerView;
 
 /* 0x18-byte building slot entry anchored at gBhState_0015. */
-typedef struct BhJavaBuildingSlot {
+typedef struct EraJavaStateBhJavaBuildingSlot {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
     u8 data_06[0x12];           /* 0x06..0x17: Remaining building state fields */
-} BhJavaBuildingSlot;
+} EraJavaStateBhJavaBuildingSlot;
 
 /* 0x50-byte actor slot entry anchored at gBhState_0007. */
-typedef struct BhJavaActor {
+typedef struct EraJavaStateBhJavaActor {
     s16 pos_x;                  /* 0x00: World X position */
     s16 pos_y;                  /* 0x02: World Y position */
     s16 pos_z;                  /* 0x04: World Z position */
@@ -184,10 +184,10 @@ typedef struct BhJavaActor {
     u8 status_47;               /* 0x47: Ground / collision status bitfield */
     s16 ready_y;                /* 0x48: Deferred target Y / launch readiness */
     u8 data_4A[6];              /* 0x4A..0x4F: Trailing actor bytes */
-} BhJavaActor;
+} EraJavaStateBhJavaActor;
 
 /* 0x10-byte articulated part entry anchored at gArenaWork_0002. */
-typedef struct BhJavaPart {
+typedef struct EraJavaStateBhJavaPart {
     s16 pos_x;                  /* 0x00: Local X offset */
     s16 pos_y;                  /* 0x02: Local Y offset */
     s16 pos_z;                  /* 0x04: Local Z offset */
@@ -197,10 +197,10 @@ typedef struct BhJavaPart {
     s8 child_c;                 /* 0x0C: Linked child part index C */
     s8 child_d;                 /* 0x0D: Linked child part index D */
     s16 state_0E;               /* 0x0E: Part state flag */
-} BhJavaPart;
+} EraJavaStateBhJavaPart;
 
 /* 0x68-byte auxiliary actor archetype entry anchored at gArenaWork_0010. */
-typedef struct BhJavaActorType {
+typedef struct EraJavaStateBhJavaActorType {
     u8 data_00[0x0C];           /* 0x00..0x0B: Leading archetype bytes */
     s16 debris_id;              /* 0x0C: Base hit radius / debris scale (gArenaWork_0011) */
     u8 data_0E[0x12];           /* 0x0E..0x1F: Intermediate archetype bytes */
@@ -210,7 +210,7 @@ typedef struct BhJavaActorType {
     u8 data_26[0x1A];           /* 0x26..0x3F: Intermediate archetype bytes */
     s16 launch_speed;           /* 0x40: Launch forward speed (gArenaWork_0057) */
     u8 data_42[0x26];           /* 0x42..0x67: Trailing archetype bytes */
-} BhJavaActorType;
+} EraJavaStateBhJavaActorType;
 
 /* 0x70-byte player/vehicle archetype entry anchored at gArenaWork_0018. */
 typedef struct BhJavaVehicleType {

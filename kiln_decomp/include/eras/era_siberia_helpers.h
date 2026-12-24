@@ -97,7 +97,7 @@ typedef union BhSiberiaAddrConv {
 } BhSiberiaAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaHelpersBhSiberiaActor {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -108,10 +108,10 @@ typedef struct BhSiberiaActor {
     u16 data_16;        /* 0x16..0x17: Actor halfword */
     s16 target_z;       /* 0x18: Target world Z coordinate */
     u8 data_1A[0x36];   /* 0x1A..0x4F: Trailing actor fields */
-} BhSiberiaActor;
+} EraSiberiaHelpersBhSiberiaActor;
 
 /* 0x18-byte building slot entry in gBhState_0015. */
-typedef struct BhSiberiaBuildingSlot {
+typedef struct EraSiberiaHelpersBhSiberiaBuildingSlot {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -121,10 +121,10 @@ typedef struct BhSiberiaBuildingSlot {
     u8 data_0C[3];      /* 0x0C..0x0E: Intermediate building bytes */
     s8 state_0F;        /* 0x0F: Building integrity/intact counter */
     u8 data_10[8];      /* 0x10..0x17: Trailing building fields */
-} BhSiberiaBuildingSlot;
+} EraSiberiaHelpersBhSiberiaBuildingSlot;
 
 /* 0x5C-byte vehicle/player slot entry in gBhState_0011. */
-typedef struct BhSiberiaVehicleSlot {
+typedef struct EraSiberiaHelpersBhSiberiaVehicleSlot {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -133,7 +133,7 @@ typedef struct BhSiberiaVehicleSlot {
     u8 data_1B[5];      /* 0x1B..0x1F: Intermediate vehicle bytes */
     u16 flags_20;       /* 0x20: Vehicle status flags */
     u8 data_22[0x3A];   /* 0x22..0x5B: Trailing vehicle fields */
-} BhSiberiaVehicleSlot;
+} EraSiberiaHelpersBhSiberiaVehicleSlot;
 
 /* 4-byte cutscene sequence phase and timer pair anchored at gArenaWork_0007. */
 typedef struct BhSiberiaSequenceState {

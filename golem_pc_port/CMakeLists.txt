@@ -63,6 +63,7 @@ add_executable(BhPort
     "${CMAKE_SOURCE_DIR}/port/cursor.cpp"
     "${CMAKE_SOURCE_DIR}/port/hotkeys.cpp"
     "${CMAKE_SOURCE_DIR}/port/bh_overlays.cpp"
+    "${CMAKE_SOURCE_DIR}/port/bh_modern_camera.cpp"
     "${CMAKE_SOURCE_DIR}/port/bh_libultra_shims.cpp"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
     "${CMAKE_SOURCE_DIR}/port/overlay/settings.c"
@@ -170,6 +171,7 @@ add_custom_command(TARGET BhPort POST_BUILD
 add_executable(test_controls
     "${CMAKE_SOURCE_DIR}/tests/test_controls.c"
     "${CMAKE_SOURCE_DIR}/port/input/controls.c"
+    "${CMAKE_SOURCE_DIR}/port/overlay/settings.c"
 )
 set_target_properties(test_controls PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -179,4 +181,4 @@ set_target_properties(test_controls PROPERTIES
 target_compile_definitions(test_controls PRIVATE BH_CONTROLS_NO_SDL)
 target_include_directories(test_controls PRIVATE "${CMAKE_SOURCE_DIR}/port/include")
 target_compile_options(test_controls PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(test_controls PRIVATE m)
+target_link_libraries(test_controls PRIVATE cjson m)

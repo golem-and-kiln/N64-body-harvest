@@ -74,11 +74,11 @@ typedef struct BhFeStageVtx {
 } BhFeStageVtx;
 
 /* 3-byte RGB palette entry used by ambient lighting presets. */
-typedef struct BhFeRgbColor {
+typedef struct StageAndSlotBhFeRgbColor {
     u8 r;                       /* 0x00: Red channel */
     u8 g;                       /* 0x01: Green channel */
     u8 b;                       /* 0x02: Blue channel */
-} BhFeRgbColor;
+} StageAndSlotBhFeRgbColor;
 
 /* 5-byte stage lighting preset indexing ambient palette and up to 3 directional lights. */
 typedef struct BhFeLightPreset {

@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "eras/era_siberia_helpers.h"
 
-STATIC_ASSERT(sizeof(BhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaBuildingSlot) == 0x18, "BhSiberiaBuildingSlot must be 0x18 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaVehicleSlot) == 0x5C, "BhSiberiaVehicleSlot must be 0x5C bytes");
+STATIC_ASSERT(sizeof(EraSiberiaHelpersBhSiberiaActor) == 0x50, "BhSiberiaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaHelpersBhSiberiaBuildingSlot) == 0x18, "BhSiberiaBuildingSlot must be 0x18 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaHelpersBhSiberiaVehicleSlot) == 0x5C, "BhSiberiaVehicleSlot must be 0x5C bytes");
 STATIC_ASSERT(sizeof(BhSiberiaSequenceState) == 4, "BhSiberiaSequenceState must be 4 bytes");
 
 /* Converts a 32-bit guest virtual address into a generic pointer without pointer casts. */
@@ -48,7 +48,7 @@ static void Siberia_UpdateActorGrid(u8 actor_idx) {
 }
 
 /* Extracts the 16-bit N64 yaw angle from a building slot's 2-bit quadrant orientation. */
-static u16 Siberia_BuildingAngle(const BhSiberiaBuildingSlot *bld) {
+static u16 Siberia_BuildingAngle(const EraSiberiaHelpersBhSiberiaBuildingSlot *bld) {
     return (u16)((bld->flags_08 << BH_SIBERIA_BLD_ROT_SHIFT) & 0xFFFFU);
 }
 
@@ -78,11 +78,11 @@ void Siberia_Task_013(void) {
 
     if (actor_idx != BH_SIBERIA_SLOT_NONE) {
         void *actors_raw = &gBhState_0007;
-        BhSiberiaActor *actors = actors_raw;
+        EraSiberiaHelpersBhSiberiaActor *actors = actors_raw;
         void *bld_raw = &gBhState_0015;
-        const BhSiberiaBuildingSlot *buildings = bld_raw;
-        BhSiberiaActor *actor = &actors[actor_idx];
-        const BhSiberiaBuildingSlot *target_bld = &buildings[BH_SIBERIA_T16_BLD_IDX];
+        const EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
+        EraSiberiaHelpersBhSiberiaActor *actor = &actors[actor_idx];
+        const EraSiberiaHelpersBhSiberiaBuildingSlot *target_bld = &buildings[BH_SIBERIA_T16_BLD_IDX];
 
         osSyncPrintf("Add snowbeast\n", (s32)actor_idx);
         actor->pos_x = (s16)(target_bld->pos_x + BH_SIBERIA_SNOWBEAST_X_OFF);
@@ -94,8 +94,8 @@ void Siberia_Task_013(void) {
 
 void Siberia_Task_014(s32 bld_idx, void *offset_raw) {
     void *bld_raw = &gBhState_0015;
-    const BhSiberiaBuildingSlot *buildings = bld_raw;
-    const BhSiberiaBuildingSlot *bld = &buildings[bld_idx];
+    const EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
+    const EraSiberiaHelpersBhSiberiaBuildingSlot *bld = &buildings[bld_idx];
     const Vec3s *offset = offset_raw;
     s16 bld_x = bld->pos_x;
     s16 bld_y = bld->pos_y;
@@ -121,8 +121,8 @@ void Siberia_Task_014(s32 bld_idx, void *offset_raw) {
 void Siberia_Task_015(s32 bld_idx, s32 tick, s32 destroy_tick, s32 burst_interval,
                       void *offsets_raw, s32 offset_count, s32 sink_start_tick, s32 sink_step_y) {
     void *bld_raw = &gBhState_0015;
-    BhSiberiaBuildingSlot *buildings = bld_raw;
-    BhSiberiaBuildingSlot *bld = &buildings[bld_idx];
+    EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
+    EraSiberiaHelpersBhSiberiaBuildingSlot *bld = &buildings[bld_idx];
     Vec3s *offsets = offsets_raw;
 
     if ((tick >= destroy_tick) && (bld->state_0F > 0)) {
@@ -207,8 +207,8 @@ s32 Siberia_Task_018(void) {
     case BH_SIBERIA_SEQ_PHASE_FADE_IN:
         if (seq->timer == BH_SIBERIA_SEQ_HUD_TICK) {
             void *bld_raw = &gBhState_0015;
-            const BhSiberiaBuildingSlot *buildings = bld_raw;
-            const BhSiberiaBuildingSlot *bld = &buildings[BH_SIBERIA_T18_BLD_IDX];
+            const EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
+            const EraSiberiaHelpersBhSiberiaBuildingSlot *bld = &buildings[BH_SIBERIA_T18_BLD_IDX];
             s16 bld_x = bld->pos_x;
             s16 bld_z = bld->pos_z;
             s16 ground_y = (s16)((PlayerControl_012(bld_x, bld_z) / 256) + BH_SIBERIA_SEQ_HUD_Y_OFFSET);
@@ -260,11 +260,11 @@ void Siberia_Task_021(void) {
 
         if (actor_idx != BH_SIBERIA_SLOT_NONE) {
             void *actors_raw = &gBhState_0007;
-            BhSiberiaActor *actors = actors_raw;
+            EraSiberiaHelpersBhSiberiaActor *actors = actors_raw;
             void *bld_raw = &gBhState_0015;
-            const BhSiberiaBuildingSlot *buildings = bld_raw;
-            BhSiberiaActor *actor = &actors[actor_idx];
-            const BhSiberiaBuildingSlot *bld = &buildings[gSiberiaData_0048];
+            const EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
+            EraSiberiaHelpersBhSiberiaActor *actor = &actors[actor_idx];
+            const EraSiberiaHelpersBhSiberiaBuildingSlot *bld = &buildings[gSiberiaData_0048];
             u16 angle = Siberia_BuildingAngle(bld);
             s16 cos_x;
             s16 sin_x;
@@ -304,7 +304,7 @@ void Siberia_Task_021(void) {
 void Siberia_Task_022(void) {
     s16 countdown = (s16)(BH_SIBERIA_COUNTDOWN_BASE - (s16)gBhState_0010);
     void *player_raw = Siberia_AddrToPtr(gBhState_0019);
-    BhSiberiaVehicleSlot *player_veh = player_raw;
+    EraSiberiaHelpersBhSiberiaVehicleSlot *player_veh = player_raw;
 
     if (countdown < BH_SIBERIA_COUNTDOWN_LIMIT) {
         SceneAnd_014((u16)countdown);
@@ -313,7 +313,7 @@ void Siberia_Task_022(void) {
     if ((player_veh->type_id == BH_SIBERIA_PLAYER_VEH_TYPE_5) &&
         ((player_veh->flags_20 & BH_SIBERIA_VEH_FLAG_ACTIVE_800) != 0U)) {
         void *bld_raw = &gBhState_0015;
-        const BhSiberiaBuildingSlot *buildings = bld_raw;
+        const EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
         s16 bld_idx;
 
         if (gSiberiaData_0043 == -1) {
@@ -325,7 +325,7 @@ void Siberia_Task_022(void) {
             (s8)(player_veh->pos_z >> BH_SIBERIA_TILE_TO_WORLD_SHIFT)
         );
         if (Siberia_IsRescueBuilding(bld_idx) && (buildings[bld_idx].count_07 != 0U)) {
-            const BhSiberiaBuildingSlot *bld = &buildings[bld_idx];
+            const EraSiberiaHelpersBhSiberiaBuildingSlot *bld = &buildings[bld_idx];
             s32 dx = (s32)player_veh->pos_x - (s32)bld->pos_x;
             s32 dz = (s32)player_veh->pos_z - (s32)bld->pos_z;
             u16 angle = Siberia_BuildingAngle(bld);
@@ -342,7 +342,7 @@ void Siberia_Task_022(void) {
 
                 if (local_z > 0) {
                     void *veh_raw = &gBhState_0011;
-                    BhSiberiaVehicleSlot *vehicles = veh_raw;
+                    EraSiberiaHelpersBhSiberiaVehicleSlot *vehicles = veh_raw;
 
                     gSiberiaData_0048 = bld_idx;
                     gSiberiaData_0050 = (s32)(player_veh - vehicles);
@@ -366,7 +366,7 @@ void Siberia_Task_023(void) {
         BH_SIBERIA_RESCUE_BLD_D
     };
     void *bld_raw = &gBhState_0015;
-    BhSiberiaBuildingSlot *buildings = bld_raw;
+    EraSiberiaHelpersBhSiberiaBuildingSlot *buildings = bld_raw;
     u32 i;
 
     for (i = 0U; i < ARRAY_COUNT(kRescueBuildings); i++) {

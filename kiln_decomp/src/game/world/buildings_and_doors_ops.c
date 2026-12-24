@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "world/buildings_and_doors_ops.h"
 
-STATIC_ASSERT(sizeof(BhBldActor) == 0x50, "BhBldActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(BuildingsAndDoorsBhBldActor) == 0x50, "BhBldActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhBldActorType) == 0x68, "BhBldActorType must be 0x68 bytes");
-STATIC_ASSERT(sizeof(BhBldPart) == 0x10, "BhBldPart must be 0x10 bytes");
+STATIC_ASSERT(sizeof(BuildingsAndDoorsBhBldPart) == 0x10, "BhBldPart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhBldPartKeyframe) == 0x10, "BhBldPartKeyframe must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhBldBuildingTypeTail) == 0x18, "BhBldBuildingTypeTail must be 0x18 bytes");
 STATIC_ASSERT(sizeof(BhBldBuildingZoneTail) == 0x18, "BhBldBuildingZoneTail must be 0x18 bytes");
@@ -13,7 +13,7 @@ STATIC_ASSERT(sizeof(BhBldEraZoneEntry) == 0x10, "BhBldEraZoneEntry must be 0x10
 STATIC_ASSERT(sizeof(BhBldEraZoneTable) == 0x200, "BhBldEraZoneTable must be 0x200 bytes");
 
 /* Resolves the active player/vehicle entity pointer stored in gBhState_0019. */
-static const BhBldPlayerEntity *BhBld_GetPlayerEntity(void) {
+static const BuildingsAndDoorsBhBldPlayerEntity *BhBld_GetPlayerEntity(void) {
     BhBldAddrConv conv = { 0 };
 
     conv.addr = (uintptr_t)gBhState_0019;
@@ -21,7 +21,7 @@ static const BhBldPlayerEntity *BhBld_GetPlayerEntity(void) {
 }
 
 /* Returns the 0x50-byte actor slot table anchored at gBhState_0007. */
-static BhBldActor *BhBld_GetActors(void) {
+static BuildingsAndDoorsBhBldActor *BhBld_GetActors(void) {
     void *actors_raw = &gBhState_0007;
 
     return actors_raw;
@@ -35,14 +35,14 @@ static const BhBldActorType *BhBld_GetActorTypes(void) {
 }
 
 /* Returns the 0x10-byte articulated part table anchored at gArenaWork_0002. */
-static const BhBldPart *BhBld_GetParts(void) {
+static const BuildingsAndDoorsBhBldPart *BhBld_GetParts(void) {
     void *parts_raw = &gArenaWork_0002;
 
     return parts_raw;
 }
 
 /* Computes vertical pitch velocity from the actor's climb angle and clamped forward speed. */
-static void BhBld_ApplyVerticalPitchVelocity(BhBldActor *actor, s32 min_speed, s32 min_speed_thresh) {
+static void BhBld_ApplyVerticalPitchVelocity(BuildingsAndDoorsBhBldActor *actor, s32 min_speed, s32 min_speed_thresh) {
     s16 abs_speed = (actor->speed_fixed < 0) ? (s16)(-actor->speed_fixed) : actor->speed_fixed;
 
     actor->pitch_0A = (s16)(s32)((f64)actor->pitch_0A * BH_BLD_PITCH_DAMPING);
@@ -53,10 +53,10 @@ static void BhBld_ApplyVerticalPitchVelocity(BhBldActor *actor, s32 min_speed, s
 }
 
 s32 BuildingsAnd_025(u8 actor_idx, s32 base_height, s32 probe_count) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     const BhBldActorType *actor_types = BhBld_GetActorTypes();
-    const BhBldPlayerEntity *player = BhBld_GetPlayerEntity();
-    BhBldActor *actor = &actors[actor_idx & BH_BLD_ACTOR_INDEX_MASK];
+    const BuildingsAndDoorsBhBldPlayerEntity *player = BhBld_GetPlayerEntity();
+    BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx & BH_BLD_ACTOR_INDEX_MASK];
     u8 type_id = actor->type_id;
     s16 step_count = (s16)(probe_count & BH_BLD_ACTOR_INDEX_MASK);
     s32 hit_obstacle = 0;
@@ -141,9 +141,9 @@ s32 BuildingsAnd_025(u8 actor_idx, s32 base_height, s32 probe_count) {
 }
 
 void BuildingsAnd_026(u8 actor_idx, s32 height_offset) {
-    BhBldActor *actors = BhBld_GetActors();
-    const BhBldPlayerEntity *player = BhBld_GetPlayerEntity();
-    BhBldActor *actor = &actors[actor_idx];
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+    const BuildingsAndDoorsBhBldPlayerEntity *player = BhBld_GetPlayerEntity();
+    BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx];
     s32 follow_player = 0;
     s16 ground_y = 0;
     s16 target_y;
@@ -175,10 +175,10 @@ void BuildingsAnd_026(u8 actor_idx, s32 height_offset) {
 }
 
 void BuildingsAnd_027(u8 actor_idx, s32 height_offset, s32 pitch_gain) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     const BhBldActorType *actor_types = BhBld_GetActorTypes();
-    const BhBldPlayerEntity *player = BhBld_GetPlayerEntity();
-    BhBldActor *actor = &actors[actor_idx];
+    const BuildingsAndDoorsBhBldPlayerEntity *player = BhBld_GetPlayerEntity();
+    BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx];
     const BhBldActorType *atype = &actor_types[actor->type_id];
     s32 follow_player = 0;
     s16 ground_y = 0;
@@ -226,7 +226,7 @@ void BuildingsAnd_027(u8 actor_idx, s32 height_offset, s32 pitch_gain) {
 }
 
 void BuildingsAnd_028(u8 actor_idx) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     const BhBldActorType *actor_types = BhBld_GetActorTypes();
     u8 idx = (u8)(actor_idx & BH_BLD_ACTOR_INDEX_MASK);
 
@@ -234,13 +234,13 @@ void BuildingsAnd_028(u8 actor_idx) {
 }
 
 void BuildingsAnd_029(u8 actor_idx, s16 part_a, s16 part_b) {
-    const BhBldPart *parts = BhBld_GetParts();
+    const BuildingsAndDoorsBhBldPart *parts = BhBld_GetParts();
 
     WorldGrid_074(part_a);
     WorldGrid_074(part_b);
     if (parts[part_a].state_0E == BH_BLD_PART_STATE_IDLE) {
-        BhBldActor *actors = BhBld_GetActors();
-        BhBldActor *actor = &actors[actor_idx];
+        BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+        BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx];
         void *frames_a_raw = &gGameData_0063;
         BhBldPartKeyframe *frames_a = frames_a_raw;
         void *frames_b_raw = &gGameData_0064;
@@ -254,8 +254,8 @@ void BuildingsAnd_029(u8 actor_idx, s16 part_a, s16 part_b) {
 }
 
 void BuildingsAnd_030(u8 actor_idx) {
-    BhBldActor *actors = BhBld_GetActors();
-    const BhBldPart *parts = BhBld_GetParts();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+    const BuildingsAndDoorsBhBldPart *parts = BhBld_GetParts();
     u8 idx = (u8)(actor_idx & BH_BLD_ACTOR_INDEX_MASK);
     s8 part_a = parts[actors[idx].root_part_idx].child_c;
     s8 part_b = parts[part_a].child_d;
@@ -264,11 +264,11 @@ void BuildingsAnd_030(u8 actor_idx) {
 }
 
 void BuildingsAnd_031(s32 actor_idx_arg) {
-    BhBldActor *actors = BhBld_GetActors();
-    const BhBldPart *parts = BhBld_GetParts();
-    BhBldActor *actor = &actors[actor_idx_arg & BH_BLD_ACTOR_INDEX_MASK];
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+    const BuildingsAndDoorsBhBldPart *parts = BhBld_GetParts();
+    BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx_arg & BH_BLD_ACTOR_INDEX_MASK];
     s8 part0 = parts[actor->root_part_idx].child_c;
-    const BhBldPart *part0_ptr = &parts[part0];
+    const BuildingsAndDoorsBhBldPart *part0_ptr = &parts[part0];
     s8 part1 = part0_ptr->child_d;
     s8 part2 = parts[part1].child_d;
     s8 part3 = parts[part2].child_d;
@@ -298,10 +298,10 @@ void BuildingsAnd_031(s32 actor_idx_arg) {
 }
 
 void BuildingsAnd_032(u8 actor_idx, s32 check_targets) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     const BhBldActorType *actor_types = BhBld_GetActorTypes();
     u8 idx = (u8)(actor_idx & BH_BLD_ACTOR_INDEX_MASK);
-    BhBldActor *actor = &actors[idx];
+    BuildingsAndDoorsBhBldActor *actor = &actors[idx];
     const BhBldActorType *atype = &actor_types[actor->type_id];
     s32 accel_mult = 1;
     s16 target_speed = atype->cruise_speed_40;
@@ -330,7 +330,7 @@ void BuildingsAnd_032(u8 actor_idx, s32 check_targets) {
 
             if (bldg_idx != BH_BLD_INDEX_NONE) {
                 u8 partner_idx = actor->partner_idx;
-                BhBldActor *partner = &actors[partner_idx];
+                BuildingsAndDoorsBhBldActor *partner = &actors[partner_idx];
                 void *bldg_zones_raw = &gBhState_0465;
                 const BhBldBuildingZoneTail *bldg_zones = bldg_zones_raw;
 
@@ -395,7 +395,7 @@ void BuildingsAnd_032(u8 actor_idx, s32 check_targets) {
         }
     } else if ((flags & BH_BLD_ACTOR_FLAG_BIT13) && (check_targets != 0)) {
         u8 partner_idx = actor->partner_idx;
-        const BhBldActor *partner = &actors[partner_idx];
+        const BuildingsAndDoorsBhBldActor *partner = &actors[partner_idx];
         s32 dx_tile = ((s32)actor->pos_x - (s32)partner->pos_x) >> BH_BLD_TILE_COORD_SHIFT;
         s32 dz_tile = ((s32)actor->pos_z - (s32)partner->pos_z) >> BH_BLD_TILE_COORD_SHIFT;
         s32 dist_tiles = MAX(ABS(dx_tile), ABS(dz_tile));
@@ -426,9 +426,9 @@ void BuildingsAnd_032(u8 actor_idx, s32 check_targets) {
 }
 
 void BuildingsAnd_033(u8 actor_idx) {
-    BhBldActor *actors = BhBld_GetActors();
-    BhBldActor *actor = &actors[actor_idx];
-    const BhBldActor *partner = &actors[actor->partner_idx];
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actor = &actors[actor_idx];
+    const BuildingsAndDoorsBhBldActor *partner = &actors[actor->partner_idx];
     s16 nearby_idx;
     u8 target_bldg_idx;
     void *bldg_type_ids_raw = &gBhState_0464;
@@ -462,9 +462,9 @@ void BuildingsAnd_033(u8 actor_idx) {
 }
 
 void BuildingsAnd_034(u8 actor_idx) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     u8 idx = (u8)(actor_idx & BH_BLD_ACTOR_INDEX_MASK);
-    BhBldActor *actor = &actors[idx];
+    BuildingsAndDoorsBhBldActor *actor = &actors[idx];
     s32 tile_changed = 0;
 
     if (((actor->pos_x >> BH_BLD_TILE_COORD_SHIFT) != (actor->prev_x_2E >> BH_BLD_TILE_COORD_SHIFT)) ||
@@ -480,10 +480,10 @@ void BuildingsAnd_034(u8 actor_idx) {
 }
 
 void BuildingsAnd_035(u8 actor_idx, s16 part_id) {
-    BhBldActor *actors = BhBld_GetActors();
-    const BhBldPart *parts = BhBld_GetParts();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
+    const BuildingsAndDoorsBhBldPart *parts = BhBld_GetParts();
     u8 idx = (u8)(actor_idx & BH_BLD_ACTOR_INDEX_MASK);
-    BhBldActor *actor = &actors[idx];
+    BuildingsAndDoorsBhBldActor *actor = &actors[idx];
 
     if (actor->flags & BH_BLD_ACTOR_FLAG_BIT15) {
         s16 part_pair[2];
@@ -517,11 +517,11 @@ void BuildingsAnd_035(u8 actor_idx, s16 part_id) {
 }
 
 void BuildingsAnd_036(s32 actor_idx_arg) {
-    BhBldActor *actors = BhBld_GetActors();
+    BuildingsAndDoorsBhBldActor *actors = BhBld_GetActors();
     const BhBldActorType *actor_types = BhBld_GetActorTypes();
-    const BhBldPart *parts = BhBld_GetParts();
+    const BuildingsAndDoorsBhBldPart *parts = BhBld_GetParts();
     u8 idx = (u8)(actor_idx_arg & BH_BLD_ACTOR_INDEX_MASK);
-    BhBldActor *actor = &actors[idx];
+    BuildingsAndDoorsBhBldActor *actor = &actors[idx];
     s32 tile_changed = 0;
     s32 flags;
     s32 base_height;

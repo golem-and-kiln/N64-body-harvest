@@ -100,10 +100,10 @@ typedef union BhPlayerAddrConv {
 } BhPlayerAddrConv;
 
 /* 64-bit RSP/RDP display list command entry. */
-typedef struct BhGfxCmd {
+typedef struct PlayerControlAndBhGfxCmd {
     u32 word0;
     u32 word1;
-} BhGfxCmd;
+} PlayerControlAndBhGfxCmd;
 
 /* 16-byte N64 RSP terrain vertex entry. */
 typedef struct BhTerrainVtx {

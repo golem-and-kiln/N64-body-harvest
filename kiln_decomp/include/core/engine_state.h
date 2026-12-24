@@ -131,10 +131,10 @@ typedef struct BhTileMotionState {
 } BhTileMotionState;
 
 /* 8-byte RSP/RDP display list command pair. */
-typedef struct BhGfxCmd {
+typedef struct EngineStateBhGfxCmd {
     u32 word0;
     u32 word1;
-} BhGfxCmd;
+} EngineStateBhGfxCmd;
 
 /* 16-byte N64 vertex structure (Vtx_t layout). */
 typedef struct BhVtx {

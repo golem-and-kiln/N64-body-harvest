@@ -82,7 +82,7 @@ typedef s8 (*BhCometWorldGridStepFn)(s32 actor_idx, u8 part_count, s32 end_frame
 typedef s16 (*BhCometCalcAimPitchFn)(s16 pos_x, s16 pos_y, s16 pos_z);
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometRenderBhCometActor {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -109,18 +109,18 @@ typedef struct BhCometActor {
     u8 slot_48[3];               /* 0x48..0x4A: Intermediate actor state bytes */
     u8 burst_step;               /* 0x4B: Current articulated sequence step */
     u8 slot_4C[4];               /* 0x4C..0x4F: Trailing actor bytes */
-} BhCometActor;
+} EraCometRenderBhCometActor;
 
 /* 0x50-byte pair/triplet-link actor view in gBhState_0007 storing linked indices at 0x00..0x02. */
-typedef struct BhCometLinkedActor {
+typedef struct EraCometRenderBhCometLinkedActor {
     u8 link_0;                   /* 0x00: First linked actor/part slot */
     u8 link_1;                   /* 0x01: Second linked actor/part slot (0xFF when gone) */
     u8 link_2;                   /* 0x02: Third linked actor/part slot (0xFF when gone) */
     u8 slot_03[0x4D];            /* 0x03..0x4F: Remaining actor slot bytes */
-} BhCometLinkedActor;
+} EraCometRenderBhCometLinkedActor;
 
 /* 0x10-byte articulated part/bone entry in gArenaWork_0002. */
-typedef struct BhCometPartNode {
+typedef struct EraCometRenderBhCometPartNode {
     s16 pos_x;                   /* 0x00: Local X offset */
     s16 pos_y;                   /* 0x02: Local Y offset */
     s16 pos_z;                   /* 0x04: Local Z offset */
@@ -130,16 +130,16 @@ typedef struct BhCometPartNode {
     s8 child_idx;                /* 0x0C: Child part index (gArenaWork_0005) */
     s8 sibling_idx;              /* 0x0D: Sibling part index */
     u16 slot_0E;                 /* 0x0E: Trailing part flags/state */
-} BhCometPartNode;
+} EraCometRenderBhCometPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhCometActorTypeInfo {
+typedef struct EraCometRenderBhCometActorTypeInfo {
     u8 slot_00[0x20];            /* 0x00..0x1F: Leading archetype fields */
     Vec3s muzzle_offset;         /* 0x20: Local transformed joint/muzzle offset */
     u8 slot_26[0x32];            /* 0x26..0x57: Intermediate archetype fields */
     s16 ground_offset;           /* 0x58: Vertical ground clearance (gArenaWork_0015) */
     u8 slot_5A[0x0E];            /* 0x5A..0x67: Trailing archetype fields */
-} BhCometActorTypeInfo;
+} EraCometRenderBhCometActorTypeInfo;
 
 /* 0x10-byte keyframe entry in the animation table at gCometData_0034. */
 typedef struct BhCometAnimFrame16 {

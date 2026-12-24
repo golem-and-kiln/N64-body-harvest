@@ -93,7 +93,7 @@ typedef struct BhJavaPlayerView {
 } BhJavaPlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhJavaActor {
+typedef struct EraJavaHandlersBhJavaActor {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -126,7 +126,7 @@ typedef struct BhJavaActor {
     u8 status_47;       /* 0x47: Behavior status bitmask */
     s16 prev_speed;     /* 0x48: Previous frame speed snapshot */
     u8 slot_4a[6];      /* 0x4A..0x4F: Trailing actor fields */
-} BhJavaActor;
+} EraJavaHandlersBhJavaActor;
 
 /* 0x50-byte group controller slot view in gBhState_0007. */
 typedef struct BhJavaGroupSlot {

@@ -116,7 +116,7 @@ typedef struct BhFeGfxCmd {
 } BhFeGfxCmd;
 
 /* Frontend menu/button window record (0x2A bytes). */
-typedef struct BhFeWindow {
+typedef struct FrontendFlowHelpersBhFeWindow {
     s16 x;              /* 0x00: Current X position (fixed-point * 4 when active). */
     s16 y;              /* 0x02: Current Y position. */
     s16 width;          /* 0x04: Current width. */
@@ -143,7 +143,7 @@ typedef struct BhFeWindow {
     u8 window_id;       /* 0x26: Window identifier matching template index. */
     u8 slot_27;         /* 0x27: Alignment byte between window_id and timer. */
     s16 timer;          /* 0x28: Per-window highlight/flash timer. */
-} BhFeWindow;
+} FrontendFlowHelpersBhFeWindow;
 
 /* Per-era weapon/item preview table entry (8 bytes). */
 typedef struct BhFeEraItemEntry {

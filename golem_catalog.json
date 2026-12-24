@@ -14,5 +14,7 @@
   "libretroSystem": "Nintendo_-_Nintendo_64",
   "libretroName": "Body Harvest (USA)",
   "wikipediaSlug": "Body_Harvest",
-  "steamGridDbGameId": 36354
+  "steamGridDbGameId": 36354,
+  "isPlayable": false,
+  "isFinished": false
 }

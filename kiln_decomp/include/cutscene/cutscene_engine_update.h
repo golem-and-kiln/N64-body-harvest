@@ -127,13 +127,13 @@ typedef union BhCsAddrConv {
 } BhCsAddrConv;
 
 /* 8-byte F3DEX display list command word pair. */
-typedef struct BhCsGfxCmd {
+typedef struct CutsceneEngineUpdateBhCsGfxCmd {
     u32 w0; /* 0x00: Opcode and upper operand word */
     u32 w1; /* 0x04: Lower operand or RDRAM/segment address */
-} BhCsGfxCmd;
+} CutsceneEngineUpdateBhCsGfxCmd;
 
 /* 0x48-byte cutscene object type descriptor entry pointed to by gCsData_0121. */
-typedef struct BhCsObjectTypeInfo {
+typedef struct CutsceneEngineUpdateBhCsObjectTypeInfo {
     u8 data_00[0x0C];       /* 0x00..0x0B: Model ID and walk-to metadata */
     s16 effect_type;        /* 0x0C: Effect dispatch type (BhCsObjectEffectType) */
     s16 effect_x_off;       /* 0x0E: Local X offset for particle/effect spawn */
@@ -149,10 +149,10 @@ typedef struct BhCsObjectTypeInfo {
     u8 data_24[0x1C];       /* 0x24..0x3F: Base transform and collision box fields */
     u32 flags_40;           /* 0x40: Primary object behavior and animation flags */
     u32 flags_44;           /* 0x44: Secondary object behavior flags */
-} BhCsObjectTypeInfo;
+} CutsceneEngineUpdateBhCsObjectTypeInfo;
 
 /* 0x30-byte placed room object instance entry in gCsData_0169. */
-typedef struct BhCsObjectInstance {
+typedef struct CutsceneEngineUpdateBhCsObjectInstance {
     u8 type_id;             /* 0x00: Object type index into gCsData_0121 */
     u8 slot_01;             /* 0x01: Reserved byte */
     s16 pos_x;              /* 0x02: Room X position */
@@ -175,6 +175,6 @@ typedef struct BhCsObjectInstance {
     u8 bitmask_idx_2D;      /* 0x2D: World bitmask reference (low 6 bits + enable bit 0x40) */
     u8 flags_2E;            /* 0x2E: Active/triggered state bitmask */
     u8 slot_2F;             /* 0x2F: Trailing alignment byte */
-} BhCsObjectInstance;
+} CutsceneEngineUpdateBhCsObjectInstance;
 
 #endif /* CUTSCENE_CUTSCENE_ENGINE_UPDATE_H */

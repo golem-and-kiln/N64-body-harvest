@@ -69,7 +69,7 @@
 #define BH_WGU_TERRAIN_HEIGHT_SHIFT         8
 
 /* 0x50-byte dynamic actor slot entry in gBhState_0007..gBhState_0444. */
-typedef struct BhWgActorSlot {
+typedef struct WorldGridAndBhWgActorSlotV2 {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -96,10 +96,10 @@ typedef struct BhWgActorSlot {
     u8 data_42[5];              /* 0x42..0x46: Intermediate actor bytes */
     u8 status_47;               /* 0x47: Sector update and force-delete status flags */
     u8 data_48[8];              /* 0x48..0x4F: Trailing actor bytes */
-} BhWgActorSlot;
+} WorldGridAndBhWgActorSlotV2;
 
 /* 0x68-byte actor archetype record anchored at gArenaWork_0010. */
-typedef struct BhWgActorType {
+typedef struct WorldGridAndBhWgActorType {
     u8 data_00[0x0D];           /* 0x00..0x0C: Leading archetype fields */
     u8 collision_radius_0D;     /* 0x0D: Terrain collision probe radius (gArenaWork_0811) */
     u8 data_0E[0x30];           /* 0x0E..0x3D: Intermediate archetype fields */
@@ -112,6 +112,6 @@ typedef struct BhWgActorType {
     u32 flags_54;               /* 0x54: Archetype capability bitmask (gArenaWork_0038) */
     s16 ground_offset_58;       /* 0x58: Vertical ground offset (gArenaWork_0015) */
     u8 data_5A[0x0E];           /* 0x5A..0x67: Trailing archetype fields */
-} BhWgActorType;
+} WorldGridAndBhWgActorType;
 
 #endif /* WORLD_WORLD_GRID_AND_SECTORS_UPDATE_H */

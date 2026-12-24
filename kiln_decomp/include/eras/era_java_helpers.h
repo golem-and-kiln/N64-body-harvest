@@ -125,7 +125,7 @@ typedef struct BhJavaSequenceState {
 } BhJavaSequenceState;
 
 /* 0x5C-byte vehicle slot entry in gBhState_0011. */
-typedef struct BhJavaVehicleSlot {
+typedef struct EraJavaHelpersBhJavaVehicleSlot {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -136,7 +136,7 @@ typedef struct BhJavaVehicleSlot {
     u16 data_1E;                /* 0x1E..0x1F: Vehicle runtime halfword */
     u16 flags_20;               /* 0x20: Vehicle status bitmask */
     u8 data_22[0x3A];           /* 0x22..0x5B: Remaining vehicle state fields */
-} BhJavaVehicleSlot;
+} EraJavaHelpersBhJavaVehicleSlot;
 
 /* 0x70-byte vehicle archetype entry in gArenaWork_0017. */
 typedef struct BhJavaVehicleTypeInfo {
@@ -146,7 +146,7 @@ typedef struct BhJavaVehicleTypeInfo {
 } BhJavaVehicleTypeInfo;
 
 /* 0x18-byte building slot entry in gBhState_0015. */
-typedef struct BhJavaBuildingSlot {
+typedef struct EraJavaHelpersBhJavaBuildingSlot {
     s16 pos_x;                  /* 0x00: Building world X coordinate */
     s16 pos_y;                  /* 0x02: Building world Y coordinate */
     s16 pos_z;                  /* 0x04: Building world Z coordinate */
@@ -158,7 +158,7 @@ typedef struct BhJavaBuildingSlot {
     s8 health;                  /* 0x0F: Building health */
     u32 flags_10;               /* 0x10: Secondary building flags */
     u32 data_14;                /* 0x14: Building runtime word */
-} BhJavaBuildingSlot;
+} EraJavaHelpersBhJavaBuildingSlot;
 
 /* View into gArenaWork_0010 covering the cutscene control flag at offset 0xBC. */
 typedef struct BhJavaTypeArrayView {

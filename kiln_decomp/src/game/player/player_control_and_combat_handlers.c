@@ -3,8 +3,8 @@
 #include "player/player_control_and_combat_handlers.h"
 
 STATIC_ASSERT(sizeof(BhHandlerGfxCmd) == 8, "BhHandlerGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhEffectUnit) == 0x1C, "BhEffectUnit must be 0x1C bytes");
-STATIC_ASSERT(sizeof(BhEffectSlot) == 0x0C, "BhEffectSlot must be 0x0C bytes");
+STATIC_ASSERT(sizeof(PlayerControlAndBhEffectUnit) == 0x1C, "BhEffectUnit must be 0x1C bytes");
+STATIC_ASSERT(sizeof(PlayerControlAndBhEffectSlot) == 0x0C, "BhEffectSlot must be 0x0C bytes");
 
 /* Converts a 32-bit guest virtual address into a host void pointer without pointer casts. */
 static void *BhHandler_AddrToPtr(u32 addr) {
@@ -23,14 +23,14 @@ static u32 BhHandler_PtrToAddr(void *ptr) {
 }
 
 /* Returns the base array of 0x1C-byte effect units backed by gArenaWork_0024. */
-static BhEffectUnit *BhHandler_GetUnits(void) {
+static PlayerControlAndBhEffectUnit *BhHandler_GetUnits(void) {
     void *raw = &gArenaWork_0024;
 
     return raw;
 }
 
 /* Returns the dynamic (gArenaWork_0364) or permanent (gArenaWork_0370) effect list table. */
-static BhEffectSlot *BhHandler_GetEffectTable(s32 is_permanent) {
+static PlayerControlAndBhEffectSlot *BhHandler_GetEffectTable(s32 is_permanent) {
     void *raw = (is_permanent != 0) ? &gArenaWork_0370 : &gArenaWork_0364;
 
     return raw;
@@ -57,7 +57,7 @@ static void BhHandler_EmitSmokeTileSetup(void) {
 }
 
 /* Stages one smoke puff's position, color, alpha, and size into shared render globals and draws it. */
-static void BhHandler_DrawSmokePuff(BhEffectUnit *unit, f32 pos_x, f32 pos_y, f32 pos_z) {
+static void BhHandler_DrawSmokePuff(PlayerControlAndBhEffectUnit *unit, f32 pos_x, f32 pos_y, f32 pos_z) {
     gArenaWork_0357 = BhHandler_PtrToAddr(&unit->color_r);
     gArenaWork_0358 = unit->color_a;
     gBhConstFlt_0103 = pos_x;
@@ -120,10 +120,10 @@ s16 PlayerControl_075(u8 effect_id, s32 is_permanent) {
 
 /* Frees one effect unit from its dynamic or permanent effect chain and updates pool bookkeeping. */
 void PlayerControl_076(s16 unit_idx, u8 effect_id, s32 is_permanent) {
-    BhEffectUnit *units = BhHandler_GetUnits();
-    BhEffectUnit *unit;
-    BhEffectSlot *effects;
-    BhEffectSlot *effect;
+    PlayerControlAndBhEffectUnit *units = BhHandler_GetUnits();
+    PlayerControlAndBhEffectUnit *unit;
+    PlayerControlAndBhEffectSlot *effects;
+    PlayerControlAndBhEffectSlot *effect;
 
     if ((unit_idx < 0) || (unit_idx >= BH_EFFECT_UNIT_CAPACITY)) {
         if (is_permanent != 0) {
@@ -205,7 +205,7 @@ void PlayerControl_077(s16 unit_idx, s8 effect_id, s32 is_permanent) {
     u8 eff_idx = (u8)effect_id;
 
     if ((unit_idx >= 0) && (unit_idx < BH_EFFECT_UNIT_CAPACITY) && (eff_idx < BH_EFFECT_DYN_SLOT_COUNT)) {
-        BhEffectUnit *units = BhHandler_GetUnits();
+        PlayerControlAndBhEffectUnit *units = BhHandler_GetUnits();
 
         if ((units[unit_idx].flags & BH_EFFECT_UNIT_FLAG_ACTIVE) != 0U) {
             s16 second_idx = units[unit_idx].next_idx;
@@ -227,7 +227,7 @@ void PlayerControl_078(s16 unit_idx, s8 effect_id, s32 is_permanent) {
     u8 eff_idx = (u8)effect_id;
 
     if ((unit_idx >= 0) && (unit_idx < BH_EFFECT_UNIT_CAPACITY) && (eff_idx < BH_EFFECT_DYN_SLOT_COUNT)) {
-        BhEffectUnit *units = BhHandler_GetUnits();
+        PlayerControlAndBhEffectUnit *units = BhHandler_GetUnits();
 
         if ((units[unit_idx].flags & BH_EFFECT_UNIT_FLAG_ACTIVE) != 0U) {
             s16 second_idx = units[unit_idx].next_idx;
@@ -243,10 +243,10 @@ void PlayerControl_078(s16 unit_idx, s8 effect_id, s32 is_permanent) {
 
 /* Spawns a randomized smoke or fire puff unit for a dynamic smoke trail effect. */
 void PlayerControl_079(s16 pos_x, s16 pos_y, s16 pos_z, u8 effect_id, u8 smoke_kind) {
-    BhEffectSlot *dyn_effects;
-    BhEffectSlot *effect;
-    BhEffectUnit *units;
-    BhEffectUnit *unit;
+    PlayerControlAndBhEffectSlot *dyn_effects;
+    PlayerControlAndBhEffectSlot *effect;
+    PlayerControlAndBhEffectUnit *units;
+    PlayerControlAndBhEffectUnit *unit;
     s16 unit_idx;
 
     if (effect_id >= BH_EFFECT_DYN_SLOT_COUNT) {
@@ -310,7 +310,7 @@ u8 PlayerControl_080(s16 pos_x, s16 pos_y, s16 pos_z, u8 smoke_kind) {
     u8 effect_id = PlayerControl_069(BH_EFFECT_TYPE_SMOKE_TRAIL);
 
     if (effect_id != BH_EFFECT_SLOT_NONE) {
-        BhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
+        PlayerControlAndBhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
 
         dyn_effects[effect_id].flags = (u8)(dyn_effects[effect_id].flags | BH_EFFECT_SLOT_FLAG_ACTIVE);
         PlayerControl_079(pos_x, pos_y, pos_z, effect_id, smoke_kind);
@@ -324,7 +324,7 @@ u8 PlayerControl_081(s16 pos_x, s16 pos_y, s16 pos_z, s32 smoke_kind) {
     u8 effect_id = PlayerControl_080(pos_x, pos_y, pos_z, (u8)smoke_kind);
 
     if (effect_id != BH_EFFECT_SLOT_NONE) {
-        BhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
+        PlayerControlAndBhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
 
         dyn_effects[effect_id].flags = BH_EFFECT_SLOT_FLAG_ACTIVE;
     }
@@ -334,9 +334,9 @@ u8 PlayerControl_081(s16 pos_x, s16 pos_y, s16 pos_z, s32 smoke_kind) {
 
 /* Advances all smoke puffs in a dynamic smoke trail effect and retires faded puffs. */
 void PlayerControl_082(u8 effect_id) {
-    BhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
-    BhEffectSlot *effect = &dyn_effects[effect_id];
-    BhEffectUnit *units = BhHandler_GetUnits();
+    PlayerControlAndBhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
+    PlayerControlAndBhEffectSlot *effect = &dyn_effects[effect_id];
+    PlayerControlAndBhEffectUnit *units = BhHandler_GetUnits();
     s16 cur_idx = effect->head_idx;
 
     if ((effect_id == BH_EFFECT_SLOT_NONE) || (effect->type_id == BH_EFFECT_TYPE_UNUSED)) {
@@ -351,7 +351,7 @@ void PlayerControl_082(u8 effect_id) {
     }
 
     while ((cur_idx != BH_EFFECT_NODE_TAIL_SENTINEL) && (effect->unit_count > 0U)) {
-        BhEffectUnit *unit = &units[cur_idx];
+        PlayerControlAndBhEffectUnit *unit = &units[cur_idx];
 
         if (unit->color_a < BH_SMOKE_ALPHA_KILL_THRESHOLD) {
             s16 next_idx = unit->next_idx;
@@ -383,7 +383,7 @@ void PlayerControl_082(u8 effect_id) {
 /* Removes a single smoke puff unit, or frees the whole smoke trail if it is the anchor unit. */
 void PlayerControl_083(s16 unit_idx, s8 effect_id) {
     u8 eff_idx = (u8)effect_id;
-    BhEffectSlot *dyn_effects;
+    PlayerControlAndBhEffectSlot *dyn_effects;
 
     if (eff_idx >= BH_EFFECT_DYN_SLOT_COUNT) {
         osSyncPrintf("DYNAMIC EFFECTS : Tried to kill smoke puff unit which does not exist!\n");
@@ -407,9 +407,9 @@ void PlayerControl_083(s16 unit_idx, s8 effect_id) {
 
 /* Emits RDP texture state and back-to-front sorted billboard quads for a smoke trail effect. */
 void PlayerControl_084(u8 effect_id) {
-    BhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
-    BhEffectSlot *effect = &dyn_effects[effect_id];
-    BhEffectUnit *units = BhHandler_GetUnits();
+    PlayerControlAndBhEffectSlot *dyn_effects = BhHandler_GetEffectTable(0);
+    PlayerControlAndBhEffectSlot *effect = &dyn_effects[effect_id];
+    PlayerControlAndBhEffectUnit *units = BhHandler_GetUnits();
     u8 style = units[effect->head_idx].style;
     f32 cam_dot;
     s16 cur_idx;
@@ -434,8 +434,8 @@ void PlayerControl_084(u8 effect_id) {
     BhHandler_EmitGfxCmd(BH_SMOKE_GFX_PIPE_SYNC, 0U);
 
     if (effect->unit_count >= 2U) {
-        BhEffectUnit *tail = &units[effect->tail_idx];
-        BhEffectUnit *tail_prev = &units[tail->prev_idx];
+        PlayerControlAndBhEffectUnit *tail = &units[effect->tail_idx];
+        PlayerControlAndBhEffectUnit *tail_prev = &units[tail->prev_idx];
         f32 delta[3];
 
         delta[0] = (f32)(tail->pos_x - tail_prev->pos_x);
@@ -449,14 +449,14 @@ void PlayerControl_084(u8 effect_id) {
     cur_idx = (cam_dot < 0.0f) ? effect->head_idx : effect->tail_idx;
 
     for (i = 0; i < (s16)effect->unit_count; i++) {
-        BhEffectUnit *unit = &units[cur_idx];
+        PlayerControlAndBhEffectUnit *unit = &units[cur_idx];
         s16 next_step_idx;
 
         BhHandler_DrawSmokePuff(unit, (f32)unit->pos_x, (f32)unit->pos_y, (f32)unit->pos_z);
 
         next_step_idx = (cam_dot < 0.0f) ? unit->next_idx : unit->prev_idx;
         if (((effect->flags & BH_EFFECT_SLOT_FLAG_MIDPOINT) != 0U) && (i < ((s16)effect->unit_count - 1))) {
-            BhEffectUnit *adj = &units[next_step_idx];
+            PlayerControlAndBhEffectUnit *adj = &units[next_step_idx];
             f32 mid_x = (f32)((f64)((f32)adj->pos_x + (f32)unit->pos_x) * BH_SMOKE_MIDPOINT_WEIGHT);
             f32 mid_y = (f32)((f64)((f32)adj->pos_y + (f32)unit->pos_y) * BH_SMOKE_MIDPOINT_WEIGHT);
             f32 mid_z = (f32)((f64)((f32)adj->pos_z + (f32)unit->pos_z) * BH_SMOKE_MIDPOINT_WEIGHT);

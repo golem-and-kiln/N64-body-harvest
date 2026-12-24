@@ -12,9 +12,9 @@ static void *Comms_ResolveGlobalPtr(u32 addr) {
 
 /* Appends one 64-bit RSP/RDP display list command to the active display list cursor. */
 static void Comms_EmitGfx(u32 w0, u32 w1) {
-    BhGfxCmd *cmd = Comms_ResolveGlobalPtr(gBhState_0023);
+    SignpostsAndPromptsBhGfxCmd *cmd = Comms_ResolveGlobalPtr(gBhState_0023);
 
-    gBhState_0023 += sizeof(BhGfxCmd);
+    gBhState_0023 += sizeof(SignpostsAndPromptsBhGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }

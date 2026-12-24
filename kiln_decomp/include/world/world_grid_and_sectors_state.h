@@ -306,7 +306,7 @@ typedef struct BhWgEntity {
 } BhWgEntity;
 
 /* 0x50-byte dynamic actor slot in gBhState_0007..gBhState_0443. */
-typedef struct BhWgActorSlot {
+typedef struct WorldGridAndBhWgActorSlot {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -346,7 +346,7 @@ typedef struct BhWgActorSlot {
     s16 slot_4A;                /* 0x4A: Trailing auxiliary halfword */
     s16 bob_offset_4C;          /* 0x4C: Sinusoidal vertical bob offset */
     s16 slot_4E;                /* 0x4E: Trailing auxiliary halfword */
-} BhWgActorSlot;
+} WorldGridAndBhWgActorSlot;
 
 /* Shared leading collision-shape prefix (0x3A bytes) of actor and vehicle archetypes. */
 typedef struct BhWgColliderProps {

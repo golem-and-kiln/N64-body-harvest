@@ -2,11 +2,11 @@
 #include "game_api.h"
 #include "frontend/frontend_flow_ops.h"
 
-STATIC_ASSERT(sizeof(BhFeWindow) == 0x2A, "BhFeWindow must be 0x2A bytes");
-STATIC_ASSERT(offsetof(BhFeWindow, label_id) == 0x08, "BhFeWindow.label_id must be at 0x08");
-STATIC_ASSERT(offsetof(BhFeWindow, focus_state) == 0x1C, "BhFeWindow.focus_state must be at 0x1C");
-STATIC_ASSERT(offsetof(BhFeWindow, highlight_timer) == 0x28, "BhFeWindow.highlight_timer must be at 0x28");
-STATIC_ASSERT(sizeof(BhFeEraItemRow) == 0x68, "BhFeEraItemRow must be 0x68 bytes");
+STATIC_ASSERT(sizeof(FrontendFlowOpsBhFeWindow) == 0x2A, "BhFeWindow must be 0x2A bytes");
+STATIC_ASSERT(offsetof(FrontendFlowOpsBhFeWindow, label_id) == 0x08, "BhFeWindow.label_id must be at 0x08");
+STATIC_ASSERT(offsetof(FrontendFlowOpsBhFeWindow, focus_state) == 0x1C, "BhFeWindow.focus_state must be at 0x1C");
+STATIC_ASSERT(offsetof(FrontendFlowOpsBhFeWindow, highlight_timer) == 0x28, "BhFeWindow.highlight_timer must be at 0x28");
+STATIC_ASSERT(sizeof(FrontendFlowOpsBhFeEraItemRow) == 0x68, "BhFeEraItemRow must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhFeEraNameTable) == 0x18, "BhFeEraNameTable must be 0x18 bytes");
 
 /* Default ambient Light entry used by Fe_Task_024 for 3D inventory previews. */
@@ -82,11 +82,11 @@ static s16 *Fe_PackFloatPtr(f32 val) {
 /* Appends one 64-bit RSP/RDP command pair to gBhState_0023 and returns its slot pointer. */
 static s32 *Fe_EmitGfxCmd(u32 word0, u32 word1) {
     BhFeValConv conv = { 0 };
-    BhFeGfxCmd *cmd;
+    FrontendFlowOpsBhFeGfxCmd *cmd;
 
     conv.addr = (uintptr_t)gBhState_0023;
     cmd = conv.ptr;
-    gBhState_0023 += (u32)sizeof(BhFeGfxCmd);
+    gBhState_0023 += (u32)sizeof(FrontendFlowOpsBhFeGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
     return conv.s32_ptr;
@@ -120,7 +120,7 @@ static u32 Fe_PackRgba(s32 r, s32 g, s32 b, s32 a) {
 }
 
 /* Decays a window's highlight countdown by 5 ticks, clamping at zero. */
-static void Fe_DecayHighlightTimer(BhFeWindow *win) {
+static void Fe_DecayHighlightTimer(FrontendFlowOpsBhFeWindow *win) {
     if (win->highlight_timer > 0) {
         s16 next = (s16)(win->highlight_timer - BH_FE_HIGHLIGHT_DECAY);
 
@@ -244,7 +244,7 @@ static void Fe_DrawSaveSlotSummary(
 
 /* Draws the active window's background panel and updates the text RGB color channels. */
 static void Fe_DrawWindowPanel(
-    BhFeWindow *win,
+    FrontendFlowOpsBhFeWindow *win,
     s16 x,
     s16 y,
     s16 w,
@@ -524,7 +524,7 @@ static void Fe_DrawSelectedWeaponName(void) {
 }
 
 /* Emits text and sub-widget rendering commands for an open window's label_id. */
-static void Fe_DrawWindowContent(const BhFeWindow *win, s16 x, f32 scale_x, f32 scale_y) {
+static void Fe_DrawWindowContent(const FrontendFlowOpsBhFeWindow *win, s16 x, f32 scale_x, f32 scale_y) {
     BhFeFnBridge text_fn;
     s16 label_id = win->label_id;
 
@@ -759,7 +759,7 @@ static void Fe_DrawWindowContent(const BhFeWindow *win, s16 x, f32 scale_x, f32 
 }
 
 /* Advances a window's open/close animation progress and closes it on underflow/instant-close. */
-static void Fe_StepWindowAnimation(BhFeWindow *win) {
+static void Fe_StepWindowAnimation(FrontendFlowOpsBhFeWindow *win) {
     s32 next_progress = (s32)win->anim_progress + (s32)win->anim_speed;
 
     if (next_progress >= BH_FE_ANIM_COMPLETE_LIMIT) {
@@ -950,8 +950,8 @@ void Fe_Task_027(s32 pos_x, s32 pos_y, s32 pos_z, s16 *scale_ptr) {
 
     if (gFeData_0194 != BH_FE_WEAPON_SLOT_NONE) {
         void *era_raw = &gFeData_0018;
-        const BhFeEraItemRow *era_rows = era_raw;
-        const BhFeEraItemEntry *item = &era_rows[gBhState_0004 - 1].entries[gFeData_0194];
+        const FrontendFlowOpsBhFeEraItemRow *era_rows = era_raw;
+        const FrontendFlowOpsBhFeEraItemEntry *item = &era_rows[gBhState_0004 - 1].entries[gFeData_0194];
         void *unlocked_raw = &gFeData_0172;
         const u8 *weapons_unlocked = unlocked_raw;
 
@@ -976,8 +976,8 @@ void Fe_Task_027(s32 pos_x, s32 pos_y, s32 pos_z, s16 *scale_ptr) {
 
 s32 *Fe_Task_028(s32 pos_x, s32 pos_y, s32 pos_z, f32 scale) {
     void *era_raw = &gFeData_0018;
-    const BhFeEraItemRow *era_rows = era_raw;
-    const BhFeEraItemEntry *era_entries = era_rows[gBhState_0004 - 1].entries;
+    const FrontendFlowOpsBhFeEraItemRow *era_rows = era_raw;
+    const FrontendFlowOpsBhFeEraItemEntry *era_entries = era_rows[gBhState_0004 - 1].entries;
     void *unlocked_raw = &gFeData_0172;
     const u8 *weapons_unlocked = unlocked_raw;
     s32 *last_mtx_cmd = NULL;
@@ -1032,7 +1032,7 @@ s32 *Fe_Task_028(s32 pos_x, s32 pos_y, s32 pos_z, f32 scale) {
 void Fe_Task_029(void) {
     BhFeFnBridge text_fn;
     void *windows_raw = &gFeData_0187;
-    BhFeWindow *win = windows_raw;
+    FrontendFlowOpsBhFeWindow *win = windows_raw;
     void *pulse_angle_raw = &gFeData_0021;
     s16 *pulse_angle = pulse_angle_raw;
     s32 remaining;

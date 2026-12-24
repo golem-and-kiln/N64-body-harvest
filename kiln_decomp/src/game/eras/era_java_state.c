@@ -5,10 +5,10 @@
 STATIC_ASSERT(sizeof(BhJavaLavaPool) == 8, "BhJavaLavaPool must be 8 bytes");
 STATIC_ASSERT(sizeof(BhJavaFogRangeEntry) == 4, "BhJavaFogRangeEntry must be 4 bytes");
 STATIC_ASSERT(sizeof(BhJavaStageConfig) == 0x18, "BhJavaStageConfig must be 0x18 bytes");
-STATIC_ASSERT(sizeof(BhJavaBuildingSlot) == 0x18, "BhJavaBuildingSlot must be 0x18 bytes");
-STATIC_ASSERT(sizeof(BhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhJavaPart) == 0x10, "BhJavaPart must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraJavaStateBhJavaBuildingSlot) == 0x18, "BhJavaBuildingSlot must be 0x18 bytes");
+STATIC_ASSERT(sizeof(EraJavaStateBhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraJavaStateBhJavaPart) == 0x10, "BhJavaPart must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraJavaStateBhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhJavaVehicleType) == 0x70, "BhJavaVehicleType must be 0x70 bytes");
 
 /* Converts a 32-bit guest virtual address stored in a global into a host void pointer. */
@@ -35,26 +35,26 @@ static BhJavaLavaPool *BhJava_GetLavaPools(void) {
 }
 
 /* Returns the active player/vehicle record referenced by gBhState_0019. */
-static BhJavaPlayerView *BhJava_GetPlayerView(void) {
+static EraJavaStateBhJavaPlayerView *BhJava_GetPlayerView(void) {
     return BhJava_AddrToPtr(gBhState_0019);
 }
 
 /* Returns the base pointer to the 0x50-byte actor table at gBhState_0007. */
-static BhJavaActor *BhJava_GetActors(void) {
+static EraJavaStateBhJavaActor *BhJava_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the base pointer to the 0x10-byte articulated part table at gArenaWork_0002. */
-static BhJavaPart *BhJava_GetParts(void) {
+static EraJavaStateBhJavaPart *BhJava_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the base pointer to the 0x68-byte actor archetype table at gArenaWork_0010. */
-static BhJavaActorType *BhJava_GetActorTypes(void) {
+static EraJavaStateBhJavaActorType *BhJava_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
@@ -68,7 +68,7 @@ static const BhJavaVehicleType *BhJava_GetVehicleTypes(void) {
 }
 
 /* Returns the base pointer to the 0x18-byte building table at gBhState_0015. */
-static const BhJavaBuildingSlot *BhJava_GetBuildings(void) {
+static const EraJavaStateBhJavaBuildingSlot *BhJava_GetBuildings(void) {
     void *raw = &gBhState_0015;
 
     return raw;
@@ -109,7 +109,7 @@ static s32 BhJava_TestWorldFlag(s32 group_idx, s32 bit_idx) {
 /* Updates Java storm wave/fog volume for interpolated altitudes in weather mode 3. */
 static void BhJava_UpdateInterpolatedStormWave(
     s16 *fx_state,
-    const BhJavaPlayerView *player,
+    const EraJavaStateBhJavaPlayerView *player,
     s16 player_z,
     f32 rand_offset
 ) {
@@ -123,7 +123,7 @@ static void BhJava_UpdateInterpolatedStormWave(
 
 /* Emits lightning bolt, HUD flash, particle burst, and shockwave at an offset strike point. */
 static void BhJava_EmitOffsetLightning(
-    const BhJavaPlayerView *player,
+    const EraJavaStateBhJavaPlayerView *player,
     s32 offset_scale_num,
     s32 offset_scale_den,
     s16 bolt_type
@@ -156,7 +156,7 @@ static void BhJava_AdvanceStageOnArea(s8 grid_x, s8 grid_z, s32 radius, u8 next_
 }
 
 /* Triggers an enemy leap/launch cycle and resets its airborne countdown timers. */
-static s32 BhJava_TriggerLaunch(BhJavaActor *actor, s32 age_reset, s32 slot10_reset) {
+static s32 BhJava_TriggerLaunch(EraJavaStateBhJavaActor *actor, s32 age_reset, s32 slot10_reset) {
     actor->flags |= BH_JAVA_FLAG_MASK_12_30;
     actor->anim_step = 0U;
     actor->slot_10 = (s16)slot10_reset;
@@ -188,7 +188,7 @@ void Java_Task_038(void) {
     const BhJavaStageConfig *stage_cfg = cfg_raw;
     void *fx_raw = &gJavaData_0032;
     s16 *fx_state = fx_raw;
-    BhJavaPlayerView *player = BhJava_GetPlayerView();
+    EraJavaStateBhJavaPlayerView *player = BhJava_GetPlayerView();
     BhJavaLavaPool *pools = BhJava_GetLavaPools();
     s16 base_fog = fog_table[gBhState_0004 - 1].near_dist;
     s16 target_fog = base_fog;
@@ -357,17 +357,17 @@ void Java_Task_041(void) {
 }
 
 void Java_Task_042(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
-    BhJavaPart *parts = BhJava_GetParts();
-    BhJavaActorType *aux = &BhJava_GetActorTypes()[actor->aux_idx];
-    BhJavaPlayerView *player = BhJava_GetPlayerView();
+    EraJavaStateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaStateBhJavaPart *parts = BhJava_GetParts();
+    EraJavaStateBhJavaActorType *aux = &BhJava_GetActorTypes()[actor->aux_idx];
+    EraJavaStateBhJavaPlayerView *player = BhJava_GetPlayerView();
     void *attack_fn_raw = CameraAnd_045;
     BhJavaAttackStartFn attack_start_fn = attack_fn_raw;
 
     s16 root_part_idx = actor->root_part_idx;
-    BhJavaPart *part_a = &parts[root_part_idx];
+    EraJavaStateBhJavaPart *part_a = &parts[root_part_idx];
     s8 part_b_id = part_a->child_c;
-    BhJavaPart *part_b = &parts[part_b_id];
+    EraJavaStateBhJavaPart *part_b = &parts[part_b_id];
     s8 part_c_id = part_b->child_c;
     s8 part_d_id = parts[part_c_id].child_d;
     s8 part_e_id = parts[part_d_id].child_d;
@@ -399,8 +399,8 @@ void Java_Task_042(u8 actor_idx) {
     if ((BhJava_TestWorldFlag(0, BH_JAVA_WORLD_FLAG_11) != 0) &&
         (BhJava_TestWorldFlag(0, BH_JAVA_WORLD_FLAG_2C) == 0) &&
         (CameraAnd_014(actor_idx, (u16)BH_JAVA_DETECT_MASK_0418) != 0)) {
-        const BhJavaBuildingSlot *buildings = BhJava_GetBuildings();
-        const BhJavaBuildingSlot *anchor = &buildings[BH_JAVA_ANCHOR_BUILDING_IDX];
+        const EraJavaStateBhJavaBuildingSlot *buildings = BhJava_GetBuildings();
+        const EraJavaStateBhJavaBuildingSlot *anchor = &buildings[BH_JAVA_ANCHOR_BUILDING_IDX];
 
         actor->flags &= ~BH_JAVA_FLAG_BIT_27;
         actor->home_x = anchor->pos_x;
@@ -447,8 +447,8 @@ void Java_Task_042(u8 actor_idx) {
 
 void Java_Task_043(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_JAVA_INDEX_MASK_U8);
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
-    const BhJavaActorType *aux = &BhJava_GetActorTypes()[actor->aux_idx];
+    EraJavaStateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    const EraJavaStateBhJavaActorType *aux = &BhJava_GetActorTypes()[actor->aux_idx];
 
     if ((actor->flags & BH_JAVA_FLAG_ACTIVE_MASK) != 0U) {
         u16 radius = (u16)aux->debris_id;
@@ -472,13 +472,13 @@ void Java_Task_043(s32 actor_idx_arg) {
 
 void Java_Task_044(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_JAVA_INDEX_MASK_U8);
-    BhJavaActor *actors = BhJava_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
-    BhJavaPart *parts = BhJava_GetParts();
-    const BhJavaActorType *aux_table = BhJava_GetActorTypes();
-    BhJavaPart *part_1;
-    BhJavaPart *part_2;
-    BhJavaPart *part_3;
+    EraJavaStateBhJavaActor *actors = BhJava_GetActors();
+    EraJavaStateBhJavaActor *actor = &actors[actor_idx];
+    EraJavaStateBhJavaPart *parts = BhJava_GetParts();
+    const EraJavaStateBhJavaActorType *aux_table = BhJava_GetActorTypes();
+    EraJavaStateBhJavaPart *part_1;
+    EraJavaStateBhJavaPart *part_2;
+    EraJavaStateBhJavaPart *part_3;
     u8 part_4_idx;
 
     if ((actor->flags & BH_JAVA_FLAG_BIT_20) == 0U) {
@@ -492,7 +492,7 @@ void Java_Task_044(s32 actor_idx_arg) {
     part_4_idx = (u8)part_3->child_d;
 
     if (actor->age_counter < 0x51) {
-        BhJavaPart *part_4 = &parts[part_4_idx];
+        EraJavaStateBhJavaPart *part_4 = &parts[part_4_idx];
         s32 world_x;
         s32 world_y;
         s32 world_z;
@@ -515,7 +515,7 @@ void Java_Task_044(s32 actor_idx_arg) {
             }
         } else if (age == 0x4A) {
             u8 spawned_idx;
-            BhJavaActor *spawned;
+            EraJavaStateBhJavaActor *spawned;
 
             part_4->pos_y = (s16)(part_4->pos_y + 0xA);
             spawned_idx = WorldGrid_016(BH_JAVA_SPAWN_KIND_0D);
@@ -537,7 +537,7 @@ void Java_Task_044(s32 actor_idx_arg) {
             spawned->base_yaw = actor->yaw;
             (void)WorldGrid_025((s32)spawned_idx);
         } else if (actor->timer_26 == 0U) {
-            BhJavaActor *child = &actors[(s8)actor->child_actor_idx];
+            EraJavaStateBhJavaActor *child = &actors[(s8)actor->child_actor_idx];
 
             if ((child->flags & BH_JAVA_FLAG_ACTIVE_MASK) != 0U) {
                 CameraAnd_065((s16)part_4_idx);
@@ -580,7 +580,7 @@ void Java_Task_044(s32 actor_idx_arg) {
 }
 
 s32 Java_Task_045(u8 actor_idx, s32 age_reset, s32 slot10_reset) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaStateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     void *slope_fn_raw = BuildingsAnd_068;
     BhJavaSlopeSampleFn sample_slope = slope_fn_raw;
     s32 launched = 0;
@@ -621,16 +621,16 @@ s32 Java_Task_045(u8 actor_idx, s32 age_reset, s32 slot10_reset) {
 }
 
 void Java_Task_046(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaStateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
 
     if (((actor->flags & BH_JAVA_FLAG_BIT_13) != 0U) && (actor->age_counter >= 0xF)) {
         CameraAnd_064(&actor->pos_x);
     }
 
     if (actor->age_counter == 0xE) {
-        BhJavaPlayerView *player = BhJava_GetPlayerView();
+        EraJavaStateBhJavaPlayerView *player = BhJava_GetPlayerView();
         const BhJavaVehicleType *vehicle_types = BhJava_GetVehicleTypes();
-        const BhJavaActorType *aux_table = BhJava_GetActorTypes();
+        const EraJavaStateBhJavaActorType *aux_table = BhJava_GetActorTypes();
         s32 gap = ((s32)CameraAnd_013(&player->pos_x, &actor->pos_x) -
                    (s32)vehicle_types[player->vehicle_type].hit_radius) -
                   (s32)aux_table[actor->aux_idx].debris_id;
@@ -643,9 +643,9 @@ void Java_Task_046(u8 actor_idx) {
 }
 
 void Java_Task_047(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
-    BhJavaPart *parts = BhJava_GetParts();
-    const BhJavaActorType *aux_table = BhJava_GetActorTypes();
+    EraJavaStateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaStateBhJavaPart *parts = BhJava_GetParts();
+    const EraJavaStateBhJavaActorType *aux_table = BhJava_GetActorTypes();
     s32 launched = 0;
 
     if (actor->ready_y != 0) {

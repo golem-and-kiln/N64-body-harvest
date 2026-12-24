@@ -106,7 +106,7 @@ typedef struct BhHandlerGfxCmd {
 } BhHandlerGfxCmd;
 
 /* 0x1C-byte shared effect particle unit record in gArenaWork_0024 (400 slots). */
-typedef struct BhEffectUnit {
+typedef struct PlayerControlAndBhEffectUnit {
     u8 flags;          /* 0x00: Bit 0 = active, bit 1 = secondary flag */
     u8 effect_id;      /* 0x01: Owning effect slot index (0xFF when free) */
     s16 scale_or_life; /* 0x02: Particle size/lifetime parameter */
@@ -121,10 +121,10 @@ typedef struct BhEffectUnit {
     u8 color_a;        /* 0x11: Vertex alpha channel */
     u8 style;          /* 0x12: Smoke puff style (BhSmokeKind) */
     u8 data_13[9];     /* 0x13..0x1B: Trailing unit fields */
-} BhEffectUnit;
+} PlayerControlAndBhEffectUnit;
 
 /* 0x0C-byte dynamic or permanent effect list header in gArenaWork_0364 / gArenaWork_0370. */
-typedef struct BhEffectSlot {
+typedef struct PlayerControlAndBhEffectSlot {
     u8 type_id;          /* 0x00: Effect type (0 = smoke trail, 0xFA = unused) */
     u8 flags;            /* 0x01: Bit 0 = active, bit 1 = interpolate midpoints */
     u8 data_02[2];       /* 0x02..0x03: Trailing header bytes */
@@ -133,6 +133,6 @@ typedef struct BhEffectSlot {
     s16 head_idx;        /* 0x06: First unit index (-6 when empty) */
     s16 tail_idx;        /* 0x08: Last unit index (-6 when empty) */
     s16 anchor_unit_idx; /* 0x0A: Anchor unit index whose death frees the effect */
-} BhEffectSlot;
+} PlayerControlAndBhEffectSlot;
 
 #endif /* PLAYER_PLAYER_CONTROL_AND_COMBAT_HANDLERS_H */

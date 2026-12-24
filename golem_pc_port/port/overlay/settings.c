@@ -220,12 +220,15 @@ bool port_settings_load(const char *path, BhPortSettings *out) {
         cJSON *tt = cJSON_GetObjectItemCaseSensitive(ctl, "trigger_threshold");
         if (cJSON_IsNumber(tt)) out->controls.trigger_threshold = (float)tt->valuedouble;
         cJSON *tss = cJSON_GetObjectItemCaseSensitive(ctl, "twin_stick_sensitivity");
+        if (!cJSON_IsNumber(tss)) tss = cJSON_GetObjectItemCaseSensitive(ctl, "stick_sensitivity");
         if (cJSON_IsNumber(tss)) out->controls.twin_stick_sensitivity = (float)tss->valuedouble;
         cJSON *ms = cJSON_GetObjectItemCaseSensitive(ctl, "mouse_sensitivity");
         if (cJSON_IsNumber(ms)) out->controls.mouse_sensitivity = (float)ms->valuedouble;
         cJSON *ilx = cJSON_GetObjectItemCaseSensitive(ctl, "invert_look_x");
+        if (!cJSON_IsBool(ilx)) ilx = cJSON_GetObjectItemCaseSensitive(ctl, "invert_x");
         if (cJSON_IsBool(ilx)) out->controls.invert_look_x = cJSON_IsTrue(ilx) != 0;
         cJSON *ily = cJSON_GetObjectItemCaseSensitive(ctl, "invert_look_y");
+        if (!cJSON_IsBool(ily)) ily = cJSON_GetObjectItemCaseSensitive(ctl, "invert_y");
         if (cJSON_IsBool(ily)) out->controls.invert_look_y = cJSON_IsTrue(ily) != 0;
 
         cJSON *cbs = cJSON_GetObjectItemCaseSensitive(ctl, "custom_bindings");

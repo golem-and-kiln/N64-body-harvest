@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "eras/era_comet_handlers.h"
 
-STATIC_ASSERT(sizeof(BhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhCometPartNode) == 0x10, "BhCometPartNode must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraCometHandlersBhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraCometHandlersBhCometPartNode) == 0x10, "BhCometPartNode must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhCometActorTypeInfo) == 0x68, "BhCometActorTypeInfo must be 0x68 bytes");
 STATIC_ASSERT(offsetof(BhCometTerrainEvent, trigger_tick) == 0x04, "BhCometTerrainEvent.trigger_tick must be at 0x04");
 STATIC_ASSERT(offsetof(BhCometTerrainEvent, actor_index) == 0x08, "BhCometTerrainEvent.actor_index must be at 0x08");
@@ -77,8 +77,8 @@ static u16 Comet_AdvanceWheelAngle(u16 current_angle, f32 delta) {
 
 /* Updates the left and right wheel rotations for one axle pair given linear travel, turn arc, and circumference. */
 static void Comet_UpdateWheelPair(
-    BhCometPartNode *left_wheel,
-    BhCometPartNode *right_wheel,
+    EraCometHandlersBhCometPartNode *left_wheel,
+    EraCometHandlersBhCometPartNode *right_wheel,
     f64 forward_step,
     f64 turn_arc,
     f64 circumference
@@ -92,8 +92,8 @@ static void Comet_UpdateWheelPair(
 
 void Comet_Task_072(void) {
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *main_actor = &actors[gArenaWork_0021];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *main_actor = &actors[gArenaWork_0021];
     s16 timer = gArenaWork_0020;
 
     switch (timer) {
@@ -186,7 +186,7 @@ void Comet_Task_072(void) {
         );
 
         if (gArenaWork_0020 >= BH_COMET_SEQ_FIRE_BEAM) {
-            BhCometActor *sub_actor = &actors[gCometData_0068];
+            EraCometHandlersBhCometActor *sub_actor = &actors[gCometData_0068];
 
             gCometData_0066 += BH_COMET_BEAM_SCALE_STEP;
             Comet_Task_071();
@@ -215,8 +215,8 @@ void Comet_Task_072(void) {
 
 void Comet_Task_073(void) {
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *actor = &actors[gArenaWork_0021];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *actor = &actors[gArenaWork_0021];
     s16 pos_x = actor->pos_x;
     s16 pos_y = actor->pos_y;
     s16 pos_z = actor->pos_z;
@@ -256,7 +256,7 @@ void Comet_Task_073(void) {
         u8 new_actor_idx = WorldGrid_016(BH_COMET_ACTOR_TYPE_SPECIAL);
 
         if (new_actor_idx != BH_COMET_ACTOR_INVALID) {
-            BhCometActor *new_actor = &actors[new_actor_idx];
+            EraCometHandlersBhCometActor *new_actor = &actors[new_actor_idx];
 
             osSyncPrintf(
                 "BA made at %d, ground at %d\n",
@@ -294,8 +294,8 @@ void Comet_Task_074(void) {
     actor_idx = WorldGrid_016(BH_COMET_ACTOR_TYPE_SPECIAL);
     if (actor_idx != BH_COMET_ACTOR_INVALID) {
         void *actors_raw = &gBhState_0007;
-        BhCometActor *actors = actors_raw;
-        BhCometActor *actor = &actors[actor_idx];
+        EraCometHandlersBhCometActor *actors = actors_raw;
+        EraCometHandlersBhCometActor *actor = &actors[actor_idx];
 
         actor->pos_x = BH_COMET_INTRO_SPAWN_X;
         actor->pos_y = 0;
@@ -312,9 +312,9 @@ void Comet_Task_074(void) {
 
 s8 Comet_Task_075(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    const BhCometActor *actors = actors_raw;
+    const EraCometHandlersBhCometActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
-    const BhCometPartNode *parts = parts_raw;
+    const EraCometHandlersBhCometPartNode *parts = parts_raw;
     s8 part_idx = parts[actors[actor_idx].root_part_idx].child_idx;
     s32 step;
 
@@ -327,7 +327,7 @@ s8 Comet_Task_075(u8 actor_idx) {
 
 s8 Comet_Task_076(u8 actor_idx) {
     void *parts_raw = &gArenaWork_0002;
-    const BhCometPartNode *parts = parts_raw;
+    const EraCometHandlersBhCometPartNode *parts = parts_raw;
     s8 base_part = Comet_Task_075(actor_idx);
     s8 child_part = parts[base_part].child_idx;
 
@@ -336,7 +336,7 @@ s8 Comet_Task_076(u8 actor_idx) {
 
 s8 Comet_Task_077(u8 actor_idx) {
     void *parts_raw = &gArenaWork_0002;
-    const BhCometPartNode *parts = parts_raw;
+    const EraCometHandlersBhCometPartNode *parts = parts_raw;
     s8 base_part = Comet_Task_075(actor_idx);
     s8 child_part = parts[base_part].child_idx;
     s8 first_sibling = parts[child_part].sibling_idx;
@@ -346,8 +346,8 @@ s8 Comet_Task_077(u8 actor_idx) {
 
 s32 Comet_Task_078(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *actor = &actors[actor_idx];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *actor = &actors[actor_idx];
     s16 pos_x = actor->pos_x;
     s16 pos_z;
 
@@ -388,9 +388,9 @@ void Comet_Task_080(void *event_ptr) {
     void *event_raw = event_ptr;
     const BhCometTerrainEvent *event = event_raw;
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *actor = &actors[event->actor_index];
-    BhCometActor *parent = &actors[actor->parent_idx];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *actor = &actors[event->actor_index];
+    EraCometHandlersBhCometActor *parent = &actors[actor->parent_idx];
 
     parent->flags &= ~BH_COMET_FLAG_TARGET_LOCKED;
     actor->flags &= BH_COMET_FLAG_TELEPORT_CLEAR_MASK;
@@ -401,8 +401,8 @@ void Comet_Task_081(void *event_ptr) {
     BhCometTerrainEvent *event = event_raw;
     s32 *event_words = event_raw;
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *actor = &actors[event->actor_index];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *actor = &actors[event->actor_index];
     void *player_raw;
     const BhCometPlayerEntity *player;
     s16 spawn_x = (s16)((event->grid_x << 8) + BH_COMET_CELL_CENTER_OFFSET);
@@ -428,10 +428,10 @@ void Comet_Task_081(void *event_ptr) {
 
 s32 Comet_Task_082(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhCometActor *actors = actors_raw;
-    BhCometActor *actor = &actors[actor_idx];
+    EraCometHandlersBhCometActor *actors = actors_raw;
+    EraCometHandlersBhCometActor *actor = &actors[actor_idx];
     u8 type_id = actor->type_id;
-    BhCometActor *parent = &actors[actor->parent_idx];
+    EraCometHandlersBhCometActor *parent = &actors[actor->parent_idx];
     void *player_raw;
     const BhCometPlayerEntity *player;
     void *types_raw = &gArenaWork_0010;
@@ -512,16 +512,16 @@ s32 Comet_Task_082(u8 actor_idx) {
 
 void Comet_Task_083(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    const BhCometActor *actors = actors_raw;
-    const BhCometActor *actor = &actors[actor_idx];
+    const EraCometHandlersBhCometActor *actors = actors_raw;
+    const EraCometHandlersBhCometActor *actor = &actors[actor_idx];
     void *parts_raw = &gArenaWork_0002;
-    BhCometPartNode *parts = parts_raw;
-    BhCometPartNode *wheel_0_left = &parts[parts[actor->root_part_idx].child_idx];
-    BhCometPartNode *wheel_0_right = &parts[wheel_0_left->sibling_idx];
-    BhCometPartNode *wheel_1_left = &parts[wheel_0_right->sibling_idx];
-    BhCometPartNode *wheel_1_right = &parts[wheel_1_left->sibling_idx];
-    BhCometPartNode *wheel_2_left = &parts[wheel_1_right->sibling_idx];
-    BhCometPartNode *wheel_2_right = &parts[wheel_2_left->sibling_idx];
+    EraCometHandlersBhCometPartNode *parts = parts_raw;
+    EraCometHandlersBhCometPartNode *wheel_0_left = &parts[parts[actor->root_part_idx].child_idx];
+    EraCometHandlersBhCometPartNode *wheel_0_right = &parts[wheel_0_left->sibling_idx];
+    EraCometHandlersBhCometPartNode *wheel_1_left = &parts[wheel_0_right->sibling_idx];
+    EraCometHandlersBhCometPartNode *wheel_1_right = &parts[wheel_1_left->sibling_idx];
+    EraCometHandlersBhCometPartNode *wheel_2_left = &parts[wheel_1_right->sibling_idx];
+    EraCometHandlersBhCometPartNode *wheel_2_right = &parts[wheel_2_left->sibling_idx];
     s16 cur_yaw = actor->yaw;
     s16 yaw_delta = (s16)(cur_yaw - (s16)gCometData_0037);
     f64 forward_step = (f64)(f32)(actor->speed / BH_COMET_SPEED_DIVISOR);

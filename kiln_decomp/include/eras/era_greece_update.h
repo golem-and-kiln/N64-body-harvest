@@ -54,28 +54,28 @@ typedef union BhGreeceAddrConv {
 } BhGreeceAddrConv;
 
 /* 3-byte RGB color entry from gGameData_0009. */
-typedef struct BhGreeceColor3 {
+typedef struct EraGreeceUpdateBhGreeceColor3 {
     u8 r;                           /* 0x00: Red channel */
     u8 g;                           /* 0x01: Green channel */
     u8 b;                           /* 0x02: Blue channel */
-} BhGreeceColor3;
+} EraGreeceUpdateBhGreeceColor3;
 
 /* 3D signed 16-bit vector matching actor local offset and rotation layouts. */
-typedef struct BhGreeceVec3s {
+typedef struct EraGreeceUpdateBhGreeceVec3s {
     s16 x;                          /* 0x00: X component */
     s16 y;                          /* 0x02: Y component */
     s16 z;                          /* 0x04: Z component */
-} BhGreeceVec3s;
+} EraGreeceUpdateBhGreeceVec3s;
 
 /* Leading position fields of the active player/vehicle entity pointed to by gBhState_0019. */
-typedef struct BhGreecePlayerView {
+typedef struct EraGreeceUpdateBhGreecePlayerView {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
-} BhGreecePlayerView;
+} EraGreeceUpdateBhGreecePlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhGreeceActor {
+typedef struct EraGreeceUpdateBhGreeceActor {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -83,7 +83,7 @@ typedef struct BhGreeceActor {
     u8 slot_08[4];                  /* 0x08..0x0B: Reserved actor bytes */
     s16 root_part_idx;              /* 0x0C: Root index into gArenaWork_0002 part table */
     u8 slot_0e[6];                  /* 0x0E..0x13: Reserved actor bytes */
-    BhGreeceVec3s local_offset;     /* 0x14..0x19: Local attachment offset vector */
+    EraGreeceUpdateBhGreeceVec3s local_offset;     /* 0x14..0x19: Local attachment offset vector */
     u8 type_id;                     /* 0x1A: Index into gArenaWork_0010 archetype table */
     u8 slot_1b[3];                  /* 0x1B..0x1D: Reserved actor bytes */
     s16 timer;                      /* 0x1E: General countdown timer */
@@ -97,10 +97,10 @@ typedef struct BhGreeceActor {
     u8 slot_37[0x10];               /* 0x37..0x46: Reserved actor bytes */
     u8 collision_flags;             /* 0x47: Collision flags byte (bit 0x80 == 0x8000 at 0x45) */
     u8 slot_48[8];                  /* 0x48..0x4F: Trailing reserved actor bytes */
-} BhGreeceActor;
+} EraGreeceUpdateBhGreeceActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002 (pos_z alias at gArenaWork_0043). */
-typedef struct BhGreecePartNode {
+typedef struct EraGreeceUpdateBhGreecePartNode {
     s16 pos_x;                      /* 0x00: Local X offset */
     s16 pos_y;                      /* 0x02: Local Y offset */
     s16 pos_z;                      /* 0x04: Local Z offset */
@@ -110,13 +110,13 @@ typedef struct BhGreecePartNode {
     s8 child_idx;                   /* 0x0C: Child part index */
     s8 sibling_idx;                 /* 0x0D: Sibling part index */
     u16 slot_0e;                    /* 0x0E: Alignment/trailing halfword */
-} BhGreecePartNode;
+} EraGreeceUpdateBhGreecePartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010 (explosion_scale alias at gArenaWork_0011). */
-typedef struct BhGreeceActorType {
+typedef struct EraGreeceUpdateBhGreeceActorType {
     u8 slot_00[0x0C];               /* 0x00..0x0B: Leading archetype fields */
     u16 explosion_scale;            /* 0x0C: Explosion/blast scale (gArenaWork_0011) */
     u8 slot_0e[0x5A];               /* 0x0E..0x67: Trailing archetype fields */
-} BhGreeceActorType;
+} EraGreeceUpdateBhGreeceActorType;
 
 #endif /* ERAS_ERA_GREECE_UPDATE_H */

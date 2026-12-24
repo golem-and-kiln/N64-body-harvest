@@ -56,7 +56,7 @@ typedef struct BhAmericaColor3 {
 } BhAmericaColor3;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhAmericaActor {
+typedef struct EraAmericaUpdateBhAmericaActor {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -88,7 +88,7 @@ typedef struct BhAmericaActor {
     u8 slot_4A;                  /* 0x4A: Unidentified byte field */
     u8 burst_step;               /* 0x4B: Secondary pulse step counter */
     u8 slot_4C[4];               /* 0x4C..0x4F: Trailing unidentified bytes */
-} BhAmericaActor;
+} EraAmericaUpdateBhAmericaActor;
 
 /* 0x50-byte pair-link actor view in gBhState_0007 storing two child actor indices at 0x00..0x01. */
 typedef struct BhAmericaPairActor {
@@ -113,7 +113,7 @@ typedef struct BhAmericaPartNode {
 } BhAmericaPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhAmericaActorTypeInfo {
+typedef struct EraAmericaUpdateBhAmericaActorTypeInfo {
     u8 slot_00[0x0C];            /* 0x00..0x0B: Leading archetype data */
     s16 explosion_scale;         /* 0x0C: Explosion radius multiplier (gArenaWork_0011) */
     u8 slot_0E[0x0E];            /* 0x0E..0x1B: Intermediate archetype fields */
@@ -131,7 +131,7 @@ typedef struct BhAmericaActorTypeInfo {
     s16 special_param_a;         /* 0x40: Special mode parameter A (0xB38 on type 27) */
     s16 aim_clamp;               /* 0x42: Aiming clamp / special param B (gArenaWork_0014) */
     u8 slot_44[0x24];            /* 0x44..0x67: Trailing archetype fields */
-} BhAmericaActorTypeInfo;
+} EraAmericaUpdateBhAmericaActorTypeInfo;
 
 /* 0x70-byte player/vehicle archetype slice anchored at gArenaWork_0018. */
 typedef struct BhAmericaVehicleTypeEntry {

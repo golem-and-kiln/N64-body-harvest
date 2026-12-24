@@ -4,9 +4,9 @@ A plain-English map of the **Body Harvest (U) [!]** semantic C99 codebase for re
 
 ## Quick Stats
 
-- **Source Units:** `246` C99 files (`136,011` lines, `0` readability lint findings)
-- **Functions & Symbols:** `2,716` lifted functions / `3,037` named symbols
-- **Recovered Types:** `1,736` structs, `11,703` named fields, `3,142` named globals
+- 246 files totaling 136,011 lines of code
+- 2,716 functions with 3,037 symbols named
+- 1,736 structs, 11,693 fields, 3,142 globals
 
 ## Where to Find Things (`src/game/`)
 

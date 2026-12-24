@@ -7,7 +7,7 @@ STATIC_ASSERT(sizeof(BhCsObjectTypeInfo) == 0x48, "BhCsObjectTypeInfo must be 0x
 STATIC_ASSERT(sizeof(BhCsArtefactRoomRow) == 6, "BhCsArtefactRoomRow must be 6 bytes");
 STATIC_ASSERT(sizeof(BhCsPowerupInfo) == 0x0C, "BhCsPowerupInfo must be 0x0C bytes");
 STATIC_ASSERT(sizeof(BhCsEraTriggerRow) == 0x2C, "BhCsEraTriggerRow must be 0x2C bytes");
-STATIC_ASSERT(sizeof(BhCsVehicleTypeInfo) == 0x70, "BhCsVehicleTypeInfo must be 0x70 bytes");
+STATIC_ASSERT(sizeof(ActorChoreographyHelpersBhCsVehicleTypeInfo) == 0x70, "BhCsVehicleTypeInfo must be 0x70 bytes");
 
 /* Converts a 32-bit guest virtual address stored in a global into a pointer without casts. */
 static void *Cs_AddrToPtr(u32 addr) {
@@ -84,7 +84,7 @@ static void Cs_LogSubBoxOffset(const BhCsObjectTypeInfo *type_info) {
 }
 
 /* Clamps the active player's health to its vehicle archetype maximum. */
-static void Cs_ClampPlayerHealth(BhCsPlayerView *player, const BhCsVehicleTypeInfo *veh_types) {
+static void Cs_ClampPlayerHealth(BhCsPlayerView *player, const ActorChoreographyHelpersBhCsVehicleTypeInfo *veh_types) {
     u16 max_hp = veh_types[player->type_id].max_health;
 
     if ((s32)max_hp < (s32)player->health) {
@@ -518,7 +518,7 @@ void Cs_Task_080(s32 play_sfx) {
                     const BhCsPowerupInfo *powerup_table = powerup_table_raw;
                     const BhCsPowerupInfo *powerup_info = &powerup_table[powerup_type];
                     void *veh_types_raw = &gArenaWork_0017;
-                    const BhCsVehicleTypeInfo *veh_types = veh_types_raw;
+                    const ActorChoreographyHelpersBhCsVehicleTypeInfo *veh_types = veh_types_raw;
                     BhCsPlayerView *player = Cs_AddrToPtr(gBhState_0019);
 
                     osSyncPrintf("PowerUp:%d, ObjSearchIndex=%d \n", (u8)powerup_type, (s16)gCsData_0148);

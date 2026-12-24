@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "eras/era_greece_ops.h"
 
-STATIC_ASSERT(sizeof(BhGreeceGfxCmd) == 8, "BhGreeceGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraGreeceOpsBhGreeceGfxCmd) == 8, "BhGreeceGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(EraGreeceOpsBhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhGreecePart) == 0x10, "BhGreecePart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhGreeceAuxWork) == 0x68, "BhGreeceAuxWork must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhGreeceVehicleTypeEntry) == 0x70, "BhGreeceVehicleTypeEntry must be 0x70 bytes");
@@ -26,7 +26,7 @@ static u32 BhGreece_PtrToAddr(void *ptr) {
 }
 
 /* Returns the base pointer to the 0x50-byte actor table at gBhState_0007. */
-static BhGreeceActor *BhGreece_GetActors(void) {
+static EraGreeceOpsBhGreeceActor *BhGreece_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -67,15 +67,15 @@ static BhGreecePlayerTarget *BhGreece_GetPlayerTarget(void) {
 
 void Greece_Task_024(void) {
     void *dl_raw = BhGreece_AddrToPtr(gBhState_0023);
-    BhGreeceGfxCmd *cmd = dl_raw;
+    EraGreeceOpsBhGreeceGfxCmd *cmd = dl_raw;
 
-    gBhState_0023 += (u32)sizeof(BhGreeceGfxCmd);
+    gBhState_0023 += (u32)sizeof(EraGreeceOpsBhGreeceGfxCmd);
     cmd->w0 = BH_GREECE_GFX_DL_CMD;
     cmd->w1 = BhGreece_PtrToAddr(gRspSegment_0012);
 }
 
 void Greece_Task_025(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
     BhGreecePart *parts = BhGreece_GetParts();
     BhGreeceAuxWork *aux = &BhGreece_GetAuxTable()[actor->aux_idx];
     BhGreecePlayerTarget *player = BhGreece_GetPlayerTarget();
@@ -151,7 +151,7 @@ void Greece_Task_025(u8 actor_idx) {
 
 void Greece_Task_026(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_GREECE_INDEX_MASK_U8);
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
     const BhGreeceAuxWork *aux = &BhGreece_GetAuxTable()[actor->aux_idx];
 
     if (actor->flags & BH_GREECE_FLAG_ACTIVE_MASK) {
@@ -168,8 +168,8 @@ void Greece_Task_026(s32 actor_idx_arg) {
 
 void Greece_Task_027(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_GREECE_INDEX_MASK_U8);
-    BhGreeceActor *actors = BhGreece_GetActors();
-    BhGreeceActor *actor = &actors[actor_idx];
+    EraGreeceOpsBhGreeceActor *actors = BhGreece_GetActors();
+    EraGreeceOpsBhGreeceActor *actor = &actors[actor_idx];
     BhGreecePart *parts = BhGreece_GetParts();
     const BhGreeceAuxWork *aux_table = BhGreece_GetAuxTable();
 
@@ -208,7 +208,7 @@ void Greece_Task_027(s32 actor_idx_arg) {
             }
         } else if (age == 0x48) {
             u8 spawned_idx;
-            BhGreeceActor *spawned;
+            EraGreeceOpsBhGreeceActor *spawned;
 
             part_4->pos_y = (s16)(part_4->pos_y + 0xA);
             spawned_idx = WorldGrid_016(0xDU);
@@ -230,7 +230,7 @@ void Greece_Task_027(s32 actor_idx_arg) {
             spawned->base_yaw = actor->yaw;
             WorldGrid_025((s32)spawned_idx);
         } else if (actor->timer_26 == 0U) {
-            BhGreeceActor *child = &actors[(s8)actor->slot_3C];
+            EraGreeceOpsBhGreeceActor *child = &actors[(s8)actor->slot_3C];
 
             if (child->flags & BH_GREECE_FLAG_ACTIVE_MASK) {
                 CameraAnd_065((s16)part_4_idx);
@@ -273,7 +273,7 @@ void Greece_Task_027(s32 actor_idx_arg) {
 }
 
 /* Triggers a jump/launch cycle on an actor and resets its flight timers. */
-static s32 BhGreece_TriggerLaunch(BhGreeceActor *actor, s32 age_reset, s32 slot10_reset) {
+static s32 BhGreece_TriggerLaunch(EraGreeceOpsBhGreeceActor *actor, s32 age_reset, s32 slot10_reset) {
     actor->flags |= BH_GREECE_FLAG_MASK_12_30;
     actor->anim_step = 0U;
     actor->slot_10 = (s16)slot10_reset;
@@ -282,7 +282,7 @@ static s32 BhGreece_TriggerLaunch(BhGreeceActor *actor, s32 age_reset, s32 slot1
 }
 
 /* Returns non-zero when an actor enters its submerged/building-interior task branch. */
-static s32 BhGreece_IsSubmergedOrInside(const BhGreeceActor *actor, u8 actor_idx) {
+static s32 BhGreece_IsSubmergedOrInside(const EraGreeceOpsBhGreeceActor *actor, u8 actor_idx) {
     if (actor->flags & BH_GREECE_FLAG_BIT_14) {
         return 0;
     }
@@ -291,7 +291,7 @@ static s32 BhGreece_IsSubmergedOrInside(const BhGreeceActor *actor, u8 actor_idx
 }
 
 /* Updates surface/building behavior and clears flag bit 8 when its track entry expires. */
-static void BhGreece_UpdateSurfaceTrack(BhGreeceActor *actor, u8 actor_idx,
+static void BhGreece_UpdateSurfaceTrack(EraGreeceOpsBhGreeceActor *actor, u8 actor_idx,
                                         u32 slot_mask, u32 entry_clear_mask) {
     const BhGreeceTrackEntry *entries = BhGreece_GetTrackEntries();
     u32 flags;
@@ -310,7 +310,7 @@ static void BhGreece_UpdateSurfaceTrack(BhGreeceActor *actor, u8 actor_idx,
 }
 
 s32 Greece_Task_028(u8 actor_idx, s32 age_reset, s32 slot10_reset) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
     void *slope_fn_raw = BuildingsAnd_068;
     BhGreeceSlopeSampleFn sample_slope = slope_fn_raw;
     s32 launched = 0;
@@ -351,7 +351,7 @@ s32 Greece_Task_028(u8 actor_idx, s32 age_reset, s32 slot10_reset) {
 }
 
 void Greece_Task_029(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     if ((actor->flags & BH_GREECE_FLAG_BIT_13) && (actor->age_counter >= 0xF)) {
         CameraAnd_064(&actor->pos_x);
@@ -373,7 +373,7 @@ void Greece_Task_029(u8 actor_idx) {
 }
 
 void Greece_Task_030(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
     BhGreecePart *parts = BhGreece_GetParts();
     const BhGreeceAuxWork *aux_table = BhGreece_GetAuxTable();
     s32 launched = 0;
@@ -415,15 +415,15 @@ void Greece_Task_030(u8 actor_idx) {
 
 void Greece_Task_031(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_GREECE_INDEX_MASK_U8);
-    BhGreeceActor *actors = BhGreece_GetActors();
-    BhGreeceActor *actor = &actors[actor_idx];
+    EraGreeceOpsBhGreeceActor *actors = BhGreece_GetActors();
+    EraGreeceOpsBhGreeceActor *actor = &actors[actor_idx];
     const BhGreeceAuxWork *aux_table = BhGreece_GetAuxTable();
     u8 parent_idx = actor->slot_25;
     u8 aux_idx = actor->aux_idx;
 
     if (!(actor->flags & BH_GREECE_FLAG_BIT_20)) {
         if (parent_idx != BH_GREECE_SLOT_INVALID_U8) {
-            BhGreeceActor *parent = &actors[parent_idx];
+            EraGreeceOpsBhGreeceActor *parent = &actors[parent_idx];
 
             if (parent->aux_idx == BH_GREECE_ACTOR_TYPE_26) {
                 parent->slot_24 = (u8)(parent->slot_24 - 1U);
@@ -482,7 +482,7 @@ void Greece_Task_031(s32 actor_idx_arg) {
 }
 
 void Greece_Task_032(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     if (actor->flags & BH_GREECE_FLAG_ACTIVE_MASK) {
         if ((CameraAnd_018((s32)actor_idx) != 0) &&
@@ -494,7 +494,7 @@ void Greece_Task_032(u8 actor_idx) {
 }
 
 void Greece_Task_033(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     BuildingsAnd_048((s32)actor_idx);
     if (!(actor->flags & BH_GREECE_FLAG_BIT_14)) {
@@ -511,7 +511,7 @@ void Greece_Task_033(u8 actor_idx) {
 
 void Greece_Task_034(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_GREECE_INDEX_MASK_U8);
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     if (BhGreece_IsSubmergedOrInside(actor, actor_idx)) {
         Greece_Task_032(actor_idx);
@@ -530,7 +530,7 @@ void Greece_Task_034(s32 actor_idx_arg) {
 
 void Greece_Task_035(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & BH_GREECE_INDEX_MASK_U8);
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceOpsBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     if (BhGreece_IsSubmergedOrInside(actor, actor_idx)) {
         CameraAnd_026((s32)actor_idx, 0x3E8);

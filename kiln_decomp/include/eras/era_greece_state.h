@@ -64,7 +64,7 @@ typedef union BhGreeceAddrConv {
 } BhGreeceAddrConv;
 
 /* Active player/vehicle work structure pointed to by gBhState_0019. */
-typedef struct BhGreecePlayerView {
+typedef struct EraGreeceStateBhGreecePlayerView {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -76,10 +76,10 @@ typedef struct BhGreecePlayerView {
     s16 shake_x;                    /* 0x22: Knockback angular velocity X */
     s16 shake_y;                    /* 0x24: Knockback angular velocity Y */
     s16 shake_z;                    /* 0x26: Knockback angular velocity Z */
-} BhGreecePlayerView;
+} EraGreeceStateBhGreecePlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhGreeceActor {
+typedef struct EraGreeceStateBhGreeceActor {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -119,7 +119,7 @@ typedef struct BhGreeceActor {
     u8 slot_4c[2];                  /* 0x4C..0x4D: Reserved trailing bytes */
     u8 attack_ready;                /* 0x4E: Attack enable flag */
     u8 slot_4f;                     /* 0x4F: Reserved trailing byte */
-} BhGreeceActor;
+} EraGreeceStateBhGreeceActor;
 
 /* 0x50-byte controller slot view storing four child actor indices at 0x00..0x03. */
 typedef struct BhGreeceGroupSlot {
@@ -130,7 +130,7 @@ typedef struct BhGreeceGroupSlot {
 } BhGreeceGroupSlot;
 
 /* 0x10-byte articulated part node in gArenaWork_0002. */
-typedef struct BhGreecePart {
+typedef struct EraGreeceStateBhGreecePart {
     s16 offset_x;                   /* 0x00: Local/joint X offset */
     s16 offset_y;                   /* 0x02: Local/joint Y offset */
     s16 offset_z;                   /* 0x04: Local/joint Z offset */
@@ -140,7 +140,7 @@ typedef struct BhGreecePart {
     s8 child_idx;                   /* 0x0C: Primary child part index */
     s8 sibling_idx;                 /* 0x0D: Sibling/secondary part index */
     s16 active_flag;                /* 0x0E: Nonzero while part animation is active */
-} BhGreecePart;
+} EraGreeceStateBhGreecePart;
 
 /* 0x10-byte animation frame descriptor table entry at gGreeceData_0006. */
 typedef struct BhGreeceAnimFrame {

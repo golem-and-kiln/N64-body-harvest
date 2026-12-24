@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "render/scene_and_models_state.h"
 
-STATIC_ASSERT(sizeof(BhSceneGfxCmd) == 0x08, "BhSceneGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhSceneVtx) == 0x10, "BhSceneVtx must be 16 bytes");
+STATIC_ASSERT(sizeof(SceneAndModelsBhSceneGfxCmd) == 0x08, "BhSceneGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(SceneAndModelsBhSceneVtx) == 0x10, "BhSceneVtx must be 16 bytes");
 STATIC_ASSERT(sizeof(BhSceneBillboardBasis) == 0x18, "BhSceneBillboardBasis must be 24 bytes");
 STATIC_ASSERT(sizeof(BhSceneBuildingEntry) == 0x18, "BhSceneBuildingEntry must be 24 bytes");
 STATIC_ASSERT(sizeof(BhSceneEntityStats) == 0x70, "BhSceneEntityStats must be 0x70 bytes");
@@ -57,9 +57,9 @@ static const BhSceneArchetype *BhScene_LookupArchetype(void *entity) {
 /* Emits one 64-bit RSP/RDP display list command into gBhState_0023. */
 static void BhScene_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = BhScene_AddrToPtr(gBhState_0023);
-    BhSceneGfxCmd *cmd = cmd_raw;
+    SceneAndModelsBhSceneGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhSceneGfxCmd);
+    gBhState_0023 += (u32)sizeof(SceneAndModelsBhSceneGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }
@@ -67,7 +67,7 @@ static void BhScene_EmitGfxCmd(u32 word0, u32 word1) {
 /* Appends one 16-byte vertex to gBhState_0040 with zeroed vertex color and flag. */
 static void BhScene_PushVertex(f32 x, f32 y, f32 z, s16 s, s16 t) {
     void *vtx_raw = BhScene_AddrToPtr(gBhState_0040);
-    BhSceneVtx *vtx = vtx_raw;
+    SceneAndModelsBhSceneVtx *vtx = vtx_raw;
 
     vtx->x = (s16)(s32)x;
     vtx->y = (s16)(s32)y;
@@ -79,7 +79,7 @@ static void BhScene_PushVertex(f32 x, f32 y, f32 z, s16 s, s16 t) {
     vtx->g = 0U;
     vtx->b = 0U;
     vtx->a = 0U;
-    gBhState_0040 += (u32)sizeof(BhSceneVtx);
+    gBhState_0040 += (u32)sizeof(SceneAndModelsBhSceneVtx);
 }
 
 /* Packs 8-bit RGBA components into a 32-bit RSP color word. */

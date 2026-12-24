@@ -138,7 +138,7 @@ void Boot_Routine_008(void) {
 
 void Boot_Routine_009(u8 *task_bytes) {
     void *task_raw = task_bytes;
-    BhScTask *task = task_raw;
+    SchedulerAndThreadsBhScTask *task = task_raw;
     void *arena_raw = Boot_WrapHandle((u32)gBhState_0263);
     BhFrameArena *arena = arena_raw;
     void *boot_ucode_raw = &gBhConst_0014;
@@ -211,14 +211,14 @@ void Boot_Routine_013(s32 screen_height) {
 
 void Boot_Routine_014(s32 unused_param) {
     void *tasks_raw = &gBhState_0324;
-    BhScTask *tasks = tasks_raw;
+    SchedulerAndThreadsBhScTask *tasks = tasks_raw;
     void *fb_raw = &gBhState_0269;
     BhFrameBufferPair *frame_bufs = fb_raw;
     void *vi_raw = &gBhState_0309;
     BhViScaleBlock *vi_scale = vi_raw;
     void *vi_cfg_raw = &gBhConst_0142;
     BhViConfigTable *vi_cfg = vi_cfg_raw;
-    BhScClient sched_client = {0};
+    SchedulerAndThreadsBhScClient sched_client = {0};
     void *mesg_ptr = NULL;
     u32 rdp_start_ticks[2] = {0, 0};
     u32 rsp_start_tick = 0;

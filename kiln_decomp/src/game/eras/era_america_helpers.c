@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "eras/era_america_helpers.h"
 
-STATIC_ASSERT(sizeof(BhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhAmericaActorTypeInfo) == 0x68, "BhAmericaActorTypeInfo must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraAmericaHelpersBhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraAmericaHelpersBhAmericaActorTypeInfo) == 0x68, "BhAmericaActorTypeInfo must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhAmericaWaypointNode) == 0x10, "BhAmericaWaypointNode must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhAmericaSequenceState) == 0x04, "BhAmericaSequenceState must be 4 bytes");
 STATIC_ASSERT(sizeof(BhAmericaPortalEntry) == 0x0A, "BhAmericaPortalEntry must be 0x0A bytes");
@@ -55,7 +55,7 @@ static void BhAmerica_StepFadePhase(BhAmericaSequenceState *seq) {
 /* If the tracked America actor is still type 0x12, focuses camera tracking on it. */
 static void BhAmerica_FocusTrackedActor(void) {
     void *actors_raw = &gBhState_0007;
-    const BhAmericaActor *actors = actors_raw;
+    const EraAmericaHelpersBhAmericaActor *actors = actors_raw;
 
     if ((gAmericaData_0036 != BH_AMERICA_SLOT_NONE) &&
         (actors[gAmericaData_0036].type_id == BH_AMERICA_ACTOR_TYPE_12)) {
@@ -74,12 +74,12 @@ void America_Task_012(void) {
 
 void America_Task_013(void) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     u8 slot = WorldGrid_016(BH_AMERICA_WAVE_ID_12);
 
     gAmericaData_0036 = slot;
     if (slot != BH_AMERICA_SLOT_NONE) {
-        BhAmericaActor *actor = &actors[slot];
+        EraAmericaHelpersBhAmericaActor *actor = &actors[slot];
 
         gArenaWork_0006 = BH_AMERICA_ARENA_WORK_06_INIT;
         gArenaWork_0016 = BH_AMERICA_ARENA_WORK_16_INIT;
@@ -98,11 +98,11 @@ void America_Task_014(void) {
 
 void America_Task_015(void) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     s16 idx;
 
     for (idx = 0; idx < BH_AMERICA_ACTOR_SLOT_COUNT; idx++) {
-        BhAmericaActor *actor = &actors[idx];
+        EraAmericaHelpersBhAmericaActor *actor = &actors[idx];
 
         if (actor->type_id == BH_AMERICA_ACTOR_TYPE_24) {
             actor->timer_2C = BH_AMERICA_TASK15_TIMER;
@@ -148,7 +148,7 @@ s32 America_Task_019(void) {
     void *portals_raw = &gBhConst_0002;
     BhAmericaPortalTable *portal_table = portals_raw;
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     void *grid_raw = BhAmerica_AddrToPtr((u32)gBhState_0018);
     u16 *tile_grid = grid_raw;
     s16 tick;
@@ -219,7 +219,7 @@ s32 America_Task_019(void) {
 
             gAmericaData_0037 = (s32)slot;
             if (slot != BH_AMERICA_SLOT_NONE) {
-                BhAmericaActor *actor = &actors[slot];
+                EraAmericaHelpersBhAmericaActor *actor = &actors[slot];
                 u32 masked_flags = actor->flags & BH_AMERICA_FLAG_SPAWN_CLEAR;
 
                 actor->flags = masked_flags;
@@ -309,7 +309,7 @@ s32 America_Task_019(void) {
 
 void America_Task_020(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
 
     actors[actor_idx].flags &= ~BH_AMERICA_FLAG_ACTIVE_10;
     WaveAnd_062(actor_idx, BH_AMERICA_WAVE_PARAM_130);
@@ -318,10 +318,10 @@ void America_Task_020(u8 actor_idx) {
 
 void America_Task_021(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     void *types_raw = &gArenaWork_0011;
-    const BhAmericaActorTypeInfo *actor_types = types_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    const EraAmericaHelpersBhAmericaActorTypeInfo *actor_types = types_raw;
+    EraAmericaHelpersBhAmericaActor *actor = &actors[actor_idx];
     s32 move_range = BH_AMERICA_RANGE_DEFAULT;
     s16 ground_y = 0;
     u32 flags;
@@ -396,12 +396,12 @@ void America_Task_021(u8 actor_idx) {
 
 void America_Task_022(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     void *types_raw = &gArenaWork_0011;
-    const BhAmericaActorTypeInfo *actor_types = types_raw;
+    const EraAmericaHelpersBhAmericaActorTypeInfo *actor_types = types_raw;
     void *nodes_raw = &gArenaWork_0002;
     const BhAmericaWaypointNode *nodes = nodes_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaHelpersBhAmericaActor *actor = &actors[actor_idx];
     s16 next_node_idx;
     const BhAmericaWaypointNode *target_node;
     s16 vel_z;
@@ -428,11 +428,11 @@ void America_Task_022(u8 actor_idx) {
 
 void America_Task_023(s32 actor_idx_arg) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaHelpersBhAmericaActor *actors = actors_raw;
     void *types_raw = &gArenaWork_0011;
-    const BhAmericaActorTypeInfo *actor_types = types_raw;
+    const EraAmericaHelpersBhAmericaActorTypeInfo *actor_types = types_raw;
     u8 actor_idx = (u8)((u32)actor_idx_arg & BH_AMERICA_SLOT_NONE);
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaHelpersBhAmericaActor *actor = &actors[actor_idx];
     u32 flags = actor->flags;
     u8 parent_idx = actor->parent_idx;
 

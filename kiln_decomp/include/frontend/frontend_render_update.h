@@ -84,13 +84,13 @@ typedef union BhFeRenderAddrConv {
 } BhFeRenderAddrConv;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhFeRenderGfxCmd {
+typedef struct FrontendRenderUpdateBhFeRenderGfxCmd {
     u32 word0;                  /* 0x00: High command word */
     u32 word1;                  /* 0x04: Low command / address word */
-} BhFeRenderGfxCmd;
+} FrontendRenderUpdateBhFeRenderGfxCmd;
 
 /* N64 F3DEX 16-byte vertex record. */
-typedef struct BhFeRenderVtx {
+typedef struct FrontendRenderUpdateBhFeRenderVtx {
     s16 x;                      /* 0x00: Vertex X coordinate */
     s16 y;                      /* 0x02: Vertex Y coordinate */
     s16 z;                      /* 0x04: Vertex Z coordinate */
@@ -101,7 +101,7 @@ typedef struct BhFeRenderVtx {
     u8 g;                       /* 0x0D: Vertex green / normal Y */
     u8 b;                       /* 0x0E: Vertex blue / normal Z */
     u8 a;                       /* 0x0F: Vertex alpha */
-} BhFeRenderVtx;
+} FrontendRenderUpdateBhFeRenderVtx;
 
 /* 3-byte RGB palette entry. */
 typedef struct BhFeRgb {

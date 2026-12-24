@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "frontend/title_and_menus_ops.h"
 
-STATIC_ASSERT(sizeof(BhFeOpsGfxCmd) == 8, "BhFeOpsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(TitleAndMenusBhFeOpsGfxCmd) == 8, "BhFeOpsGfxCmd must be 8 bytes");
 STATIC_ASSERT(sizeof(BhFeOpsLookAtPair) == 0x20, "BhFeOpsLookAtPair must be 0x20 bytes");
 STATIC_ASSERT(sizeof(BhFeOpsEraItemRow) == 0x68, "BhFeOpsEraItemRow must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhFeOpsWindow) == 0x2A, "BhFeOpsWindow must be 0x2A bytes");
@@ -43,9 +43,9 @@ static u32 Fe_TitleOpsPtrToAddr(const void *ptr) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Fe_TitleOpsEmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Fe_TitleOpsAddrToPtr(gBhState_0023);
-    BhFeOpsGfxCmd *cmd = cmd_raw;
+    TitleAndMenusBhFeOpsGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeOpsGfxCmd);
+    gBhState_0023 += (u32)sizeof(TitleAndMenusBhFeOpsGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }

@@ -2,17 +2,17 @@
 #include "game_api.h"
 #include "eras/era_greece_state.h"
 
-STATIC_ASSERT(sizeof(BhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraGreeceStateBhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhGreeceGroupSlot) == 0x50, "BhGreeceGroupSlot must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhGreecePart) == 0x10, "BhGreecePart must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraGreeceStateBhGreecePart) == 0x10, "BhGreecePart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhGreeceAnimFrame) == 0x10, "BhGreeceAnimFrame must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhGreeceActorType) == 0x68, "BhGreeceActorType must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhGreeceRgbColor) == 3, "BhGreeceRgbColor must be 3 bytes");
 
 /* Returns the actor table base pointer from gBhState_0007 without pointer casts. */
-static BhGreeceActor *BhGreece_GetActors(void) {
+static EraGreeceStateBhGreeceActor *BhGreece_GetActors(void) {
     void *raw = &gBhState_0007;
-    BhGreeceActor *actors = raw;
+    EraGreeceStateBhGreeceActor *actors = raw;
     return actors;
 }
 
@@ -24,9 +24,9 @@ static BhGreeceGroupSlot *BhGreece_GetGroupSlots(void) {
 }
 
 /* Returns the articulated part table base pointer from gArenaWork_0002. */
-static BhGreecePart *BhGreece_GetParts(void) {
+static EraGreeceStateBhGreecePart *BhGreece_GetParts(void) {
     void *raw = &gArenaWork_0002;
-    BhGreecePart *parts = raw;
+    EraGreeceStateBhGreecePart *parts = raw;
     return parts;
 }
 
@@ -52,9 +52,9 @@ static BhGreeceRgbColor *BhGreece_GetRgbPalette(void) {
 }
 
 /* Converts the guest address in gBhState_0019 to a player view pointer without pointer casts. */
-static BhGreecePlayerView *BhGreece_GetActivePlayer(void) {
+static EraGreeceStateBhGreecePlayerView *BhGreece_GetActivePlayer(void) {
     BhGreeceAddrConv conv = { 0 };
-    BhGreecePlayerView *player;
+    EraGreeceStateBhGreecePlayerView *player;
 
     conv.addr = (uintptr_t)gBhState_0019;
     player = conv.ptr;
@@ -110,7 +110,7 @@ static s16 BhGreece_MaxAxisDistance(s16 x0, s16 z0, s16 x1, s16 z1) {
 }
 
 /* Decrements the actor momentum timer by the frame delta, clamping at zero. */
-static void BhGreece_DecayMomentum(BhGreeceActor *actor) {
+static void BhGreece_DecayMomentum(EraGreeceStateBhGreeceActor *actor) {
     s16 next = (s16)(actor->timer_12 - gArenaWork_0062);
     actor->timer_12 = (next < 0) ? 0 : next;
 }
@@ -147,7 +147,7 @@ static s32 BhGreece_AreNeighborCellsClear(s8 cell_x, s8 cell_z) {
 /* Renders an articulated wing/limb part relative to the actor and applies pitch/roll orientation. */
 static void BhGreece_RenderWingPart(
     u8 actor_idx,
-    BhGreeceActor *actor,
+    EraGreeceStateBhGreeceActor *actor,
     const BhGreeceActorType *types,
     s16 part_idx,
     s16 off_x,
@@ -179,7 +179,7 @@ static void BhGreece_RenderWingPart(
 }
 
 /* Applies angular knockback to the active player/vehicle using a scaled random offset. */
-static void BhGreece_ApplyScaledPlayerShake(BhGreecePlayerView *player) {
+static void BhGreece_ApplyScaledPlayerShake(EraGreeceStateBhGreecePlayerView *player) {
     s32 rx = (Core_Routine_037() * 0x7D0) / 0x10000;
     s32 ry = (Core_Routine_037() * 0x7D0) / 0x10000;
     s32 rz = (Core_Routine_037() * 0x7D0) / 0x10000;
@@ -190,7 +190,7 @@ static void BhGreece_ApplyScaledPlayerShake(BhGreecePlayerView *player) {
 }
 
 void Greece_Task_036(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
     BhGreeceActorType *types = BhGreece_GetActorTypes();
     u32 flags = actor->flags;
     s32 ground_y;
@@ -256,8 +256,8 @@ void Greece_Task_036(u8 actor_idx) {
 }
 
 void Greece_Task_037(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
     s8 child_part = parts[actor->part_root].child_idx;
     s16 sibling_part = parts[child_part].sibling_idx;
     s32 moved;
@@ -287,11 +287,11 @@ void Greece_Task_037(u8 actor_idx) {
 
 void Greece_Task_038(s32 actor_id) {
     u8 actor_idx = (u8)(actor_id & 0xFF);
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
     BhGreeceActorType *types = BhGreece_GetActorTypes();
     s8 child_part = parts[actor->part_root].child_idx;
-    BhGreecePart *body_part = &parts[child_part];
+    EraGreeceStateBhGreecePart *body_part = &parts[child_part];
     s16 sibling_part = body_part->sibling_idx;
 
     if ((actor->flags & BH_GREECE_FLAG_INITIALIZED) == 0U) {
@@ -368,17 +368,17 @@ void Greece_Task_038(s32 actor_id) {
 
 void Greece_Task_039(s32 actor_id) {
     u8 actor_idx = (u8)(actor_id & 0xFF);
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     actor->flags &= ~(BH_GREECE_FLAG_ATTACK_1000 | BH_GREECE_FLAG_AIRBORNE);
     CameraAnd_048(actor_idx);
 }
 
 void Greece_Task_040(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
-    BhGreecePart *wing_a;
-    BhGreecePart *wing_b;
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreecePart *wing_a;
+    EraGreeceStateBhGreecePart *wing_b;
     s32 dx;
     s32 dz;
     s32 dist_sq;
@@ -464,7 +464,7 @@ void Greece_Task_040(u8 actor_idx) {
 }
 
 void Greece_Task_041(u8 actor_idx, s16 part_a, s16 part_b) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     actor->flags |= BH_GREECE_FLAG_ATTACK_1000;
     if (((Core_Routine_037() & 1) != 0) && (part_b != BH_GREECE_PART_NONE)) {
@@ -476,11 +476,11 @@ void Greece_Task_041(u8 actor_idx, s16 part_a, s16 part_b) {
 }
 
 void Greece_Task_042(u8 actor_idx, s16 part_a, s16 part_b) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
     BhGreeceActorType *types = BhGreece_GetActorTypes();
     BhGreeceAnimFrame *frames = BhGreece_GetAnimFrames();
-    BhGreecePlayerView *player = BhGreece_GetActivePlayer();
+    EraGreeceStateBhGreecePlayerView *player = BhGreece_GetActivePlayer();
     u8 target_part = actor->active_part;
     u8 type_id = actor->type_id;
 
@@ -543,9 +543,9 @@ void Greece_Task_042(u8 actor_idx, s16 part_a, s16 part_b) {
 }
 
 void Greece_Task_043(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
-    BhGreecePlayerView *player = BhGreece_GetActivePlayer();
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreecePlayerView *player = BhGreece_GetActivePlayer();
     s8 root_child = parts[actor->part_root].child_idx;
     s8 part_a = parts[root_child].sibling_idx;
     s8 part_b = parts[part_a].sibling_idx;
@@ -582,17 +582,17 @@ void Greece_Task_043(u8 actor_idx) {
 }
 
 void Greece_Task_044(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
-    BhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
     BhGreeceActorType *types = BhGreece_GetActorTypes();
     s8 part_0;
     s8 part_1;
     s8 part_2;
     s8 sub_1;
     s8 sub_2;
-    BhGreecePart *node_0;
-    BhGreecePart *node_1;
-    BhGreecePart *node_2;
+    EraGreeceStateBhGreecePart *node_0;
+    EraGreeceStateBhGreecePart *node_1;
+    EraGreeceStateBhGreecePart *node_2;
     void *anim_0;
     s32 world_x;
     s32 world_y;
@@ -651,7 +651,7 @@ void Greece_Task_044(u8 actor_idx) {
         (s8)(-cos_off)
     );
     if (sub_1 != BH_GREECE_PART_NONE) {
-        BhGreecePart *sub_node_1 = &parts[sub_1];
+        EraGreeceStateBhGreecePart *sub_node_1 = &parts[sub_1];
         BhGreece_RenderWingPart(
             actor_idx,
             actor,
@@ -677,7 +677,7 @@ void Greece_Task_044(u8 actor_idx) {
         (s8)cos_off
     );
     if (sub_2 != BH_GREECE_PART_NONE) {
-        BhGreecePart *sub_node_2 = &parts[sub_2];
+        EraGreeceStateBhGreecePart *sub_node_2 = &parts[sub_2];
         BhGreece_RenderWingPart(
             actor_idx,
             actor,
@@ -697,7 +697,7 @@ void Greece_Task_044(u8 actor_idx) {
 }
 
 void Greece_Task_045(u8 actor_idx) {
-    BhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
+    EraGreeceStateBhGreeceActor *actor = &BhGreece_GetActors()[actor_idx];
 
     if ((actor->flags & BH_GREECE_FLAG_INITIALIZED) == 0U) {
         WaveAnd_062(actor_idx, 0xF);
@@ -707,12 +707,12 @@ void Greece_Task_045(u8 actor_idx) {
 }
 
 void Greece_Task_046(u8 actor_idx) {
-    BhGreeceActor *actors = BhGreece_GetActors();
+    EraGreeceStateBhGreeceActor *actors = BhGreece_GetActors();
     BhGreeceGroupSlot *groups = BhGreece_GetGroupSlots();
-    BhGreecePart *parts = BhGreece_GetParts();
-    BhGreecePlayerView *player = BhGreece_GetActivePlayer();
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreecePlayerView *player = BhGreece_GetActivePlayer();
     BhGreeceRgbColor *palette = BhGreece_GetRgbPalette();
-    BhGreeceActor *actor = &actors[actor_idx];
+    EraGreeceStateBhGreeceActor *actor = &actors[actor_idx];
     BhGreeceGroupSlot *group = &groups[actor->parent_actor_idx];
     s32 rage_mode = 0;
     s32 dist;
@@ -720,10 +720,10 @@ void Greece_Task_046(u8 actor_idx) {
     s32 dz;
     s8 head_part;
     s8 neck_part;
-    BhGreecePart *jaw_left;
-    BhGreecePart *jaw_right;
-    BhGreecePart *wing_a;
-    BhGreecePart *wing_b;
+    EraGreeceStateBhGreecePart *jaw_left;
+    EraGreeceStateBhGreecePart *jaw_right;
+    EraGreeceStateBhGreecePart *wing_a;
+    EraGreeceStateBhGreecePart *wing_b;
 
     if ((group->flags & BH_GREECE_FLAG_DISABLED_10000) != 0U) {
         return;
@@ -956,10 +956,10 @@ void Greece_Task_046(u8 actor_idx) {
 }
 
 s32 Greece_Task_047(u8 actor_idx, void *seq_a, void *seq_b) {
-    BhGreeceActor *actors = BhGreece_GetActors();
-    BhGreecePart *parts = BhGreece_GetParts();
-    BhGreecePlayerView *player = BhGreece_GetActivePlayer();
-    BhGreeceActor *actor = &actors[actor_idx];
+    EraGreeceStateBhGreeceActor *actors = BhGreece_GetActors();
+    EraGreeceStateBhGreecePart *parts = BhGreece_GetParts();
+    EraGreeceStateBhGreecePlayerView *player = BhGreece_GetActivePlayer();
+    EraGreeceStateBhGreeceActor *actor = &actors[actor_idx];
     s16 part_chain[3];
     u8 type_id = actor->type_id;
     u32 flags = actor->flags;
@@ -1019,7 +1019,7 @@ s32 Greece_Task_047(u8 actor_idx, void *seq_a, void *seq_b) {
                 if (dist_sq < BH_GREECE_DIST_SQ_SHOCKWAVE) {
                     s32 falloff = BH_GREECE_DIST_SQ_SHOCKWAVE - dist_sq;
                     if ((player->flags & BH_GREECE_PLAYER_PROTECTED) == 0U) {
-                        BhGreeceActor *parent = &actors[actor->parent_actor_idx];
+                        EraGreeceStateBhGreeceActor *parent = &actors[actor->parent_actor_idx];
                         u16 knock_dir = (u16)Core_Routine_035(
                             (f32)(-(parent->pos_x - px)),
                             (f32)(-(parent->pos_z - pz))

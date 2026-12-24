@@ -160,13 +160,13 @@ typedef union BhCsGuOrthoBridge {
 } BhCsGuOrthoBridge;
 
 /* 8-byte F3DEX display list command word pair. */
-typedef struct BhCsGfxCmd {
+typedef struct CutsceneEngineOpsBhCsGfxCmd {
     u32 w0; /* 0x00: Opcode and high operand word */
     u32 w1; /* 0x04: Low operand or segment/RDRAM address */
-} BhCsGfxCmd;
+} CutsceneEngineOpsBhCsGfxCmd;
 
 /* 16-byte N64 vertex record written into the dynamic vertex buffer at gBhState_0040. */
-typedef struct BhCsVtx {
+typedef struct CutsceneEngineOpsBhCsVtx {
     s16 x;    /* 0x00: X coordinate */
     s16 y;    /* 0x02: Y coordinate */
     s16 z;    /* 0x04: Z coordinate */
@@ -177,10 +177,10 @@ typedef struct BhCsVtx {
     u8 g;     /* 0x0D: Green channel */
     u8 b;     /* 0x0E: Blue channel */
     u8 a;     /* 0x0F: Alpha channel */
-} BhCsVtx;
+} CutsceneEngineOpsBhCsVtx;
 
 /* 0x30-byte interior room object instance record in gCsData_0169. */
-typedef struct BhCsSceneObject {
+typedef struct CutsceneEngineOpsBhCsSceneObject {
     u8 type_id;           /* 0x00: Object archetype index */
     u8 slot_01;           /* 0x01: Reserved byte */
     s16 pos_x;            /* 0x02: Room X coordinate */
@@ -196,7 +196,7 @@ typedef struct BhCsSceneObject {
     u8 bitmask_idx_2D;    /* 0x2D: World bitmask index */
     u8 flags_2E;          /* 0x2E: Search/activation flags */
     u8 slot_2F;           /* 0x2F: Trailing alignment byte */
-} BhCsSceneObject;
+} CutsceneEngineOpsBhCsSceneObject;
 
 /* 0x1C-byte saved snapshot of one scene object stored in BhCsSavedRoomState. */
 typedef struct BhCsSavedObjectState {
@@ -216,17 +216,17 @@ typedef struct BhCsSavedRoomState {
 } BhCsSavedRoomState;
 
 /* 0x58-byte cutscene actor/player state block anchored at gCsData_0193. */
-typedef struct BhCsActorState {
+typedef struct CutsceneEngineOpsBhCsActorState {
     u8 data_00[0x0E];     /* 0x00..0x0D: Leading actor state fields */
     s16 yaw;              /* 0x0E: Facing yaw angle */
     u8 data_10[0x3C];     /* 0x10..0x4B: Intermediate actor fields */
     f32 pos_x;            /* 0x4C: World X coordinate */
     f32 pos_y;            /* 0x50: World Y coordinate */
     f32 pos_z;            /* 0x54: World Z coordinate */
-} BhCsActorState;
+} CutsceneEngineOpsBhCsActorState;
 
 /* Animated door descriptor pointed to by gCsData_0124. */
-typedef struct BhCsDoorState {
+typedef struct CutsceneEngineOpsBhCsDoorState {
     u8 data_00[0x0C];     /* 0x00..0x0B: Walk-to and mode header */
     s32 anim_type;        /* 0x0C: Door animation mode (BhCsDoorAnimType) */
     u8 data_10[0x08];     /* 0x10..0x17: Timing parameters */
@@ -234,7 +234,7 @@ typedef struct BhCsDoorState {
     s32 offset_z;         /* 0x1C: Child leaf Z offset */
     u8 data_20[0x0C];     /* 0x20..0x2B: Step and trigger metadata */
     u32 frame_dl;         /* 0x2C: Optional door frame display list address */
-} BhCsDoorState;
+} CutsceneEngineOpsBhCsDoorState;
 
 /* Sky gradient band row stop for Cs_Task_031. */
 typedef struct BhCsSkyBandStop {

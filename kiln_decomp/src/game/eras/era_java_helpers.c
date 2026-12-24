@@ -3,16 +3,16 @@
 #include "eras/era_java_helpers.h"
 
 STATIC_ASSERT(sizeof(BhJavaSequenceState) == 4, "BhJavaSequenceState must be 4 bytes");
-STATIC_ASSERT(sizeof(BhJavaVehicleSlot) == 0x5C, "BhJavaVehicleSlot must be 0x5C bytes");
-STATIC_ASSERT(offsetof(BhJavaVehicleSlot, type_id) == 0x1A, "BhJavaVehicleSlot.type_id must be at 0x1A");
-STATIC_ASSERT(offsetof(BhJavaVehicleSlot, health) == 0x1C, "BhJavaVehicleSlot.health must be at 0x1C");
-STATIC_ASSERT(offsetof(BhJavaVehicleSlot, flags_20) == 0x20, "BhJavaVehicleSlot.flags_20 must be at 0x20");
+STATIC_ASSERT(sizeof(EraJavaHelpersBhJavaVehicleSlot) == 0x5C, "BhJavaVehicleSlot must be 0x5C bytes");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaVehicleSlot, type_id) == 0x1A, "BhJavaVehicleSlot.type_id must be at 0x1A");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaVehicleSlot, health) == 0x1C, "BhJavaVehicleSlot.health must be at 0x1C");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaVehicleSlot, flags_20) == 0x20, "BhJavaVehicleSlot.flags_20 must be at 0x20");
 STATIC_ASSERT(sizeof(BhJavaVehicleTypeInfo) == 0x70, "BhJavaVehicleTypeInfo must be 0x70 bytes");
 STATIC_ASSERT(offsetof(BhJavaVehicleTypeInfo, slot_36) == 0x36, "BhJavaVehicleTypeInfo.slot_36 must be at 0x36");
-STATIC_ASSERT(sizeof(BhJavaBuildingSlot) == 0x18, "BhJavaBuildingSlot must be 0x18 bytes");
-STATIC_ASSERT(offsetof(BhJavaBuildingSlot, count_07) == 0x07, "BhJavaBuildingSlot.count_07 must be at 0x07");
-STATIC_ASSERT(offsetof(BhJavaBuildingSlot, flags_08) == 0x08, "BhJavaBuildingSlot.flags_08 must be at 0x08");
-STATIC_ASSERT(offsetof(BhJavaBuildingSlot, slot_0E) == 0x0E, "BhJavaBuildingSlot.slot_0E must be at 0x0E");
+STATIC_ASSERT(sizeof(EraJavaHelpersBhJavaBuildingSlot) == 0x18, "BhJavaBuildingSlot must be 0x18 bytes");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaBuildingSlot, count_07) == 0x07, "BhJavaBuildingSlot.count_07 must be at 0x07");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaBuildingSlot, flags_08) == 0x08, "BhJavaBuildingSlot.flags_08 must be at 0x08");
+STATIC_ASSERT(offsetof(EraJavaHelpersBhJavaBuildingSlot, slot_0E) == 0x0E, "BhJavaBuildingSlot.slot_0E must be at 0x0E");
 STATIC_ASSERT(offsetof(BhJavaTypeArrayView, flags_BC) == 0xBC, "BhJavaTypeArrayView.flags_BC must be at 0xBC");
 
 /* Registers a per-frame overlay task via World_RegisterOverlayHook using its real function-pointer ABI. */
@@ -92,10 +92,10 @@ void Java_Task_012(void) {
 
 void Java_Task_013(void) {
     void *veh_raw = &gBhState_0011;
-    BhJavaVehicleSlot *vehicles = veh_raw;
+    EraJavaHelpersBhJavaVehicleSlot *vehicles = veh_raw;
     void *vtype_raw = &gArenaWork_0017;
     const BhJavaVehicleTypeInfo *veh_types = vtype_raw;
-    BhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_SLOT_IDX];
+    EraJavaHelpersBhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_SLOT_IDX];
     s16 tick = gJavaData_0027;
 
     if (tick == -1) {
@@ -156,10 +156,10 @@ s32 Java_Task_014(void) {
     void *seq_raw = &gArenaWork_0007;
     BhJavaSequenceState *seq = seq_raw;
     void *bld_raw = &gBhState_0015;
-    BhJavaBuildingSlot *buildings = bld_raw;
+    EraJavaHelpersBhJavaBuildingSlot *buildings = bld_raw;
     void *type_raw = &gArenaWork_0010;
     BhJavaTypeArrayView *type_array = type_raw;
-    BhJavaBuildingSlot *hut = &buildings[BH_JAVA_HUT_BUILDING_IDX];
+    EraJavaHelpersBhJavaBuildingSlot *hut = &buildings[BH_JAVA_HUT_BUILDING_IDX];
     s16 tick;
 
     switch (seq->phase) {
@@ -237,8 +237,8 @@ void Java_Task_015(void) {
 
 void Java_Task_016(void) {
     void *veh_raw = &gBhState_0011;
-    BhJavaVehicleSlot *vehicles = veh_raw;
-    const BhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_SLOT_IDX];
+    EraJavaHelpersBhJavaVehicleSlot *vehicles = veh_raw;
+    const EraJavaHelpersBhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_SLOT_IDX];
     s16 boat_x = boat->pos_x;
     s16 boat_z = boat->pos_z;
 
@@ -291,7 +291,7 @@ void Java_Task_019(void) {
 
 void Java_Task_020(void) {
     void *veh_raw = &gBhState_0011;
-    BhJavaVehicleSlot *vehicles = veh_raw;
+    EraJavaHelpersBhJavaVehicleSlot *vehicles = veh_raw;
 
     vehicles[BH_JAVA_BOAT_VEHICLE_SLOT_79].flags_20 &= BH_JAVA_BOAT_FLAG_CLEAR_BIT10;
 }
@@ -308,11 +308,11 @@ void Java_Task_021(void *trigger_raw) {
 
 void Java_Task_022(void) {
     void *veh_raw = &gBhState_0011;
-    const BhJavaVehicleSlot *vehicles = veh_raw;
+    const EraJavaHelpersBhJavaVehicleSlot *vehicles = veh_raw;
     void *bld_raw = &gBhState_0015;
-    const BhJavaBuildingSlot *buildings = bld_raw;
-    const BhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_VEHICLE_SLOT_49];
-    const BhJavaBuildingSlot *marker = &buildings[BH_JAVA_BOAT_MARKER_BLD_IDX];
+    const EraJavaHelpersBhJavaBuildingSlot *buildings = bld_raw;
+    const EraJavaHelpersBhJavaVehicleSlot *boat = &vehicles[BH_JAVA_BOAT_VEHICLE_SLOT_49];
+    const EraJavaHelpersBhJavaBuildingSlot *marker = &buildings[BH_JAVA_BOAT_MARKER_BLD_IDX];
     BhJavaAddrConv conv = { 0 };
     const BhJavaPlayerPos *player;
 

@@ -2,35 +2,35 @@
 #include "game_api.h"
 #include "eras/era_comet_tables.h"
 
-STATIC_ASSERT(sizeof(BhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhCometLinkedActor) == 0x50, "BhCometLinkedActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhCometPartNode) == 0x10, "BhCometPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhCometActorType) == 0x68, "BhCometActorType must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraCometTablesBhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraCometTablesBhCometLinkedActor) == 0x50, "BhCometLinkedActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraCometTablesBhCometPartNode) == 0x10, "BhCometPartNode must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraCometTablesBhCometActorType) == 0x68, "BhCometActorType must be 0x68 bytes");
 STATIC_ASSERT(offsetof(BhCometCamView, slot_3C) == 0x3C, "BhCometCamView.slot_3C must be at 0x3C");
 
 /* Returns the typed actor table at gBhState_0007 without pointer casts. */
-static BhCometActor *BhComet_GetActors(void) {
+static EraCometTablesBhCometActor *BhComet_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the grandparent linked-actor table view at gBhState_0007 without pointer casts. */
-static BhCometLinkedActor *BhComet_GetLinkedActors(void) {
+static EraCometTablesBhCometLinkedActor *BhComet_GetLinkedActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the articulated part table at gArenaWork_0002 without pointer casts. */
-static BhCometPartNode *BhComet_GetParts(void) {
+static EraCometTablesBhCometPartNode *BhComet_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the actor archetype table at gArenaWork_0010 without pointer casts. */
-static BhCometActorType *BhComet_GetActorTypes(void) {
+static EraCometTablesBhCometActorType *BhComet_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
@@ -62,7 +62,7 @@ static void BhComet_RegisterOverlayTask(BhCometOverlayTaskFn task_fn) {
 
 /* Walks a part's child link and sibling chain to select a sub-part index. */
 static s8 BhComet_WalkChildSiblings(s8 base_part, s32 sibling_hops) {
-    const BhCometPartNode *parts = BhComet_GetParts();
+    const EraCometTablesBhCometPartNode *parts = BhComet_GetParts();
     s8 part = parts[base_part].child_idx;
     s32 step;
 
@@ -74,7 +74,7 @@ static s8 BhComet_WalkChildSiblings(s8 base_part, s32 sibling_hops) {
 
 /* Computes a sub-part relative offset and applies articulated transform via Comet_Task_105. */
 static s16 BhComet_ApplyArticulatedOffset(u8 actor_idx, const u32 *offset_src, s32 sibling_hops) {
-    const BhCometActor *actors = BhComet_GetActors();
+    const EraCometTablesBhCometActor *actors = BhComet_GetActors();
     const void *src_raw = offset_src;
     const Vec3s *src_vec = src_raw;
     Vec3s offset = *src_vec;
@@ -86,8 +86,8 @@ static s16 BhComet_ApplyArticulatedOffset(u8 actor_idx, const u32 *offset_src, s
 }
 
 /* Spawns an explosion effect at the actor's world position using its archetype radius. */
-static void BhComet_SpawnActorExplosion(const BhCometActor *actor) {
-    const BhCometActorType *actor_types = BhComet_GetActorTypes();
+static void BhComet_SpawnActorExplosion(const EraCometTablesBhCometActor *actor) {
+    const EraCometTablesBhCometActorType *actor_types = BhComet_GetActorTypes();
 
     DestructiblesAnd_034(
         actor->pos_x,
@@ -100,7 +100,7 @@ static void BhComet_SpawnActorExplosion(const BhCometActor *actor) {
 }
 
 /* Updates a rising beam burst counter, sets completion flags, and submits the segmented display matrix. */
-static void BhComet_UpdateBeamBurst(BhCometActor *actor, s32 *counter, u8 *segment_base) {
+static void BhComet_UpdateBeamBurst(EraCometTablesBhCometActor *actor, s32 *counter, u8 *segment_base) {
     void *mtx_raw;
 
     if (*counter < BH_COMET_BEAM_COUNTER_LIMIT) {
@@ -124,7 +124,7 @@ static void BhComet_UpdateBeamBurst(BhCometActor *actor, s32 *counter, u8 *segme
 
 /* Computes a world-space spark endpoint from a fixed-16 angle, radial distance, and beam scale. */
 static void BhComet_TransformSparkPoint(
-    BhCometActor *actor,
+    EraCometTablesBhCometActor *actor,
     u16 angle,
     f64 radius,
     f64 bias_x,
@@ -156,11 +156,11 @@ static void BhComet_UpdateDetachedTurret(
     s32 respawn_slot,
     u8 respawn_type
 ) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
-    BhCometActor *actor = &actors[actor_idx];
+    EraCometTablesBhCometActor *actors = BhComet_GetActors();
+    EraCometTablesBhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
+    EraCometTablesBhCometActor *actor = &actors[actor_idx];
     u8 parent_idx = actor->parent_idx;
-    BhCometLinkedActor *grandparent = &linked_actors[actors[parent_idx].parent_idx];
+    EraCometTablesBhCometLinkedActor *grandparent = &linked_actors[actors[parent_idx].parent_idx];
     s16 target_part;
 
     if ((actor->flags & BH_COMET_FLAG_INITIALIZED) == 0U) {
@@ -210,7 +210,7 @@ void Comet_Task_109(s32 actor_idx) {
 }
 
 void Comet_Task_110(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometTablesBhCometActor *actor = &BhComet_GetActors()[actor_idx];
 
     (void)BhComet_ApplyArticulatedOffset(actor_idx, &gCometData_0046, 1);
     BhComet_UpdateBeamBurst(actor, &gCometData_0065, gRspSegment_0008);
@@ -226,9 +226,9 @@ void Comet_Task_111(s32 actor_idx) {
 }
 
 void Comet_Task_112(u8 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometActor *actor = &actors[actor_idx];
-    const BhCometActor *grandparent = &actors[actors[actor->parent_idx].parent_idx];
+    EraCometTablesBhCometActor *actors = BhComet_GetActors();
+    EraCometTablesBhCometActor *actor = &actors[actor_idx];
+    const EraCometTablesBhCometActor *grandparent = &actors[actors[actor->parent_idx].parent_idx];
 
     (void)BhComet_ApplyArticulatedOffset(actor_idx, &gCometData_0047, 2);
 
@@ -291,9 +291,9 @@ void Comet_Task_113(s32 actor_idx) {
 }
 
 void Comet_Task_114(u8 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometActor *actor = &actors[actor_idx];
-    const BhCometPartNode *parts = BhComet_GetParts();
+    EraCometTablesBhCometActor *actors = BhComet_GetActors();
+    EraCometTablesBhCometActor *actor = &actors[actor_idx];
+    const EraCometTablesBhCometPartNode *parts = BhComet_GetParts();
     s16 child_part = (s16)parts[Comet_Task_075(actor_idx)].child_idx;
 
     if ((actor->flags & BH_COMET_FLAG_INITIALIZED) == 0U) {
@@ -395,13 +395,13 @@ void Comet_Task_114(u8 actor_idx) {
 }
 
 void Comet_Task_115(s32 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
-    BhCometActor *actor = &actors[(u8)(actor_idx & (s32)BH_COMET_MASK_U8)];
-    BhCometLinkedActor *grandparent = &linked_actors[actors[actor->parent_idx].parent_idx];
+    EraCometTablesBhCometActor *actors = BhComet_GetActors();
+    EraCometTablesBhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
+    EraCometTablesBhCometActor *actor = &actors[(u8)(actor_idx & (s32)BH_COMET_MASK_U8)];
+    EraCometTablesBhCometLinkedActor *grandparent = &linked_actors[actors[actor->parent_idx].parent_idx];
 
     if ((actor->flags & BH_COMET_FLAG_INITIALIZED) == 0U) {
-        const BhCometActorType *actor_types = BhComet_GetActorTypes();
+        const EraCometTablesBhCometActorType *actor_types = BhComet_GetActorTypes();
         u16 launch_angle = (u16)(BH_COMET_ANGLE_90_DEG - actor->yaw);
         s16 fx_id;
         s16 sin_val;
@@ -433,8 +433,8 @@ void Comet_Task_115(s32 actor_idx) {
 }
 
 void Comet_Task_116(u8 actor_idx, s16 part_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    const BhCometPartNode *parts = BhComet_GetParts();
+    EraCometTablesBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    const EraCometTablesBhCometPartNode *parts = BhComet_GetParts();
     u8 parent_idx = actor->parent_idx;
     s32 beam_x;
     s32 beam_y;
@@ -501,12 +501,12 @@ void Comet_Task_116(u8 actor_idx, s16 part_idx) {
 }
 
 void Comet_Task_117(u8 actor_idx, s32 slot_idx, u8 type_id) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
+    EraCometTablesBhCometActor *actors = BhComet_GetActors();
+    EraCometTablesBhCometLinkedActor *linked_actors = BhComet_GetLinkedActors();
     u8 parent_idx = actors[actor_idx].parent_idx;
     u8 new_idx = WorldGrid_016(type_id);
-    BhCometActor *new_actor = &actors[new_idx];
-    BhCometLinkedActor *grandparent = &linked_actors[actors[parent_idx].parent_idx];
+    EraCometTablesBhCometActor *new_actor = &actors[new_idx];
+    EraCometTablesBhCometLinkedActor *grandparent = &linked_actors[actors[parent_idx].parent_idx];
     void *slots_raw = &gGameData_0008;
     u32 *slot_ptrs = slots_raw;
 

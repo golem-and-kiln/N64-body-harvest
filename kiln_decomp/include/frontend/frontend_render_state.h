@@ -91,10 +91,10 @@ typedef union BhFeRenderAddrConv {
 } BhFeRenderAddrConv;
 
 /* 64-bit RSP/RDP display list command pair emitted into gBhState_0023. */
-typedef struct BhFeRenderGfxCmd {
+typedef struct FrontendRenderStateBhFeRenderGfxCmd {
     u32 w0;
     u32 w1;
-} BhFeRenderGfxCmd;
+} FrontendRenderStateBhFeRenderGfxCmd;
 
 /* 3D float position staged in gFeData_0267 before particle draw dispatch. */
 typedef struct BhFeRenderVec3f {

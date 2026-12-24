@@ -155,7 +155,7 @@ typedef union BhSceneAddrConv {
 } BhSceneAddrConv;
 
 /* 0x50-byte actor slot entry anchored at gBhState_0007. */
-typedef struct BhSceneActor {
+typedef struct SceneAndModelsBhSceneActor {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -193,7 +193,7 @@ typedef struct BhSceneActor {
     u8 data_48[3];              /* 0x48..0x4A: Intermediate actor bytes */
     u8 keyframe_step_4B;        /* 0x4B: Current keyframe index */
     u8 data_4C[4];              /* 0x4C..0x4F: Trailing actor bytes */
-} BhSceneActor;
+} SceneAndModelsBhSceneActor;
 
 /* 0x68-byte actor archetype record anchored at gArenaWork_0010. */
 typedef struct BhSceneActorType {
@@ -250,14 +250,14 @@ typedef struct BhSceneSlot12 {
 } BhSceneSlot12;
 
 /* Active player/vehicle entity slice pointed to by gBhState_0019. */
-typedef struct BhScenePlayerEntity {
+typedef struct SceneAndModelsBhScenePlayerEntity {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
     s16 heading_yaw;            /* 0x06: Facing heading angle */
     u8 data_08[0x18];           /* 0x08..0x1F: Intermediate entity fields */
     u16 flags_20;               /* 0x20: Entity status flags */
-} BhScenePlayerEntity;
+} SceneAndModelsBhScenePlayerEntity;
 
 /* 24-bit RGB color entry in the era palette table at gGameData_0009. */
 typedef struct BhSceneRgbColor {

@@ -143,10 +143,10 @@ typedef enum BhWaveCamZoomMode {
 } BhWaveCamZoomMode;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhWaveGfxCmd {
+typedef struct WaveAndBossBhWaveGfxCmd {
     u32 w0;                     /* 0x00: Upper display list word */
     u32 w1;                     /* 0x04: Lower display list word */
-} BhWaveGfxCmd;
+} WaveAndBossBhWaveGfxCmd;
 
 /* 24-bit RGB color triple used by banner text rendering. */
 typedef struct BhWaveRgb {

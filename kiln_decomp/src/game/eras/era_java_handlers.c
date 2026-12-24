@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "eras/era_java_handlers.h"
 
-STATIC_ASSERT(sizeof(BhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraJavaHandlersBhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhJavaGroupSlot) == 0x50, "BhJavaGroupSlot must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhJavaPart) == 0x10, "BhJavaPart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
@@ -10,9 +10,9 @@ STATIC_ASSERT(sizeof(BhJavaDebrisInfo) == 0x68, "BhJavaDebrisInfo must be 0x68 b
 STATIC_ASSERT(sizeof(BhJavaRgbColor) == 3, "BhJavaRgbColor must be 3 bytes");
 
 /* Returns the 0x50-byte actor table base pointer from gBhState_0007 without pointer casts. */
-static BhJavaActor *Java_GetActors(void) {
+static EraJavaHandlersBhJavaActor *Java_GetActors(void) {
     void *raw = &gBhState_0007;
-    BhJavaActor *actors = raw;
+    EraJavaHandlersBhJavaActor *actors = raw;
     return actors;
 }
 
@@ -87,8 +87,8 @@ static f64 Java_CosNorm(u16 angle) {
 
 /* Transforms a local cannon offset through a part and fires a projectile toward the target actor. */
 static void Java_FireCannonOffset(
-    BhJavaActor *actor,
-    const BhJavaActor *target,
+    EraJavaHandlersBhJavaActor *actor,
+    const EraJavaHandlersBhJavaActor *target,
     s8 part_idx,
     s16 off_x,
     s16 off_y,
@@ -125,7 +125,7 @@ static void Java_FireCannonOffset(
 }
 
 void Java_Task_072(u8 actor_idx) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
 
     WaveAnd_062(actor_idx, BH_JAVA_WAVE_001C);
     CameraAnd_048(actor_idx);
@@ -134,7 +134,7 @@ void Java_Task_072(u8 actor_idx) {
 }
 
 void Java_Task_073(u8 actor_idx) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
     BhJavaActorType *actor_types = Java_GetActorTypes();
     u8 type_id = actor->type_id;
 
@@ -174,7 +174,7 @@ void Java_Task_073(u8 actor_idx) {
 }
 
 void Java_Task_074(u8 actor_idx, s32 mode_arg) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
     const BhJavaDebrisInfo *debris_types = Java_GetDebrisTypes();
 
     (void)mode_arg;
@@ -207,14 +207,14 @@ void Java_Task_074(u8 actor_idx, s32 mode_arg) {
 
 void Java_Task_075(s32 actor_idx) {
     u8 idx = (u8)((u32)actor_idx & BH_JAVA_ACTOR_INDEX_MASK);
-    BhJavaActor *actor = &Java_GetActors()[idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[idx];
 
     actor->flags |= BH_JAVA_FLAG_08000000;
     CameraAnd_048(idx);
 }
 
 void Java_Task_076(u8 actor_idx) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
     const BhJavaActorType *actor_types = Java_GetActorTypes();
     const BhJavaPlayerView *player = Java_GetActivePlayer();
     s16 cur_speed = actor->speed;
@@ -292,7 +292,7 @@ void Java_Task_077(s32 actor_idx) {
 }
 
 void Java_Task_078(u8 actor_idx) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
     BhJavaPart *parts = Java_GetParts();
     BhJavaActorType *actor_types = Java_GetActorTypes();
     s16 part_root = actor->part_root;
@@ -370,7 +370,7 @@ void Java_Task_078(u8 actor_idx) {
 }
 
 void Java_Task_079(u8 actor_idx) {
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &Java_GetActors()[actor_idx];
     const BhJavaPart *parts = Java_GetParts();
     const BhJavaDebrisInfo *debris_types = Java_GetDebrisTypes();
 
@@ -400,13 +400,13 @@ void Java_Task_079(u8 actor_idx) {
 }
 
 void Java_Task_080(u8 actor_idx, u8 group_a_idx, u8 group_b_idx) {
-    BhJavaActor *actors = Java_GetActors();
+    EraJavaHandlersBhJavaActor *actors = Java_GetActors();
     BhJavaGroupSlot *groups = Java_GetGroupSlots();
     BhJavaPart *parts = Java_GetParts();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &actors[actor_idx];
     BhJavaGroupSlot *parent = &groups[actor->parent_idx];
-    BhJavaActor *sub_a = &actors[group_a_idx];
-    BhJavaActor *sub_b = &actors[group_b_idx];
+    EraJavaHandlersBhJavaActor *sub_a = &actors[group_a_idx];
+    EraJavaHandlersBhJavaActor *sub_b = &actors[group_b_idx];
     s8 part_1 = parts[sub_a->part_root].child_idx;
     s8 part_2 = parts[part_1].sibling_idx;
     BhJavaPart *part_left = &parts[part_2];
@@ -464,10 +464,10 @@ void Java_Task_080(u8 actor_idx, u8 group_a_idx, u8 group_b_idx) {
 }
 
 void Java_Task_081(u8 actor_idx) {
-    BhJavaActor *actors = Java_GetActors();
+    EraJavaHandlersBhJavaActor *actors = Java_GetActors();
     BhJavaGroupSlot *groups = Java_GetGroupSlots();
     BhJavaPart *parts = Java_GetParts();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &actors[actor_idx];
     BhJavaGroupSlot *parent = &groups[actor->parent_idx];
 
     if (((parent->flags & BH_JAVA_FLAG_6000) == 0U) &&
@@ -532,11 +532,11 @@ void Java_Task_081(u8 actor_idx) {
 }
 
 void Java_Task_082(u8 actor_idx) {
-    BhJavaActor *actors = Java_GetActors();
+    EraJavaHandlersBhJavaActor *actors = Java_GetActors();
     BhJavaGroupSlot *groups = Java_GetGroupSlots();
     const BhJavaPart *parts = Java_GetParts();
     BhJavaPlayerView *player = Java_GetActivePlayer();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &actors[actor_idx];
     BhJavaGroupSlot *parent = &groups[actor->parent_idx];
 
     if (((parent->flags & BH_JAVA_FLAG_6000) == 0U) &&
@@ -617,11 +617,11 @@ void Java_Task_082(u8 actor_idx) {
 }
 
 void Java_Task_083(u8 actor_idx) {
-    BhJavaActor *actors = Java_GetActors();
+    EraJavaHandlersBhJavaActor *actors = Java_GetActors();
     BhJavaGroupSlot *groups = Java_GetGroupSlots();
     BhJavaPlayerView *player = Java_GetActivePlayer();
     const BhJavaRgbColor *palette = Java_GetRgbPalette();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaHandlersBhJavaActor *actor = &actors[actor_idx];
     BhJavaGroupSlot *parent = &groups[actor->parent_idx];
 
     if ((parent->flags & BH_JAVA_FLAG_DISABLED_10000) != 0U) {

@@ -30,9 +30,9 @@ static u32 Core_K0PhysAddr(void *ptr) {
 
 static void Core_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Core_HandleFromAddr(gBhState_0023);
-    BhGfxCmd *cmd = cmd_raw;
+    EngineStateBhGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhGfxCmd);
+    gBhState_0023 += (u32)sizeof(EngineStateBhGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }

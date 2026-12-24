@@ -56,13 +56,13 @@ typedef union BhGreeceAddrConv {
 } BhGreeceAddrConv;
 
 /* 8-byte F3DEX display list command record. */
-typedef struct BhGreeceGfxCmd {
+typedef struct EraGreeceOpsBhGreeceGfxCmd {
     u32 w0;                     /* 0x00: F3DEX command word 0 */
     u32 w1;                     /* 0x04: F3DEX command word 1 */
-} BhGreeceGfxCmd;
+} EraGreeceOpsBhGreeceGfxCmd;
 
 /* 0x50-byte actor table entry at gBhState_0007. */
-typedef struct BhGreeceActor {
+typedef struct EraGreeceOpsBhGreeceActor {
     s16 pos_x;                  /* 0x00: World X position */
     s16 pos_y;                  /* 0x02: World Y position */
     s16 pos_z;                  /* 0x04: World Z position */
@@ -100,7 +100,7 @@ typedef struct BhGreeceActor {
     u8 slot_47;                 /* 0x47: Ground / collision status bitfield */
     s16 ready_state;            /* 0x48: Deferred target Y / launch readiness */
     u8 data_4A[6];              /* 0x4A..0x4F: Trailing actor bytes */
-} BhGreeceActor;
+} EraGreeceOpsBhGreeceActor;
 
 /* 0x10-byte articulated part entry at gArenaWork_0002. */
 typedef struct BhGreecePart {

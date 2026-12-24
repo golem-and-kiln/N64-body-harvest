@@ -90,13 +90,13 @@ typedef struct BhCsPadInput {
 } BhCsPadInput;
 
 /* Slice of the active player/vehicle record pointed to by gBhState_0019. */
-typedef struct BhCsPlayerView {
+typedef struct ActorChoreographyStateBhCsPlayerView {
     s16 pos_x;        /* 0x00: World X coordinate */
     s16 pos_y;        /* 0x02: World Y coordinate */
     s16 pos_z;        /* 0x04: World Z coordinate */
     u8 data_06[0x16]; /* 0x06..0x1B: Intermediate player/vehicle fields */
     s16 health;       /* 0x1C: Current player/vehicle hit points */
-} BhCsPlayerView;
+} ActorChoreographyStateBhCsPlayerView;
 
 /* Interior room header pointed to by gCsData_0130. */
 typedef struct BhCsRoomHeader {
@@ -120,7 +120,7 @@ typedef struct BhCsAnimDesc {
 } BhCsAnimDesc;
 
 /* 0x58-byte cutscene actor state struct stored at gCsData_0193. */
-typedef struct BhCsActorState {
+typedef struct ActorChoreographyStateBhCsActorState {
     u8 data_00[0x06]; /* 0x00..0x05: Leading actor state bytes */
     s16 move_yaw;     /* 0x06: Base movement orientation angle */
     u8 data_08[0x06]; /* 0x08..0x0D: Intermediate state bytes */
@@ -133,7 +133,7 @@ typedef struct BhCsActorState {
     f32 pos_x;        /* 0x4C: World X coordinate */
     f32 pos_y;        /* 0x50: World Y coordinate */
     f32 pos_z;        /* 0x54: World Z coordinate */
-} BhCsActorState;
+} ActorChoreographyStateBhCsActorState;
 
 /* 0x40-byte skeletal part state within BhCsPlayerAnimState. */
 typedef struct BhCsAnimPartState {

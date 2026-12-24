@@ -2,19 +2,19 @@
 #include "game_api.h"
 #include "eras/era_siberia_render.h"
 
-STATIC_ASSERT(sizeof(BhSiberiaActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaPartNode) == BH_SIBERIA_PART_STRIDE, "BhSiberiaPartNode must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaRenderBhSiberiaActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaRenderBhSiberiaPartNode) == BH_SIBERIA_PART_STRIDE, "BhSiberiaPartNode must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhSiberiaActorTypeInfo) == BH_SIBERIA_TYPE_STRIDE, "BhSiberiaActorTypeInfo must be 0x68 bytes");
 
 /* Returns the base pointer to the 0x50-byte actor table at gBhState_0007. */
-static BhSiberiaActor *BhSiberia_GetActors(void) {
+static EraSiberiaRenderBhSiberiaActor *BhSiberia_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the base pointer to the 0x10-byte articulated part table at gArenaWork_0002. */
-static BhSiberiaPartNode *BhSiberia_GetParts(void) {
+static EraSiberiaRenderBhSiberiaPartNode *BhSiberia_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
@@ -36,12 +36,12 @@ static s16 BhSiberia_CalcAimPitch(s16 pos_x, s16 pos_y, s16 pos_z) {
 }
 
 void Siberia_Task_084(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    EraSiberiaRenderBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
     const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    BhSiberiaPartNode *parts = BhSiberia_GetParts();
+    EraSiberiaRenderBhSiberiaPartNode *parts = BhSiberia_GetParts();
     s16 part_idx = actor->root_part_idx;
     u8 type_id = actor->type_id;
-    BhSiberiaPartNode *part = &parts[part_idx];
+    EraSiberiaRenderBhSiberiaPartNode *part = &parts[part_idx];
     const BhSiberiaActorTypeInfo *actor_type = &actor_types[type_id];
     s16 aim_pitch;
     s32 world_x;
@@ -174,7 +174,7 @@ void Siberia_Task_088(s32 actor_id) {
 }
 
 void Siberia_Task_089(u8 actor_idx) {
-    BhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
+    EraSiberiaRenderBhSiberiaActor *actor = &BhSiberia_GetActors()[actor_idx];
     u32 flags = actor->flags;
 
     if ((flags & BH_SIBERIA_FLAG_DEAD) == 0U) {
@@ -194,9 +194,9 @@ void Siberia_Task_089(u8 actor_idx) {
 }
 
 void Siberia_Task_090(u8 actor_idx) {
-    BhSiberiaActor *actors = BhSiberia_GetActors();
+    EraSiberiaRenderBhSiberiaActor *actors = BhSiberia_GetActors();
     const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    BhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaRenderBhSiberiaActor *actor = &actors[actor_idx];
     u32 flags = actor->flags;
     u8 type_id = actor->type_id;
     s16 phase_timer;
@@ -220,7 +220,7 @@ void Siberia_Task_090(u8 actor_idx) {
         u8 spawn_idx = WorldGrid_016(BH_SIBERIA_SPAWN_KIND_DEBRIS);
 
         if (spawn_idx != BH_SIBERIA_ACTOR_NONE) {
-            BhSiberiaActor *spawned = &actors[spawn_idx];
+            EraSiberiaRenderBhSiberiaActor *spawned = &actors[spawn_idx];
 
             spawned->pos_x = actor->pos_x;
             spawned->pos_y = actor->pos_y;
@@ -240,12 +240,12 @@ void Siberia_Task_090(u8 actor_idx) {
 }
 
 void Siberia_Task_091(u8 actor_idx) {
-    BhSiberiaActor *actors = BhSiberia_GetActors();
+    EraSiberiaRenderBhSiberiaActor *actors = BhSiberia_GetActors();
     const BhSiberiaActorTypeInfo *actor_types = BhSiberia_GetActorTypes();
-    BhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaRenderBhSiberiaActor *actor = &actors[actor_idx];
     u32 flags = actor->flags;
-    BhSiberiaActor *parent = &actors[actor->parent_idx];
-    BhSiberiaActor *grandparent = &actors[parent->parent_idx];
+    EraSiberiaRenderBhSiberiaActor *parent = &actors[actor->parent_idx];
+    EraSiberiaRenderBhSiberiaActor *grandparent = &actors[parent->parent_idx];
     s32 blast_radius;
 
     if ((flags & BH_SIBERIA_FLAG_DEAD) == 0U) {
@@ -273,11 +273,11 @@ void Siberia_Task_093(s32 actor_id) {
 }
 
 void Siberia_Task_094(u8 actor_idx) {
-    BhSiberiaActor *actors = BhSiberia_GetActors();
-    BhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaRenderBhSiberiaActor *actors = BhSiberia_GetActors();
+    EraSiberiaRenderBhSiberiaActor *actor = &actors[actor_idx];
 
     if ((actor->flags & BH_SIBERIA_FLAG_DEAD) == 0U) {
-        BhSiberiaActor *parent = &actors[actor->parent_idx];
+        EraSiberiaRenderBhSiberiaActor *parent = &actors[actor->parent_idx];
 
         if (parent->type_id == BH_SIBERIA_ACTOR_TYPE_PERSON) {
             parent->beam_timer = (s8)(parent->beam_timer - 1);

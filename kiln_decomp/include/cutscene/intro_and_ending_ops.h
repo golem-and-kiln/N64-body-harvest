@@ -117,13 +117,13 @@ typedef union BhCsAddrConv {
 } BhCsAddrConv;
 
 /* 8-byte F3DEX display list command word pair. */
-typedef struct BhCsGfxCmd {
+typedef struct IntroAndEndingBhCsGfxCmdV3 {
     u32 w0; /* 0x00: Opcode and high operand word */
     u32 w1; /* 0x04: Low operand or physical/segment address */
-} BhCsGfxCmd;
+} IntroAndEndingBhCsGfxCmdV3;
 
 /* 0x0C-byte special effect emitter slot entry in gCsData_0259[15]. */
-typedef struct BhCsEffectSlot {
+typedef struct IntroAndEndingBhCsEffectSlotV3 {
     u8 type;          /* 0x00: Active BhCsEffectType or BH_CS_FX_SLOT_FREE */
     u8 slot_01;       /* 0x01: Alignment byte */
     s16 linked_slot;  /* 0x02: Paired effect slot index */
@@ -132,14 +132,14 @@ typedef struct BhCsEffectSlot {
     s16 head_unit;    /* 0x06: First unit index in pool */
     s16 tail_unit;    /* 0x08: Last unit index in pool */
     s16 aux_unit;     /* 0x0A: Auxiliary anchor unit index */
-} BhCsEffectSlot;
+} IntroAndEndingBhCsEffectSlotV3;
 
 /* 0x58-byte cutscene actor/player state block anchored at gCsData_0193. */
-typedef struct BhCsActorState {
+typedef struct IntroAndEndingBhCsActorState {
     u8 data_00[0x4C]; /* 0x00..0x4B: Leading actor state fields */
     f32 pos_x;        /* 0x4C: World X coordinate */
     f32 pos_y;        /* 0x50: World Y coordinate */
     f32 pos_z;        /* 0x54: World Z coordinate */
-} BhCsActorState;
+} IntroAndEndingBhCsActorState;
 
 #endif /* CUTSCENE_INTRO_AND_ENDING_OPS_H */

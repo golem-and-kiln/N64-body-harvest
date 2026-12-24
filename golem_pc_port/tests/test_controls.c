@@ -1,5 +1,6 @@
 #include "port/controls.h"
 #include "port/menu_mouse.h"
+#include "port/settings.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -92,8 +93,9 @@ static void test_deadzone_and_sensitivity(void) {
 
     BhXboxInput in;
     memset(&in, 0, sizeof(in));
+    /* Circular radial deadzone: (0.10, -0.15) has mag ~0.180 < 0.20 -> silenced */
     in.lx = 0.10f;
-    in.ly = -0.19f;
+    in.ly = -0.15f;
     BhN64Pad pad;
     BhControls_MapXboxToN64(&in, &cfg, &pad);
     BH_CHECK(pad.stick_x == 0 && pad.stick_y == 0);
@@ -249,6 +251,227 @@ static void test_smart_control_filter(void) {
     BhControls_Shutdown();
 }
 
+static void test_radial_deadzone(void) {
+    float ox = 1.0f, oy = 1.0f;
+
+    /* Inside deadzone -> exact silence */
+    BhControls_ApplyRadialDeadzone(0.10f, -0.10f, 0.20f, &ox, &oy);
+    BH_CHECK(ox == 0.0f && oy == 0.0f);
+
+    /* Outer-cap saturation at 0.96 -> 1.0 */
+    BhControls_ApplyRadialDeadzone(0.96f, 0.0f, 0.15f, &ox, &oy);
+    BH_CHECK(fabsf(ox - 1.0f) < 1e-4f && fabsf(oy) < 1e-4f);
+
+    /* Circular diagonal normalization: (1, 1) -> magnitude <= 1.0 */
+    BhControls_ApplyRadialDeadzone(1.0f, 1.0f, 0.15f, &ox, &oy);
+    const float mag = sqrtf(ox * ox + oy * oy);
+    BH_CHECK(mag <= 1.0001f && mag > 0.99f);
+    BH_CHECK(fabsf(ox - oy) < 1e-4f);
+}
+
+static void test_twin_stick_camera_curve(void) {
+    BhTwinStickCamState st;
+    memset(&st, 0, sizeof(st));
+    float yv = 0.0f, pv = 0.0f;
+
+    /* Deadzoned tiny input returns 0 */
+    float dzx = 1.0f, dzy = 1.0f;
+    BhControls_ApplyRadialDeadzone(0.05f, -0.05f, 0.15f, &dzx, &dzy);
+    BhControls_StepTwinStickCameraVel(dzx, dzy, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv, &pv);
+    BH_CHECK(yv == 0.0f && pv == 0.0f);
+
+    /* Progressive cubic curve: 0.5 deflection < 0.5 * full deflection */
+    memset(&st, 0, sizeof(st));
+    float yv_half = 0.0f, yv_full = 0.0f;
+    BhControls_StepTwinStickCameraVel(0.5f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv_half, &pv);
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(1.0f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv_full, &pv);
+    BH_CHECK(yv_half > 0.0f && yv_full > 0.0f);
+    BH_CHECK(yv_half < yv_full * 0.5f);
+
+    /* Sustained outer-rim boost (mag >= 0.72) ramps velocity up over frames */
+    memset(&st, 0, sizeof(st));
+    float yv_f1 = 0.0f, yv_later = 0.0f;
+    BhControls_StepTwinStickCameraVel(0.95f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv_f1, &pv);
+    for (int i = 0; i < 40; i++) {
+        BhControls_StepTwinStickCameraVel(0.95f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv_later, &pv);
+    }
+    BH_CHECK(yv_later > yv_f1);
+    BH_CHECK(st.accel_ramp > 0.0f);
+
+    /* Direction reversal resets accel_ramp */
+    BhControls_StepTwinStickCameraVel(-0.95f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv, &pv);
+    BH_CHECK(st.accel_ramp < 0.1f);
+
+    /* Stick release decays velocity back to 0.0f */
+    for (int i = 0; i < 120; i++) {
+        BhControls_StepTwinStickCameraVel(0.0f, 0.0f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv, &pv);
+    }
+    BH_CHECK(fabsf(yv) < 1e-4f && fabsf(pv) < 1e-4f);
+
+    /* Independent invert_x / invert_y */
+    float yv_n = 0.0f, pv_n = 0.0f, yv_ix = 0.0f, pv_ix = 0.0f, yv_iy = 0.0f, pv_iy = 0.0f;
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(0.6f, 0.6f, 1.0f, false, 1.0f, false, false, 1.0f, &st, &yv_n, &pv_n);
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(0.6f, 0.6f, 1.0f, false, 1.0f, true, false, 1.0f, &st, &yv_ix, &pv_ix);
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(0.6f, 0.6f, 1.0f, false, 1.0f, false, true, 1.0f, &st, &yv_iy, &pv_iy);
+    BH_CHECK(fabsf(yv_ix + yv_n) < 1e-4f && fabsf(pv_ix - pv_n) < 1e-4f);
+    BH_CHECK(fabsf(yv_iy - yv_n) < 1e-4f && fabsf(pv_iy + pv_n) < 1e-4f);
+
+    /* ADS and zoom > 1.0f scale velocity down */
+    float yv_ads = 0.0f, yv_zoom = 0.0f;
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(0.6f, 0.0f, 1.0f, true, 1.0f, false, false, 1.0f, &st, &yv_ads, &pv);
+    memset(&st, 0, sizeof(st));
+    BhControls_StepTwinStickCameraVel(0.6f, 0.0f, 1.0f, true, 2.0f, false, false, 1.0f, &st, &yv_zoom, &pv);
+    BH_CHECK(fabsf(yv_ads) < fabsf(yv_n));
+    BH_CHECK(fabsf(yv_zoom) < fabsf(yv_ads));
+}
+
+static void test_capture_predicate_and_click_through(void) {
+    /* True ONLY when MKB && !overlay && focused && in_gameplay && !in_menu */
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MKB, false, true, true, false) == true);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MODERN, false, true, true, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_CLASSIC, false, true, true, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_CUSTOM, false, true, true, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MKB, true, true, true, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MKB, false, false, true, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MKB, false, true, false, false) == false);
+    BH_CHECK(BhControls_ShouldCaptureRelativeMouse(BH_PROFILE_MKB, false, true, true, true) == false);
+
+    /* Click-through latch across gameplay resume */
+    BhControlConfig cfg;
+    BhControls_InitDefaultConfig(&cfg);
+    snprintf(cfg.profile_name, sizeof(cfg.profile_name), "%s", "Mouse & Keyboard");
+    BhControls_Init();
+    BhControls_SetOverlayOpen(false);
+    BhControls_SetMenuMode(false);
+    BhControls_FeedMouseButton(1, true);
+    BhControls_OnGameplayResume();
+    BhControls_Poll(&cfg);
+    BhN64Pad pad;
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_Z) == 0);
+
+    /* Still held before release -> still latched */
+    BhControls_Poll(&cfg);
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_Z) == 0);
+
+    /* Release and press again -> fires Z */
+    BhControls_FeedMouseButton(1, false);
+    BhControls_Poll(&cfg);
+    BhControls_FeedMouseButton(1, true);
+    BhControls_Poll(&cfg);
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_Z) != 0);
+    BhControls_FeedMouseButton(1, false);
+    BhControls_Shutdown();
+}
+
+static void test_modern_isolation_menu_and_vehicle(void) {
+    BhControlConfig cfg;
+    BhControls_InitDefaultConfig(&cfg);
+    cfg.classic_controls = false; /* Modern */
+
+    BhXboxInput in;
+    memset(&in, 0, sizeof(in));
+    in.rx = 1.0f;
+    in.ry = 1.0f;
+    in.a = true;
+    in.b = true;
+
+    BhN64Pad pad;
+    BhControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad);
+    BH_CHECK((pad.buttons & (BH_N64_C_UP | BH_N64_C_DOWN | BH_N64_C_LEFT | BH_N64_C_RIGHT)) == 0);
+
+    /* Classic DOES map Right Stick -> C-buttons */
+    cfg.classic_controls = true;
+    BhControls_MapXboxToN64WithMenu(&in, &cfg, false, &pad);
+    BH_CHECK((pad.buttons & BH_N64_C_RIGHT) != 0);
+
+    /* Modern menu_mode maps Left Stick -> D-Pad and preserves Confirm/Cancel */
+    cfg.classic_controls = false;
+    memset(&in, 0, sizeof(in));
+    in.lx = 0.9f;
+    in.ly = 0.9f; /* up in canonical BhXboxInput convention */
+    in.a = true;
+    in.b = true;
+    BhControls_MapXboxToN64WithMenu(&in, &cfg, true, &pad);
+    BH_CHECK((pad.buttons & BH_N64_DPAD_RIGHT) != 0);
+    BH_CHECK((pad.buttons & BH_N64_DPAD_UP) != 0);
+    BH_CHECK((pad.buttons & BH_N64_A) != 0);
+    BH_CHECK((pad.buttons & BH_N64_B) != 0);
+
+    /* BH vehicle driving mode maps MKB W->A (gas), S->B (brake/reverse) */
+    BhControls_Init();
+    BhControls_SetOverlayOpen(false);
+    BhControls_SetMenuMode(false);
+    BhControls_SetActiveInputDevice(BH_INPUT_DEVICE_MKB);
+    BhControls_SetVehicleDrivingMode(true);
+    BH_CHECK(BhControls_IsVehicleDrivingMode() == true);
+    BhControls_SetKeyScancode(26, true); /* W */
+    BhControls_Poll(&cfg);
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_A) != 0);
+    BhControls_SetKeyScancode(26, false);
+
+    BhControls_SetKeyScancode(22, true); /* S */
+    BhControls_Poll(&cfg);
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_B) != 0);
+    BhControls_SetKeyScancode(22, false);
+
+    BhControls_SetVehicleDrivingMode(false);
+    BH_CHECK(BhControls_IsVehicleDrivingMode() == false);
+    BhControls_SetKeyScancode(26, true); /* W */
+    BhControls_Poll(&cfg);
+    BhControls_GetN64Pad(0, &pad);
+    BH_CHECK((pad.buttons & BH_N64_A) == 0);
+    BH_CHECK(pad.stick_y > 50);
+    BhControls_SetKeyScancode(26, false);
+    BhControls_Shutdown();
+}
+
+static void test_settings_roundtrip_and_aliases(void) {
+    const char *tmp_path = "test_bh_settings_tmp.json";
+    BhPortSettings out_s, in_s;
+    port_settings_default(&out_s);
+    out_s.controls.twin_stick_sensitivity = 1.75f;
+    out_s.controls.mouse_sensitivity = 2.25f;
+    out_s.controls.invert_look_x = true;
+    out_s.controls.invert_look_y = true;
+
+    BH_CHECK(port_settings_save(tmp_path, &out_s));
+    BH_CHECK(port_settings_load(tmp_path, &in_s));
+    BH_CHECK(fabsf(in_s.controls.twin_stick_sensitivity - 1.75f) < 1e-4f);
+    BH_CHECK(fabsf(in_s.controls.mouse_sensitivity - 2.25f) < 1e-4f);
+    BH_CHECK(in_s.controls.invert_look_x == true);
+    BH_CHECK(in_s.controls.invert_look_y == true);
+
+    /* Legacy alias keys */
+    FILE *f = fopen(tmp_path, "wb");
+    BH_CHECK(f != NULL);
+    const char *legacy_json =
+        "{\n"
+        "  \"controls\": {\n"
+        "    \"stick_sensitivity\": 1.4,\n"
+        "    \"invert_x\": true,\n"
+        "    \"invert_y\": false\n"
+        "  }\n"
+        "}\n";
+    BH_CHECK(fwrite(legacy_json, 1, strlen(legacy_json), f) == strlen(legacy_json));
+    fclose(f);
+
+    BH_CHECK(port_settings_load(tmp_path, &in_s));
+    BH_CHECK(fabsf(in_s.controls.twin_stick_sensitivity - 1.4f) < 1e-4f);
+    BH_CHECK(in_s.controls.invert_look_x == true);
+    BH_CHECK(in_s.controls.invert_look_y == false);
+    remove(tmp_path);
+}
+
 int main(void) {
     test_profile_parsing();
     test_retro_mapping_and_swaps();
@@ -256,6 +479,11 @@ int main(void) {
     test_custom_bindings();
     test_menu_mouse_projection_and_suppression();
     test_smart_control_filter();
+    test_radial_deadzone();
+    test_twin_stick_camera_curve();
+    test_capture_predicate_and_click_through();
+    test_modern_isolation_menu_and_vehicle();
+    test_settings_roundtrip_and_aliases();
     printf("[test_controls] All Body Harvest control mapping unit tests passed.\n");
     return 0;
 }

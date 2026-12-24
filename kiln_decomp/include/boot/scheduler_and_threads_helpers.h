@@ -24,12 +24,12 @@ typedef struct BhOsMesgHdr {
     void *ret_queue;
 } BhOsMesgHdr;
 
-typedef struct BhOsIoMesg {
+typedef struct SchedulerAndThreadsBhOsIoMesg {
     BhOsMesgHdr hdr;
     void *dram_addr;
     u32 dev_addr;
     u32 size;
     void *pi_handle;
-} BhOsIoMesg;
+} SchedulerAndThreadsBhOsIoMesg;
 
 #endif /* BOOT_SCHEDULER_AND_THREADS_HELPERS_H */

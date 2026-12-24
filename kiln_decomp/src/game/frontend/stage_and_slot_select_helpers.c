@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "frontend/stage_and_slot_select_helpers.h"
 
-STATIC_ASSERT(sizeof(BhFeStageVtx) == 0x10, "BhFeStageVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(StageAndSlotBhFeStageVtx) == 0x10, "BhFeStageVtx must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhFeStageViewport) == 0x10, "BhFeStageViewport must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhFeStageMorphVtxAttr) == 0x08, "BhFeStageMorphVtxAttr must be 0x08 bytes");
 STATIC_ASSERT(sizeof(BhFeStageMorphTri) == 0x04, "BhFeStageMorphTri must be 0x04 bytes");
@@ -31,9 +31,9 @@ static u32 Fe_StageExtractAddr(void *ptr) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Fe_StageEmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Fe_StageResolveAddr(gBhState_0023);
-    BhFeStageGfxCmd *cmd = cmd_raw;
+    StageAndSlotBhFeStageGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeStageGfxCmd);
+    gBhState_0023 += (u32)sizeof(StageAndSlotBhFeStageGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }
@@ -116,7 +116,7 @@ void Fe_Task_106(f32 unused_x, f32 unused_y) {
     vtx_base_addr = gBhState_0040;
     for (idx = 0U; idx < morph->vtx_count; idx++) {
         void *vtx_raw = Fe_StageResolveAddr(gBhState_0040);
-        BhFeStageVtx *vtx = vtx_raw;
+        StageAndSlotBhFeStageVtx *vtx = vtx_raw;
         f32 t = morph->morph_t;
         f32 inv_t = 1.0f - t;
         f32 vx = (src_verts[idx].x * inv_t) + (dst_verts[idx].x * t);

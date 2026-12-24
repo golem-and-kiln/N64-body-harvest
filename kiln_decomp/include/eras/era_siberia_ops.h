@@ -80,7 +80,7 @@ typedef union BhSiberiaAddrConv {
 } BhSiberiaAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaOpsBhSiberiaActor {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -89,7 +89,7 @@ typedef struct BhSiberiaActor {
     u8 data_25[7];      /* 0x25..0x2B: Unidentified actor fields */
     s16 state_2C;       /* 0x2C: Actor state halfword */
     u8 data_2E[0x22];   /* 0x2E..0x4F: Trailing actor fields */
-} BhSiberiaActor;
+} EraSiberiaOpsBhSiberiaActor;
 
 /* 0x5C-byte vehicle slot entry in gBhState_0011. */
 typedef struct BhSiberiaVehicle {
@@ -113,14 +113,14 @@ typedef struct BhSiberiaBuilding {
 } BhSiberiaBuilding;
 
 /* View of the active player/vehicle record pointed to by gBhState_0019. */
-typedef struct BhSiberiaPlayerView {
+typedef struct EraSiberiaOpsBhSiberiaPlayerView {
     u8 data_00[0x1A];   /* 0x00..0x19: Position and orientation fields */
     u8 vehicle_flag;    /* 0x1A: Non-zero when inside a vehicle */
     u8 data_1B[5];      /* 0x1B..0x1F: Unidentified player fields */
     u16 flags_20;       /* 0x20: Player status bitmask */
     u8 data_22[0x12];   /* 0x22..0x33: Unidentified player fields */
     f32 timer_34;       /* 0x34: Player timer/cooldown value */
-} BhSiberiaPlayerView;
+} EraSiberiaOpsBhSiberiaPlayerView;
 
 /* Stack collision/trigger descriptor passed to TerrainCollision_044. */
 typedef struct BhSiberiaCollisionEvent {

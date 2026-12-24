@@ -12,16 +12,16 @@
 #define BH_AUDIO_FADE_ACTIVE        1
 #define BH_AUDIO_CHANNEL_ACTIVE     1
 
-typedef struct BhSeqChannelFadeState {
+typedef struct VoiceChannelsOpsBhSeqChannelFadeState {
     s8 active[BH_VOICE_CHANNEL_COUNT];
     u8 slot_02[2];
     f32 timer[BH_VOICE_CHANNEL_COUNT];
     f32 duration[BH_VOICE_CHANNEL_COUNT];
     f32 end_level[BH_VOICE_CHANNEL_COUNT];
     f32 delta_level[BH_VOICE_CHANNEL_COUNT];
-} BhSeqChannelFadeState;
+} VoiceChannelsOpsBhSeqChannelFadeState;
 
-typedef struct BhGlobalAudioFadeState {
+typedef struct VoiceChannelsOpsBhGlobalAudioFadeState {
     s8 active;
     u8 slot_01[3];
     f32 timer;
@@ -30,13 +30,13 @@ typedef struct BhGlobalAudioFadeState {
     f32 delta_level;
     f32 sfx_master_scale;
     f32 seq_master_scale;
-} BhGlobalAudioFadeState;
+} VoiceChannelsOpsBhGlobalAudioFadeState;
 
 typedef struct BhSfxVolumePresets {
     f32 levels[BH_SFX_VOLUME_PRESET_COUNT];
 } BhSfxVolumePresets;
 
-typedef struct BhAudioVoiceNode {
+typedef struct VoiceChannelsOpsBhAudioVoiceNode {
     s16 sound_id;
     s16 priority;
     s16 slot_index;
@@ -49,9 +49,9 @@ typedef struct BhAudioVoiceNode {
     f32 pitch;
     s32 timestamp;
     void *owner;
-    struct BhAudioVoiceNode *prev;
-    struct BhAudioVoiceNode *next;
-} BhAudioVoiceNode;
+    struct VoiceChannelsOpsBhAudioVoiceNode *prev;
+    struct VoiceChannelsOpsBhAudioVoiceNode *next;
+} VoiceChannelsOpsBhAudioVoiceNode;
 
 typedef union BhOpaqueWord {
     uintptr_t raw_int;

@@ -257,21 +257,21 @@ typedef union BhFeFnBridge {
 } BhFeFnBridge;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhFeGfxCmd {
+typedef struct FrontendFlowOpsBhFeGfxCmd {
     u32 word0;
     u32 word1;
-} BhFeGfxCmd;
+} FrontendFlowOpsBhFeGfxCmd;
 
 /* Per-era weapon/item preview table entry (8 bytes). */
-typedef struct BhFeEraItemEntry {
+typedef struct FrontendFlowOpsBhFeEraItemEntry {
     s32 item_ref;   /* 0x00: Non-zero display list address when item exists for the era */
     f32 scale_04;   /* 0x04: Preview scale factor */
-} BhFeEraItemEntry;
+} FrontendFlowOpsBhFeEraItemEntry;
 
 /* Row of 13 era item entries (0x68 bytes per era). */
-typedef struct BhFeEraItemRow {
-    BhFeEraItemEntry entries[BH_FE_WEAPON_SLOT_COUNT];
-} BhFeEraItemRow;
+typedef struct FrontendFlowOpsBhFeEraItemRow {
+    FrontendFlowOpsBhFeEraItemEntry entries[BH_FE_WEAPON_SLOT_COUNT];
+} FrontendFlowOpsBhFeEraItemRow;
 
 /* Per-language era name pointer table (6 entries, 0x18 bytes). */
 typedef struct BhFeEraNameTable {
@@ -284,7 +284,7 @@ typedef struct BhFeLocStringTable {
 } BhFeLocStringTable;
 
 /* Frontend UI window slot / template descriptor (0x2A bytes). */
-typedef struct BhFeWindow {
+typedef struct FrontendFlowOpsBhFeWindow {
     s16 start_x;            /* 0x00: Initial X coordinate */
     s16 end_x;              /* 0x02: Target X coordinate */
     s16 start_y;            /* 0x04: Initial Y coordinate */
@@ -311,6 +311,6 @@ typedef struct BhFeWindow {
     u8 window_id;           /* 0x26: Template/window identifier */
     u8 slot_27;             /* 0x27: Alignment slot before highlight_timer */
     s16 highlight_timer;    /* 0x28: Highlight pulse countdown (-1 = inactive) */
-} BhFeWindow;
+} FrontendFlowOpsBhFeWindow;
 
 #endif /* FRONTEND_FRONTEND_FLOW_OPS_H */

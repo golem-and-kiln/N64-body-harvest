@@ -58,14 +58,14 @@ typedef union BhCometAddrConv {
 } BhCometAddrConv;
 
 /* Leading position fields of the active player/vehicle struct at gBhState_0019. */
-typedef struct BhCometPlayerView {
+typedef struct EraCometUpdateBhCometPlayerView {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
-} BhCometPlayerView;
+} EraCometUpdateBhCometPlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007 (type_id alias at gBhState_0008). */
-typedef struct BhCometActor {
+typedef struct EraCometUpdateBhCometActor {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -99,10 +99,10 @@ typedef struct BhCometActor {
     u8 slot_4c[2];                  /* 0x4C..0x4D: Reserved actor fields */
     s8 has_los;                     /* 0x4E: Line-of-sight / active engagement flag */
     u8 slot_4f;                     /* 0x4F: Reserved trailing byte */
-} BhCometActor;
+} EraCometUpdateBhCometActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002 (child_idx alias at gArenaWork_0005). */
-typedef struct BhCometPart {
+typedef struct EraCometUpdateBhCometPart {
     s16 offset_x;                   /* 0x00: Local/joint X offset */
     s16 offset_y;                   /* 0x02: Local/joint Y offset */
     s16 offset_z;                   /* 0x04: Local/joint Z offset */
@@ -112,10 +112,10 @@ typedef struct BhCometPart {
     s8 child_idx;                   /* 0x0C: Primary child part index */
     s8 sibling_idx;                 /* 0x0D: Sibling/secondary part index */
     u16 slot_0e;                    /* 0x0E: Reserved trailing halfword */
-} BhCometPart;
+} EraCometUpdateBhCometPart;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhCometActorType {
+typedef struct EraCometUpdateBhCometActorType {
     u8 slot_00[0x0C];               /* 0x00..0x0B: Leading archetype fields */
     s16 explosion_scale;            /* 0x0C: Explosion radius / debris ID (gArenaWork_0011) */
     u8 slot_0e[0x12];               /* 0x0E..0x1F: Intermediate archetype fields */
@@ -128,6 +128,6 @@ typedef struct BhCometActorType {
     u32 type_flags;                 /* 0x54: Archetype capability flags (gArenaWork_0038) */
     s16 hover_height;               /* 0x58: Base hover height above terrain (gArenaWork_0015) */
     u8 slot_5a[0x0E];               /* 0x5A..0x67: Trailing archetype fields */
-} BhCometActorType;
+} EraCometUpdateBhCometActorType;
 
 #endif /* ERAS_ERA_COMET_UPDATE_H */

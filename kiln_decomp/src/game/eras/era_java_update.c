@@ -3,13 +3,13 @@
 #include "eras/era_java_update.h"
 
 STATIC_ASSERT(sizeof(BhJavaKeyframe) == 0x10, "BhJavaKeyframe must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraJavaUpdateBhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhJavaPartNode) == 0x10, "BhJavaPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
-STATIC_ASSERT(sizeof(BhJavaVehicleType) == 0x70, "BhJavaVehicleType must be 0x70 bytes");
+STATIC_ASSERT(sizeof(EraJavaUpdateBhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraJavaUpdateBhJavaVehicleType) == 0x70, "BhJavaVehicleType must be 0x70 bytes");
 
 /* Returns the actor table base pointer from gBhState_0007 without pointer casts. */
-static BhJavaActor *BhJava_GetActors(void) {
+static EraJavaUpdateBhJavaActor *BhJava_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -23,21 +23,21 @@ static BhJavaPartNode *BhJava_GetParts(void) {
 }
 
 /* Returns the actor archetype table base pointer from gArenaWork_0010 without pointer casts. */
-static BhJavaActorType *BhJava_GetActorTypes(void) {
+static EraJavaUpdateBhJavaActorType *BhJava_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
 }
 
 /* Returns the vehicle archetype table base pointer from gArenaWork_0018 without pointer casts. */
-static BhJavaVehicleType *BhJava_GetVehicleTypes(void) {
+static EraJavaUpdateBhJavaVehicleType *BhJava_GetVehicleTypes(void) {
     void *raw = &gArenaWork_0018;
 
     return raw;
 }
 
 /* Returns the active player/vehicle entity pointed to by gBhState_0019 without pointer casts. */
-static BhJavaPlayerView *BhJava_GetActivePlayer(void) {
+static EraJavaUpdateBhJavaPlayerView *BhJava_GetActivePlayer(void) {
     BhJavaAddrConv conv = { 0 };
 
     conv.addr = (uintptr_t)gBhState_0019;
@@ -55,8 +55,8 @@ static f64 BhJava_CosNorm(u16 angle) {
 }
 
 /* Computes the horizontal Chebyshev distance max(|dx|, |dz|) from actor to the active player. */
-static s32 BhJava_CalcPlayerChebyshevDist(const BhJavaActor *actor) {
-    const BhJavaPlayerView *player = BhJava_GetActivePlayer();
+static s32 BhJava_CalcPlayerChebyshevDist(const EraJavaUpdateBhJavaActor *actor) {
+    const EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     s32 dx = actor->pos_x - player->pos_x;
     s32 dz = actor->pos_z - player->pos_z;
     s32 abs_dx = (dx < 0) ? -dx : dx;
@@ -122,8 +122,8 @@ static s8 BhJava_StepGridAnim76(
 /* Spawns a detached tumbling limb segment with an explosion and directional drift. */
 static void BhJava_SpawnLimbSegmentBurst(
     u8 actor_idx,
-    BhJavaActor *actor,
-    const BhJavaActorType *actor_type,
+    EraJavaUpdateBhJavaActor *actor,
+    const EraJavaUpdateBhJavaActorType *actor_type,
     s16 part_idx,
     s16 local_x,
     s16 local_y,
@@ -155,16 +155,16 @@ static void BhJava_SpawnLimbSegmentBurst(
 
 void Java_Task_048(s32 actor_idx_raw) {
     u8 actor_idx = (u8)(actor_idx_raw & 0xFF);
-    BhJavaActor *actors = BhJava_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
-    const BhJavaActorType *actor_types = BhJava_GetActorTypes();
+    EraJavaUpdateBhJavaActor *actors = BhJava_GetActors();
+    EraJavaUpdateBhJavaActor *actor = &actors[actor_idx];
+    const EraJavaUpdateBhJavaActorType *actor_types = BhJava_GetActorTypes();
     u8 parent_idx = actor->parent_idx;
     u8 type_id = actor->type_id;
     u32 flags;
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
         if (parent_idx != BH_JAVA_ACTOR_NONE) {
-            BhJavaActor *parent = &actors[parent_idx];
+            EraJavaUpdateBhJavaActor *parent = &actors[parent_idx];
 
             if (parent->type_id == BH_JAVA_TYPE_PARENT_26) {
                 parent->fx_slot = (u8)(parent->fx_slot - 1U);
@@ -244,14 +244,14 @@ void Java_Task_048(s32 actor_idx_raw) {
 
 void Java_Task_049(s32 actor_idx_raw) {
     u8 actor_idx = (u8)(actor_idx_raw & 0xFF);
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
 
     actor->flags &= ~(BH_JAVA_FLAG_AIRBORNE | BH_JAVA_FLAG_BIT_1000);
     CameraAnd_048(actor_idx);
 }
 
 void Java_Task_050(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     BhJavaPartNode *parts = BhJava_GetParts();
     BhJavaPartNode *wing_a;
     BhJavaPartNode *wing_b;
@@ -347,10 +347,10 @@ void Java_Task_050(u8 actor_idx) {
 }
 
 void Java_Task_051(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     BhJavaPartNode *parts = BhJava_GetParts();
-    BhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
-    BhJavaPlayerView *player = BhJava_GetActivePlayer();
+    EraJavaUpdateBhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
+    EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     s16 part_0_idx = (s16)parts[actor->root_part_idx].child_idx;
     BhJavaPartNode *part_0 = &parts[part_0_idx];
     BhJavaPartNode *part_1 = &parts[part_0->sibling_idx];
@@ -572,9 +572,9 @@ void Java_Task_051(u8 actor_idx) {
 
 void Java_Task_052(s32 actor_idx_raw) {
     u8 actor_idx = (u8)(actor_idx_raw & 0xFF);
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     const BhJavaPartNode *parts = BhJava_GetParts();
-    const BhJavaActorType *actor_types = BhJava_GetActorTypes();
+    const EraJavaUpdateBhJavaActorType *actor_types = BhJava_GetActorTypes();
     s16 part_0_idx = (s16)parts[actor->root_part_idx].child_idx;
     const BhJavaPartNode *part_0 = &parts[part_0_idx];
     s16 part_1_idx = (s16)part_0->sibling_idx;
@@ -613,7 +613,7 @@ void Java_Task_052(s32 actor_idx_raw) {
 }
 
 void Java_Task_053(u8 actor_idx, s16 step_a, s16 step_b) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
 
     actor->flags |= BH_JAVA_FLAG_BIT_1000;
     if (((Core_Routine_037() & 1) != 0) && (step_b != BH_JAVA_PART_NONE)) {
@@ -625,10 +625,10 @@ void Java_Task_053(u8 actor_idx, s16 step_a, s16 step_b) {
 }
 
 void Java_Task_054(u8 actor_idx, s16 step_a, s16 step_b) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     const BhJavaPartNode *parts = BhJava_GetParts();
-    BhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
-    BhJavaPlayerView *player = BhJava_GetActivePlayer();
+    EraJavaUpdateBhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
+    EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     void *keyframes_raw = &gJavaData_0011;
     BhJavaKeyframe *keyframes = keyframes_raw;
     u8 part_idx = actor->step_index;
@@ -698,9 +698,9 @@ void Java_Task_054(u8 actor_idx, s16 step_a, s16 step_b) {
 }
 
 void Java_Task_055(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     const BhJavaPartNode *parts = BhJava_GetParts();
-    const BhJavaPlayerView *player = BhJava_GetActivePlayer();
+    const EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     s16 part_0_idx = (s16)parts[actor->root_part_idx].child_idx;
     s16 part_1_idx = (s16)parts[part_0_idx].sibling_idx;
     s16 part_2_idx = (s16)parts[part_1_idx].sibling_idx;
@@ -740,9 +740,9 @@ void Java_Task_055(u8 actor_idx) {
 }
 
 void Java_Task_056(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     const BhJavaPartNode *parts = BhJava_GetParts();
-    const BhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
+    const EraJavaUpdateBhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
     s16 part_0_idx;
     const BhJavaPartNode *part_0;
     s16 part_1_idx;
@@ -857,7 +857,7 @@ void Java_Task_056(u8 actor_idx) {
 }
 
 void Java_Task_057(u8 actor_idx) {
-    const BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    const EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
         WaveAnd_062(actor_idx, 0xF);
@@ -867,10 +867,10 @@ void Java_Task_057(u8 actor_idx) {
 }
 
 void Java_Task_058(u8 actor_idx, s16 part_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     const BhJavaPartNode *parts = BhJava_GetParts();
-    BhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
-    BhJavaPlayerView *player = BhJava_GetActivePlayer();
+    EraJavaUpdateBhJavaActorType *actor_type = &BhJava_GetActorTypes()[actor->type_id];
+    EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     s16 pair[2];
     s8 grid_step;
     u8 burst_step;
@@ -905,11 +905,11 @@ void Java_Task_058(u8 actor_idx, s16 part_idx) {
 }
 
 void Java_Task_059(u8 actor_idx) {
-    BhJavaActor *actor = &BhJava_GetActors()[actor_idx];
+    EraJavaUpdateBhJavaActor *actor = &BhJava_GetActors()[actor_idx];
     BhJavaPartNode *parts = BhJava_GetParts();
-    const BhJavaActorType *actor_types = BhJava_GetActorTypes();
-    const BhJavaVehicleType *vehicle_types = BhJava_GetVehicleTypes();
-    const BhJavaPlayerView *player = BhJava_GetActivePlayer();
+    const EraJavaUpdateBhJavaActorType *actor_types = BhJava_GetActorTypes();
+    const EraJavaUpdateBhJavaVehicleType *vehicle_types = BhJava_GetVehicleTypes();
+    const EraJavaUpdateBhJavaPlayerView *player = BhJava_GetActivePlayer();
     void *keyframes_raw = &gJavaData_0012;
     BhJavaKeyframe *keyframes = keyframes_raw;
     s16 part_0_idx = (s16)parts[actor->root_part_idx].child_idx;

@@ -113,7 +113,7 @@ typedef s32 (*BhCometUnregisterHookFn)(BhCometVoidFn hook_fn);
 typedef void (*BhCometEventCallbackFn)(void *event_ptr);
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometHandlersBhCometActor {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -136,10 +136,10 @@ typedef struct BhCometActor {
     u8 slot_34[6];               /* 0x34..0x39: Intermediate actor fields */
     s16 hit_val_3A;              /* 0x3A: Combat/countdown value set on teleport */
     u8 slot_3C[0x14];            /* 0x3C..0x4F: Trailing actor fields */
-} BhCometActor;
+} EraCometHandlersBhCometActor;
 
 /* 0x10-byte articulated part/wheel node entry in gArenaWork_0002. */
-typedef struct BhCometPartNode {
+typedef struct EraCometHandlersBhCometPartNode {
     s16 pos_x;                   /* 0x00: Local X offset / half-track width */
     s16 pos_y;                   /* 0x02: Local Y offset */
     s16 pos_z;                   /* 0x04: Local Z offset */
@@ -149,7 +149,7 @@ typedef struct BhCometPartNode {
     s8 child_idx;                /* 0x0C: Child part index */
     s8 sibling_idx;              /* 0x0D: Sibling part index */
     u16 slot_0E;                 /* 0x0E: Alignment/trailing halfword */
-} BhCometPartNode;
+} EraCometHandlersBhCometPartNode;
 
 /* 0x68-byte actor archetype descriptor in gArenaWork_0010. */
 typedef struct BhCometActorTypeInfo {

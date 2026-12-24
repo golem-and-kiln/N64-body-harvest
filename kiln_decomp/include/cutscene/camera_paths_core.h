@@ -73,13 +73,13 @@ typedef struct BhCsPlayerInside {
 } BhCsPlayerInside;
 
 /* Indoor room header referenced by gCsData_0207 for fixed camera placement. */
-typedef struct BhCsRoomHeader {
+typedef struct CameraPathsCoreBhCsRoomHeader {
     u8 data_00[0x28];    /* Room script and actor spawn tables */
     u8 cam_grid_x;       /* Fixed room camera grid X cell at offset 0x28 */
     u8 cam_grid_z;       /* Fixed room camera grid Z cell at offset 0x29 */
     u8 data_2A[0x04];    /* Room layout metadata bytes */
     u8 cam_height_packed;/* Packed camera elevation ((val >> 1) & 0x7F) + 0x32 at 0x2E */
-} BhCsRoomHeader;
+} CameraPathsCoreBhCsRoomHeader;
 
 /* Collision raycast result populated by Cs_Task_086 (0x20 bytes). */
 typedef struct BhCsRayHitResult {

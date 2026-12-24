@@ -38,7 +38,7 @@ typedef union BhHarvesterAddrConv {
 } BhHarvesterAddrConv;
 
 /* 0x5C-byte vehicle slot entry in gBhState_0011 (ending at gBhState_0463). */
-typedef struct BhHarvesterVehicleSlot {
+typedef struct AlienHarvestersRenderBhHarvesterVehicleSlot {
     s16 pos_x;                   /* 0x00: World X position */
     s16 pos_y;                   /* 0x02: World Y position */
     s16 pos_z;                   /* 0x04: World Z position */
@@ -47,13 +47,13 @@ typedef struct BhHarvesterVehicleSlot {
     u8 data_1B[5];               /* 0x1B..0x1F: Unidentified vehicle slot fields */
     u16 flags_20;                /* 0x20: Vehicle slot state bitmask */
     u8 data_22[0x3A];            /* 0x22..0x5B: Remaining vehicle slot fields */
-} BhHarvesterVehicleSlot;
+} AlienHarvestersRenderBhHarvesterVehicleSlot;
 
 /* 0x70-byte vehicle archetype entry in gArenaWork_0017. */
-typedef struct BhHarvesterVehicleTypeInfo {
+typedef struct AlienHarvestersRenderBhHarvesterVehicleTypeInfo {
     u8 data_00[0x4C];            /* 0x00..0x4B: Unidentified archetype fields */
     u32 flags_4C;                /* 0x4C: Archetype behavior flags (bit 0x100 skips floor clamp) */
     u8 data_50[0x20];            /* 0x50..0x6F: Remaining archetype fields */
-} BhHarvesterVehicleTypeInfo;
+} AlienHarvestersRenderBhHarvesterVehicleTypeInfo;
 
 #endif /* AI_ALIEN_HARVESTERS_RENDER_H */

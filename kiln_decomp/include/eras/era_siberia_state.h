@@ -78,17 +78,17 @@ typedef struct BhSiberiaSpawnPoint {
 } BhSiberiaSpawnPoint;
 
 /* 16-byte terrain/world event descriptor passed to TerrainCollision_044. */
-typedef struct BhSiberiaCollisionEvent {
+typedef struct EraSiberiaStateBhSiberiaCollisionEvent {
     u8 kind;                            /* 0x00: Collision callback kind */
     u8 data_01[3];                      /* 0x01..0x03: Alignment bytes */
     u32 timer_04;                       /* 0x04: Event timer field */
     u8 actor_index;                     /* 0x08: Target actor slot index */
     u8 data_09[3];                      /* 0x09..0x0B: Alignment bytes */
     BhSiberiaEventCallbackFn callback;  /* 0x0C: Callback invoked on trigger */
-} BhSiberiaCollisionEvent;
+} EraSiberiaStateBhSiberiaCollisionEvent;
 
 /* 0x18-byte building slot entry anchored at gBhState_0015. */
-typedef struct BhSiberiaBuildingSlot {
+typedef struct EraSiberiaStateBhSiberiaBuildingSlot {
     s16 pos_x;                          /* 0x00: World X coordinate */
     s16 pos_y;                          /* 0x02: World Y coordinate */
     s16 pos_z;                          /* 0x04: World Z coordinate */
@@ -99,10 +99,10 @@ typedef struct BhSiberiaBuildingSlot {
     u8 data_0C[6];                      /* 0x0C..0x11: Intermediate building bytes */
     u8 state_12;                        /* 0x12: Stage state byte (0xE22 at slot 0x96) */
     u8 data_13[5];                      /* 0x13..0x17: Trailing building bytes */
-} BhSiberiaBuildingSlot;
+} EraSiberiaStateBhSiberiaBuildingSlot;
 
 /* Active player/vehicle work record referenced by gBhState_0019. */
-typedef struct BhSiberiaPlayerView {
+typedef struct EraSiberiaStateBhSiberiaPlayerView {
     s16 pos_x;                          /* 0x00: World X coordinate */
     s16 pos_y;                          /* 0x02: World Y coordinate */
     s16 pos_z;                          /* 0x04: World Z coordinate */
@@ -110,10 +110,10 @@ typedef struct BhSiberiaPlayerView {
     u8 vehicle_type;                    /* 0x1A: Active vehicle type (0 when on foot) */
     u8 data_1B[5];                      /* 0x1B..0x1F: Intermediate status bytes */
     u16 flags_20;                       /* 0x20: Player/vehicle status bitmask */
-} BhSiberiaPlayerView;
+} EraSiberiaStateBhSiberiaPlayerView;
 
 /* 0x50-byte actor slot entry anchored at gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaStateBhSiberiaActor {
     s16 pos_x;                          /* 0x00: World X coordinate */
     s16 pos_y;                          /* 0x02: World Y coordinate */
     s16 pos_z;                          /* 0x04: World Z coordinate */
@@ -142,7 +142,7 @@ typedef struct BhSiberiaActor {
     u8 data_4C[2];                      /* 0x4C..0x4D: Trailing actor bytes */
     s8 slot_4E;                         /* 0x4E: Attack readiness marker */
     u8 data_4F;                         /* 0x4F: Trailing alignment byte */
-} BhSiberiaActor;
+} EraSiberiaStateBhSiberiaActor;
 
 /* 0x10-byte articulated part entry anchored at gArenaWork_0002. */
 typedef struct BhSiberiaPart {

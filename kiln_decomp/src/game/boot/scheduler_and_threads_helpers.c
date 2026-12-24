@@ -18,7 +18,7 @@ static void Boot_LogPiStatus(u32 status) {
     }
 }
 
-static void Boot_DmaRomChunk(BhOsIoMesg *io_mesg, void *mesg_queue, u8 *rom_src, u8 *ram_dst, u32 nbytes) {
+static void Boot_DmaRomChunk(SchedulerAndThreadsBhOsIoMesg *io_mesg, void *mesg_queue, u8 *rom_src, u8 *ram_dst, u32 nbytes) {
     osPiStartDma(io_mesg, BH_PI_DMA_PRI_NORMAL, BH_OS_READ,
                  (u32)(uintptr_t)rom_src, ram_dst, nbytes, mesg_queue);
     osRecvMesg(mesg_queue, NULL, BH_OS_MESG_BLOCK);
@@ -42,7 +42,7 @@ s32 *Boot_Routine_019(void *mesg_queue, s32 *dst_ram, s32 *rom_src, s32 transfer
     u8 *ram_cursor;
     u8 *rom_cursor;
     void *rom_end_raw;
-    BhOsIoMesg io_mesg;
+    SchedulerAndThreadsBhOsIoMesg io_mesg;
     s32 block_count;
     s32 block_idx;
     s32 remainder;

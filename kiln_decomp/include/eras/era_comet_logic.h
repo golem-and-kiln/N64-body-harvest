@@ -125,7 +125,7 @@ typedef union BhCometAddrConv {
 } BhCometAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometLogicBhCometActor {
     s16 pos_x;             /* 0x00: World X coordinate */
     s16 pos_y;             /* 0x02: World Y coordinate */
     s16 pos_z;             /* 0x04: World Z coordinate */
@@ -157,20 +157,20 @@ typedef struct BhCometActor {
     u8 slot_48[3];         /* 0x48..0x4A: Intermediate actor bytes */
     u8 burst_step;         /* 0x4B: Secondary burst counter */
     u8 slot_4C[4];         /* 0x4C..0x4F: Trailing actor bytes */
-} BhCometActor;
+} EraCometLogicBhCometActor;
 
 /* 0x50-byte linked-slot view of gBhState_0007 storing child actor indices at 0x00..0x02. */
-typedef struct BhCometLinkedActor {
+typedef struct EraCometLogicBhCometLinkedActor {
     u8 link_0;             /* 0x00: First linked child actor index */
     u8 link_1;             /* 0x01: Second linked child actor index (0xFF when absent) */
     u8 link_2;             /* 0x02: Third linked child actor index (0xFF when absent) */
     u8 slot_03[0x1D];      /* 0x03..0x1F: Intermediate actor bytes */
     u32 flags;             /* 0x20: Parent/controller state bitmask */
     u8 slot_24[0x2C];      /* 0x24..0x4F: Trailing actor bytes */
-} BhCometLinkedActor;
+} EraCometLogicBhCometLinkedActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002. */
-typedef struct BhCometPartNode {
+typedef struct EraCometLogicBhCometPartNode {
     s16 pos_x;             /* 0x00: Local X offset */
     s16 pos_y;             /* 0x02: Local Y offset */
     s16 pos_z;             /* 0x04: Local Z offset */
@@ -180,16 +180,16 @@ typedef struct BhCometPartNode {
     s8 child_idx;          /* 0x0C: Child part index */
     s8 sibling_idx;        /* 0x0D: Sibling part index */
     u16 slot_0E;           /* 0x0E: Trailing part halfword */
-} BhCometPartNode;
+} EraCometLogicBhCometPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhCometActorTypeInfo {
+typedef struct EraCometLogicBhCometActorTypeInfo {
     u8 slot_00[0x20];      /* 0x00..0x1F: Leading archetype fields */
     Vec3s target_offset;   /* 0x20..0x25: Transformed primary joint offset */
     u8 slot_26[6];         /* 0x26..0x2B: Intermediate archetype fields */
     Vec3s probe_offset;    /* 0x2C..0x31: Transformed secondary joint offset */
     u8 slot_32[0x36];      /* 0x32..0x67: Trailing archetype fields */
-} BhCometActorTypeInfo;
+} EraCometLogicBhCometActorTypeInfo;
 
 /* World position header of the active player/vehicle record at gBhState_0019. */
 typedef struct BhCometPlayerView {

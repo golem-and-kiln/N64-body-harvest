@@ -205,9 +205,9 @@ typedef struct BhFeTitleGfxCmd {
 } BhFeTitleGfxCmd;
 
 /* Framebuffer address pair stored at gBhState_0269. */
-typedef struct BhFeFrameBufferPair {
+typedef struct TitleAndMenusBhFeFrameBufferPair {
     u32 buffers[2];
-} BhFeFrameBufferPair;
+} TitleAndMenusBhFeFrameBufferPair;
 
 /* LookAt buffer pair (32 bytes) populated by guLookAtReflect. */
 typedef struct BhFeLookAtPair {

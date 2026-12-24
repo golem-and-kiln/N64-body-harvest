@@ -2,28 +2,28 @@
 #include "game_api.h"
 #include "eras/era_siberia_handlers.h"
 
-STATIC_ASSERT(sizeof(BhSiberiaActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaActor must be 0x50 bytes");
-STATIC_ASSERT(offsetof(BhSiberiaActor, yaw) == 0x06, "BhSiberiaActor.yaw must be at 0x06");
-STATIC_ASSERT(offsetof(BhSiberiaActor, target_x) == 0x14, "BhSiberiaActor.target_x must be at 0x14");
-STATIC_ASSERT(offsetof(BhSiberiaActor, type_id) == 0x1A, "BhSiberiaActor.type_id must be at 0x1A");
-STATIC_ASSERT(offsetof(BhSiberiaActor, flags) == 0x20, "BhSiberiaActor.flags must be at 0x20");
-STATIC_ASSERT(offsetof(BhSiberiaActor, parent_idx) == 0x25, "BhSiberiaActor.parent_idx must be at 0x25");
-STATIC_ASSERT(offsetof(BhSiberiaActor, phase_timer) == 0x2C, "BhSiberiaActor.phase_timer must be at 0x2C");
-STATIC_ASSERT(offsetof(BhSiberiaActor, anim_step) == 0x36, "BhSiberiaActor.anim_step must be at 0x36");
-STATIC_ASSERT(offsetof(BhSiberiaActor, spawn_count_3c) == 0x3C, "BhSiberiaActor.spawn_count_3c must be at 0x3C");
-STATIC_ASSERT(offsetof(BhSiberiaActor, contact_flags_47) == 0x47, "BhSiberiaActor.contact_flags_47 must be at 0x47");
-STATIC_ASSERT(offsetof(BhSiberiaActor, lift_offset_48) == 0x48, "BhSiberiaActor.lift_offset_48 must be at 0x48");
-STATIC_ASSERT(offsetof(BhSiberiaActor, recoil_offset_4c) == 0x4C, "BhSiberiaActor.recoil_offset_4c must be at 0x4C");
+STATIC_ASSERT(sizeof(EraSiberiaHandlersBhSiberiaActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaActor must be 0x50 bytes");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, yaw) == 0x06, "BhSiberiaActor.yaw must be at 0x06");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, target_x) == 0x14, "BhSiberiaActor.target_x must be at 0x14");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, type_id) == 0x1A, "BhSiberiaActor.type_id must be at 0x1A");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, flags) == 0x20, "BhSiberiaActor.flags must be at 0x20");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, parent_idx) == 0x25, "BhSiberiaActor.parent_idx must be at 0x25");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, phase_timer) == 0x2C, "BhSiberiaActor.phase_timer must be at 0x2C");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, anim_step) == 0x36, "BhSiberiaActor.anim_step must be at 0x36");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, spawn_count_3c) == 0x3C, "BhSiberiaActor.spawn_count_3c must be at 0x3C");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, contact_flags_47) == 0x47, "BhSiberiaActor.contact_flags_47 must be at 0x47");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, lift_offset_48) == 0x48, "BhSiberiaActor.lift_offset_48 must be at 0x48");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaActor, recoil_offset_4c) == 0x4C, "BhSiberiaActor.recoil_offset_4c must be at 0x4C");
 STATIC_ASSERT(sizeof(BhSiberiaAnchorActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaAnchorActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhSiberiaMasterActor) == BH_SIBERIA_ACTOR_STRIDE, "BhSiberiaMasterActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaPartNode) == BH_SIBERIA_PART_STRIDE, "BhSiberiaPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhSiberiaEnemyDef) == BH_SIBERIA_ENEMY_DEF_STRIDE, "BhSiberiaEnemyDef must be 0x68 bytes");
-STATIC_ASSERT(offsetof(BhSiberiaEnemyDef, max_health) == 0x3A, "BhSiberiaEnemyDef.max_health must be at 0x3A");
-STATIC_ASSERT(offsetof(BhSiberiaEnemyDef, hover_height) == 0x58, "BhSiberiaEnemyDef.hover_height must be at 0x58");
+STATIC_ASSERT(sizeof(EraSiberiaHandlersBhSiberiaPartNode) == BH_SIBERIA_PART_STRIDE, "BhSiberiaPartNode must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraSiberiaHandlersBhSiberiaEnemyDef) == BH_SIBERIA_ENEMY_DEF_STRIDE, "BhSiberiaEnemyDef must be 0x68 bytes");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaEnemyDef, max_health) == 0x3A, "BhSiberiaEnemyDef.max_health must be at 0x3A");
+STATIC_ASSERT(offsetof(EraSiberiaHandlersBhSiberiaEnemyDef, hover_height) == 0x58, "BhSiberiaEnemyDef.hover_height must be at 0x58");
 STATIC_ASSERT(sizeof(BhSiberiaVehicleDef) == 0x70, "BhSiberiaVehicleDef must be 0x70 bytes");
 
 /* Returns the actor array anchored at gBhState_0007. */
-static BhSiberiaActor *Siberia_GetActors(void) {
+static EraSiberiaHandlersBhSiberiaActor *Siberia_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -44,14 +44,14 @@ static BhSiberiaMasterActor *Siberia_GetMasterActors(void) {
 }
 
 /* Returns the articulated part array anchored at gArenaWork_0002. */
-static BhSiberiaPartNode *Siberia_GetParts(void) {
+static EraSiberiaHandlersBhSiberiaPartNode *Siberia_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the enemy archetype array anchored at gArenaWork_0010. */
-static BhSiberiaEnemyDef *Siberia_GetEnemyDefs(void) {
+static EraSiberiaHandlersBhSiberiaEnemyDef *Siberia_GetEnemyDefs(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
@@ -65,7 +65,7 @@ static const BhSiberiaVehicleDef *Siberia_GetVehicleDefs(void) {
 }
 
 /* Returns the active player/vehicle entity pointed to by gBhState_0019. */
-static BhSiberiaPlayer *Siberia_GetPlayer(void) {
+static EraSiberiaHandlersBhSiberiaPlayer *Siberia_GetPlayer(void) {
     BhSiberiaAddrConv conv = { 0 };
 
     conv.addr = (uintptr_t)gBhState_0019;
@@ -89,7 +89,7 @@ static void Siberia_SpawnShockwave(s16 pos_x, s16 pos_y, s16 pos_z, s32 radius, 
 }
 
 /* Returns non-zero when the player is inside the primary boss phase-shift box. */
-static s32 Siberia_PlayerInTriggerBoxA(const BhSiberiaPlayer *player) {
+static s32 Siberia_PlayerInTriggerBoxA(const EraSiberiaHandlersBhSiberiaPlayer *player) {
     return (player->pos_x >= BH_SIBERIA_TRIGGER_A_X_MIN) &&
            (player->pos_x < BH_SIBERIA_TRIGGER_A_X_MAX) &&
            (player->pos_z >= BH_SIBERIA_TRIGGER_A_Z_MIN) &&
@@ -97,7 +97,7 @@ static s32 Siberia_PlayerInTriggerBoxA(const BhSiberiaPlayer *player) {
 }
 
 /* Returns non-zero when the player is inside the secondary boss phase-shift box. */
-static s32 Siberia_PlayerInTriggerBoxB(const BhSiberiaPlayer *player) {
+static s32 Siberia_PlayerInTriggerBoxB(const EraSiberiaHandlersBhSiberiaPlayer *player) {
     return (player->pos_x >= BH_SIBERIA_TRIGGER_B_X_MIN) &&
            (player->pos_x < BH_SIBERIA_TRIGGER_B_X_MAX) &&
            (player->pos_z >= BH_SIBERIA_TRIGGER_B_Z_MIN) &&
@@ -105,7 +105,7 @@ static s32 Siberia_PlayerInTriggerBoxB(const BhSiberiaPlayer *player) {
 }
 
 /* Returns non-zero when the player is inside the fallback boss phase-shift box. */
-static s32 Siberia_PlayerInTriggerBoxC(const BhSiberiaPlayer *player) {
+static s32 Siberia_PlayerInTriggerBoxC(const EraSiberiaHandlersBhSiberiaPlayer *player) {
     return (player->pos_x >= BH_SIBERIA_TRIGGER_C_X_MIN) &&
            (player->pos_x < BH_SIBERIA_TRIGGER_C_X_MAX) &&
            (player->pos_z >= BH_SIBERIA_TRIGGER_C_Z_MIN) &&
@@ -125,8 +125,8 @@ static f64 Siberia_CosNorm(u16 angle) {
 /* Applies radial knockback, damage, dust burst, and impact sound against the player. */
 static void Siberia_PushAndDamagePlayer(
     u8 actor_idx,
-    const BhSiberiaActor *actor,
-    BhSiberiaPlayer *player,
+    const EraSiberiaHandlersBhSiberiaActor *actor,
+    EraSiberiaHandlersBhSiberiaPlayer *player,
     s16 damage,
     s16 push_yaw,
     s16 push_dist,
@@ -159,8 +159,8 @@ static void Siberia_PushAndDamagePlayer(
 }
 
 s32 Siberia_Task_072(u8 actor_idx, u16 max_angle_diff) {
-    const BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
-    const BhSiberiaPlayer *player = Siberia_GetPlayer();
+    const EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    const EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
     f32 dx = (f32)(player->pos_x - actor->pos_x);
     f32 dz = (f32)(player->pos_z - actor->pos_z);
     s16 target_yaw = Core_Routine_035(dx, dz);
@@ -177,12 +177,12 @@ s32 Siberia_Task_072(u8 actor_idx, u16 max_angle_diff) {
 }
 
 void Siberia_Task_073(u8 actor_idx) {
-    BhSiberiaActor *actors = Siberia_GetActors();
-    const BhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaHandlersBhSiberiaActor *actors = Siberia_GetActors();
+    const EraSiberiaHandlersBhSiberiaActor *actor = &actors[actor_idx];
     u8 type_id = actor->type_id;
     u8 spawned_idx = WorldGrid_016(type_id);
-    BhSiberiaActor *spawned = &actors[spawned_idx];
-    BhSiberiaEnemyDef *actor_type = &Siberia_GetEnemyDefs()[type_id];
+    EraSiberiaHandlersBhSiberiaActor *spawned = &actors[spawned_idx];
+    EraSiberiaHandlersBhSiberiaEnemyDef *actor_type = &Siberia_GetEnemyDefs()[type_id];
 
     spawned->spawn_x_2e = BH_SIBERIA_HOME_X;
     spawned->spawn_z_32 = BH_SIBERIA_HOME_Z;
@@ -203,12 +203,12 @@ void Siberia_Task_073(u8 actor_idx) {
 }
 
 void Siberia_Task_074(u8 actor_idx) {
-    BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
-    BhSiberiaPartNode *parts = Siberia_GetParts();
-    BhSiberiaPlayer *player = Siberia_GetPlayer();
+    EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
     u8 type_id = actor->type_id;
-    BhSiberiaEnemyDef *actor_type = &Siberia_GetEnemyDefs()[type_id];
-    BhSiberiaPartNode *root_child = &parts[actor->root_part_idx];
+    EraSiberiaHandlersBhSiberiaEnemyDef *actor_type = &Siberia_GetEnemyDefs()[type_id];
+    EraSiberiaHandlersBhSiberiaPartNode *root_child = &parts[actor->root_part_idx];
     s16 sub_part_sib = (s16)parts[root_child->child_idx].sibling_idx;
     s32 dist = CameraAnd_012(&player->pos_x, &actor->pos_x);
     s32 ground_y = PlayerControl_012(actor->pos_x, actor->pos_z) >> 8;
@@ -379,8 +379,8 @@ void Siberia_Task_074(u8 actor_idx) {
 }
 
 void Siberia_Task_075(u8 actor_idx) {
-    BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
-    BhSiberiaPlayer *player = Siberia_GetPlayer();
+    EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
     s32 dist = CameraAnd_012(&player->pos_x, &actor->pos_x);
 
     if (((actor->flags & (BH_SIBERIA_FLAG_DIVE_4000 | BH_SIBERIA_FLAG_AIRBORNE_8000)) == 0U) &&
@@ -417,9 +417,9 @@ void Siberia_Task_075(u8 actor_idx) {
 }
 
 void Siberia_Task_076(u8 actor_idx) {
-    BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
-    BhSiberiaPartNode *parts = Siberia_GetParts();
-    const BhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
+    EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    const EraSiberiaHandlersBhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
     s16 root_part;
     s8 part_a;
     s8 part_a_sib;
@@ -429,12 +429,12 @@ void Siberia_Task_076(u8 actor_idx) {
     s8 part_e;
     s8 part_f;
     s8 part_g;
-    BhSiberiaPartNode *p_a;
-    BhSiberiaPartNode *p_a_sib;
-    BhSiberiaPartNode *p_a_sib_sib;
-    BhSiberiaPartNode *p_d;
-    BhSiberiaPartNode *p_e;
-    BhSiberiaPartNode *p_f;
+    EraSiberiaHandlersBhSiberiaPartNode *p_a;
+    EraSiberiaHandlersBhSiberiaPartNode *p_a_sib;
+    EraSiberiaHandlersBhSiberiaPartNode *p_a_sib_sib;
+    EraSiberiaHandlersBhSiberiaPartNode *p_d;
+    EraSiberiaHandlersBhSiberiaPartNode *p_e;
+    EraSiberiaHandlersBhSiberiaPartNode *p_f;
     s16 part_ids[BH_SIBERIA_PART_CHAIN_076_LEN];
     u8 step;
     s32 world_x;
@@ -563,17 +563,17 @@ void Siberia_Task_076(u8 actor_idx) {
 }
 
 void Siberia_Task_077(u8 actor_idx) {
-    BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
     BhSiberiaAnchorActor *parent = &Siberia_GetAnchorActors()[actor->parent_idx];
-    const BhSiberiaPartNode *parts = Siberia_GetParts();
-    BhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
+    const EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    EraSiberiaHandlersBhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
     const BhSiberiaVehicleDef *vehicles = Siberia_GetVehicleDefs();
-    BhSiberiaPlayer *player = Siberia_GetPlayer();
+    EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
     s8 part_a_idx = parts[parts[actor->root_part_idx].child_idx].child_idx;
-    const BhSiberiaPartNode *part_a = &parts[part_a_idx];
+    const EraSiberiaHandlersBhSiberiaPartNode *part_a = &parts[part_a_idx];
     s8 part_b_idx = part_a->sibling_idx;
-    BhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
-    BhSiberiaEnemyDef *boss_def = &enemy_defs[BH_SIBERIA_BOSS_ARCHETYPE_IDX];
+    EraSiberiaHandlersBhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
+    EraSiberiaHandlersBhSiberiaEnemyDef *boss_def = &enemy_defs[BH_SIBERIA_BOSS_ARCHETYPE_IDX];
     void *phase_mode_raw = &gSiberiaData_0040;
     u8 *phase_mode = phase_mode_raw;
     s16 prev_timer;
@@ -653,10 +653,10 @@ void Siberia_Task_077(u8 actor_idx) {
 }
 
 void Siberia_Task_078(u8 actor_idx) {
-    BhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
-    BhSiberiaPartNode *parts = Siberia_GetParts();
-    const BhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
-    BhSiberiaPlayer *player = Siberia_GetPlayer();
+    EraSiberiaHandlersBhSiberiaActor *actor = &Siberia_GetActors()[actor_idx];
+    EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    const EraSiberiaHandlersBhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
+    EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
     u8 type_id = actor->type_id;
     s16 ground_y;
 
@@ -671,7 +671,7 @@ void Siberia_Task_078(u8 actor_idx) {
     }
 
     if ((actor->flags & BH_SIBERIA_FLAG_ATTACK_1000) != 0U) {
-        BhSiberiaPartNode *part = &parts[parts[actor->root_part_idx].child_idx];
+        EraSiberiaHandlersBhSiberiaPartNode *part = &parts[parts[actor->root_part_idx].child_idx];
 
         WaveAnd_062(actor_idx, BH_SIBERIA_SFX_EXPLODE_25);
         actor->yaw = actor->base_yaw;
@@ -720,10 +720,10 @@ void Siberia_Task_079(u8 actor_idx) {
     u8 spawned_idx = WorldGrid_016(BH_SIBERIA_SPAWN_PROJ_ARCHETYPE);
 
     if (spawned_idx != BH_SIBERIA_ACTOR_NONE) {
-        BhSiberiaActor *actors = Siberia_GetActors();
-        BhSiberiaActor *actor = &actors[actor_idx];
-        BhSiberiaActor *spawned = &actors[spawned_idx];
-        const BhSiberiaPlayer *player = Siberia_GetPlayer();
+        EraSiberiaHandlersBhSiberiaActor *actors = Siberia_GetActors();
+        EraSiberiaHandlersBhSiberiaActor *actor = &actors[actor_idx];
+        EraSiberiaHandlersBhSiberiaActor *spawned = &actors[spawned_idx];
+        const EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
         u16 yaw_angle = (u16)actor->yaw;
         s32 world_x;
         s32 world_y;
@@ -748,12 +748,12 @@ void Siberia_Task_079(u8 actor_idx) {
 }
 
 void Siberia_Task_080(u8 actor_idx) {
-    BhSiberiaActor *actors = Siberia_GetActors();
-    BhSiberiaActor *actor = &actors[actor_idx];
-    BhSiberiaActor *parent = &actors[actor->parent_idx];
-    BhSiberiaPartNode *parts = Siberia_GetParts();
+    EraSiberiaHandlersBhSiberiaActor *actors = Siberia_GetActors();
+    EraSiberiaHandlersBhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaHandlersBhSiberiaActor *parent = &actors[actor->parent_idx];
+    EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
     s8 part_c_idx = parts[parts[actor->root_part_idx].child_idx].child_idx;
-    BhSiberiaPartNode *part_c = &parts[part_c_idx];
+    EraSiberiaHandlersBhSiberiaPartNode *part_c = &parts[part_c_idx];
     s8 part_d_idx = part_c->child_idx;
     s8 part_d_sib_idx = parts[part_d_idx].sibling_idx;
 
@@ -854,11 +854,11 @@ void Siberia_Task_080(u8 actor_idx) {
 }
 
 void Siberia_Task_081(u8 actor_idx) {
-    BhSiberiaActor *actors = Siberia_GetActors();
-    BhSiberiaActor *actor = &actors[actor_idx];
-    BhSiberiaActor *parent = &actors[actor->parent_idx];
-    const BhSiberiaPartNode *parts = Siberia_GetParts();
-    BhSiberiaEnemyDef *boss_def = &Siberia_GetEnemyDefs()[BH_SIBERIA_BOSS_ARCHETYPE_IDX];
+    EraSiberiaHandlersBhSiberiaActor *actors = Siberia_GetActors();
+    EraSiberiaHandlersBhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaHandlersBhSiberiaActor *parent = &actors[actor->parent_idx];
+    const EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    EraSiberiaHandlersBhSiberiaEnemyDef *boss_def = &Siberia_GetEnemyDefs()[BH_SIBERIA_BOSS_ARCHETYPE_IDX];
     s8 part_a;
     s8 part_b;
     s8 part_c;
@@ -963,13 +963,13 @@ void Siberia_Task_081(u8 actor_idx) {
 }
 
 void Siberia_Task_082(u8 actor_idx) {
-    BhSiberiaActor *actors = Siberia_GetActors();
-    BhSiberiaActor *actor = &actors[actor_idx];
-    BhSiberiaActor *parent = &actors[actor->parent_idx];
+    EraSiberiaHandlersBhSiberiaActor *actors = Siberia_GetActors();
+    EraSiberiaHandlersBhSiberiaActor *actor = &actors[actor_idx];
+    EraSiberiaHandlersBhSiberiaActor *parent = &actors[actor->parent_idx];
     BhSiberiaMasterActor *grandparent = &Siberia_GetMasterActors()[parent->parent_idx];
-    const BhSiberiaPartNode *parts = Siberia_GetParts();
-    BhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
-    BhSiberiaPlayer *player = Siberia_GetPlayer();
+    const EraSiberiaHandlersBhSiberiaPartNode *parts = Siberia_GetParts();
+    EraSiberiaHandlersBhSiberiaEnemyDef *enemy_defs = Siberia_GetEnemyDefs();
+    EraSiberiaHandlersBhSiberiaPlayer *player = Siberia_GetPlayer();
 
     SceneAnd_081((s32)actor_idx, -0x0B, 0xB6, -0x12B);
     if ((parent->flags & (BH_SIBERIA_FLAG_DIVE_4000 | BH_SIBERIA_FLAG_ATTACK_2000)) ==
@@ -1014,8 +1014,8 @@ void Siberia_Task_082(u8 actor_idx) {
             ((actor->anim_step == 2U) || (step == 2) ||
              ((grandparent->flags_20 & BH_SIBERIA_FLAG_DIVE_4000) != 0U))) {
             u16 base_angle = parts[actor->root_part_idx].rot_y;
-            const BhSiberiaPartNode *part = &parts[part_ids[2]];
-            BhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
+            const EraSiberiaHandlersBhSiberiaPartNode *part = &parts[part_ids[2]];
+            EraSiberiaHandlersBhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
             s32 part_y = (s32)part->pos_y;
             s32 part_z = (s32)part->pos_z;
             f64 cos_base = Siberia_CosNorm(base_angle);
@@ -1044,8 +1044,8 @@ void Siberia_Task_082(u8 actor_idx) {
 
         if (((gp_dive == 0U) && (dist_sq >= BH_SIBERIA_PROJ_DIST_SQ_MIN_A) && (dist_sq < BH_SIBERIA_PROJ_DIST_SQ_MAX_A)) ||
             ((gp_dive != 0U) && (dist_sq >= BH_SIBERIA_PROJ_DIST_SQ_MIN_B) && (dist_sq < BH_SIBERIA_PROJ_DIST_SQ_MAX_B))) {
-            const BhSiberiaPartNode *part = &parts[parts[actor->root_part_idx].child_idx];
-            BhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
+            const EraSiberiaHandlersBhSiberiaPartNode *part = &parts[parts[actor->root_part_idx].child_idx];
+            EraSiberiaHandlersBhSiberiaEnemyDef *actor_type = &enemy_defs[actor->type_id];
             f64 cos_d0 = Siberia_CosNorm(BH_SIBERIA_ANGLE_FIXED_D000);
             f64 sin_d0 = Siberia_SinNorm(BH_SIBERIA_ANGLE_FIXED_D000);
             s32 world_x = (s32)part->pos_x;

@@ -64,7 +64,7 @@ typedef union BhAmericaAddrConv {
 } BhAmericaAddrConv;
 
 /* 0x50-byte actor table entry at gBhState_0007. */
-typedef struct BhAmericaActor {
+typedef struct EraAmericaOpsBhAmericaActor {
     s16 pos_x;                   /* 0x00: World X position */
     s16 pos_y;                   /* 0x02: World Y position */
     s16 pos_z;                   /* 0x04: World Z position */
@@ -103,7 +103,7 @@ typedef struct BhAmericaActor {
     u8 data_4C[2];               /* 0x4C..0x4D: Unidentified bytes */
     s8 target_valid;             /* 0x4E: Non-zero when target is valid */
     u8 slot_4F;                  /* 0x4F: Unidentified u8 field */
-} BhAmericaActor;
+} EraAmericaOpsBhAmericaActor;
 
 /* 0x10-byte articulated part entry at gArenaWork_0002. */
 typedef struct BhAmericaPart {

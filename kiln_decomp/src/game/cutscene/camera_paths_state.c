@@ -2,18 +2,18 @@
 #include "game_api.h"
 #include "cutscene/camera_paths_state.h"
 
-STATIC_ASSERT(sizeof(BhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
-STATIC_ASSERT(sizeof(BhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
+STATIC_ASSERT(sizeof(CameraPathsStateBhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
+STATIC_ASSERT(sizeof(CameraPathsStateBhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
 
 /* Returns the special effect slot array backed by gCsData_0259. */
-static BhCsEffectSlot *Cs_GetEffects(void) {
+static CameraPathsStateBhCsEffectSlot *Cs_GetEffects(void) {
     void *raw = &gCsData_0259;
 
     return raw;
 }
 
 /* Returns the special effect unit pool backed by gCsData_0270. */
-static BhCsEffectUnit *Cs_GetUnits(void) {
+static CameraPathsStateBhCsEffectUnit *Cs_GetUnits(void) {
     void *raw = &gCsData_0270;
 
     return raw;
@@ -47,9 +47,9 @@ static u8 Cs_ClampSparkCount(u8 count) {
 }
 
 /* Allocates a sparks effect slot and its primary emitter unit, freeing the slot on failure. */
-static BhCsEffectUnit *Cs_AllocSparksEmitter(u8 *out_effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectUnit *units = Cs_GetUnits();
+static CameraPathsStateBhCsEffectUnit *Cs_AllocSparksEmitter(u8 *out_effect_idx) {
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
     u8 effect_idx = Cs_Task_155(BH_CS_EFFECT_SPARKS);
     s16 emitter_idx;
 
@@ -70,7 +70,7 @@ static BhCsEffectUnit *Cs_AllocSparksEmitter(u8 *out_effect_idx) {
 }
 
 u8 Cs_Task_155(u8 effect_type) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
     u8 slot_idx;
     u8 scan_idx;
 
@@ -99,7 +99,7 @@ u8 Cs_Task_155(u8 effect_type) {
 }
 
 void Cs_Task_156(u8 effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
 
     if (effects[effect_idx].type == BH_CS_EFFECT_FREE) {
         osSyncPrintf("EFFECTS WARNING : Call to free up an effect which does not exist\n");
@@ -114,10 +114,10 @@ void Cs_Task_156(u8 effect_idx) {
 }
 
 s16 Cs_Task_157(u8 effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectUnit *units = Cs_GetUnits();
-    BhCsEffectSlot *effect;
-    BhCsEffectUnit *unit;
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
+    CameraPathsStateBhCsEffectSlot *effect;
+    CameraPathsStateBhCsEffectUnit *unit;
     s16 unit_idx;
     s16 scan_idx;
 
@@ -199,10 +199,10 @@ s16 Cs_Task_159(u8 effect_idx) {
 }
 
 void Cs_Task_160(s16 unit_idx, u8 effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectUnit *units = Cs_GetUnits();
-    BhCsEffectUnit *unit = &units[unit_idx];
-    BhCsEffectSlot *effect = &effects[effect_idx];
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
+    CameraPathsStateBhCsEffectUnit *unit = &units[unit_idx];
+    CameraPathsStateBhCsEffectSlot *effect = &effects[effect_idx];
     u8 unit_count;
     s16 prev_idx;
     s16 next_idx;
@@ -273,8 +273,8 @@ void Cs_Task_160(s16 unit_idx, u8 effect_idx) {
 }
 
 void Cs_Task_161(s16 unit_idx, s8 effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectUnit *units = Cs_GetUnits();
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
     u8 idx = (u8)effect_idx;
 
     if ((unit_idx >= 0) && (unit_idx < BH_CS_MAX_UNITS) && ((s32)idx < BH_CS_MAX_EFFECTS)) {
@@ -296,7 +296,7 @@ void Cs_Task_161(s16 unit_idx, s8 effect_idx) {
 }
 
 void Cs_Task_162(s16 unit_idx, s8 effect_idx) {
-    BhCsEffectUnit *units = Cs_GetUnits();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
     u8 idx = (u8)effect_idx;
 
     if ((unit_idx >= 0) && (unit_idx < BH_CS_MAX_UNITS) && ((s32)idx < BH_CS_MAX_EFFECTS)) {
@@ -311,8 +311,8 @@ void Cs_Task_162(s16 unit_idx, s8 effect_idx) {
 }
 
 void Cs_Task_163(u8 effect_idx) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectSlot *effect = &effects[effect_idx];
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectSlot *effect = &effects[effect_idx];
 
     while ((s32)effect->unit_count > 0) {
         Cs_Task_160(effect->head_unit, effect_idx);
@@ -320,12 +320,12 @@ void Cs_Task_163(u8 effect_idx) {
 }
 
 void Cs_Task_164(s32 effect_idx, f32 *dir_vec, u8 speed, u8 spread) {
-    BhCsEffectSlot *effects = Cs_GetEffects();
-    BhCsEffectUnit *units = Cs_GetUnits();
+    CameraPathsStateBhCsEffectSlot *effects = Cs_GetEffects();
+    CameraPathsStateBhCsEffectUnit *units = Cs_GetUnits();
     u8 idx = (u8)effect_idx;
-    BhCsEffectUnit *emitter = &units[effects[idx].head_unit];
+    CameraPathsStateBhCsEffectUnit *emitter = &units[effects[idx].head_unit];
     s16 unit_idx = Cs_Task_157(idx);
-    BhCsEffectUnit *unit;
+    CameraPathsStateBhCsEffectUnit *unit;
 
     if (unit_idx == BH_CS_UNIT_ALLOC_FAIL) {
         return;
@@ -370,7 +370,7 @@ void Cs_Task_164(s32 effect_idx, f32 *dir_vec, u8 speed, u8 spread) {
 void Cs_Task_165(s16 pos_x, s16 pos_y, s16 pos_z, s8 dir_x, s8 dir_y, s8 dir_z,
                  u8 speed, u8 spread, u8 count, u8 param_02, u8 color_r, u8 color_g, u8 color_b) {
     u8 effect_idx;
-    BhCsEffectUnit *emitter = Cs_AllocSparksEmitter(&effect_idx);
+    CameraPathsStateBhCsEffectUnit *emitter = Cs_AllocSparksEmitter(&effect_idx);
     f32 dir_vec[3];
     u8 spark_count;
     u8 i;
@@ -401,7 +401,7 @@ void Cs_Task_165(s16 pos_x, s16 pos_y, s16 pos_z, s8 dir_x, s8 dir_y, s8 dir_z,
 
 void Cs_Task_166(s16 pos_x, s16 pos_y, s16 pos_z, s16 radius, u8 duration, u8 count, u8 param_02) {
     u8 effect_idx;
-    BhCsEffectUnit *emitter = Cs_AllocSparksEmitter(&effect_idx);
+    CameraPathsStateBhCsEffectUnit *emitter = Cs_AllocSparksEmitter(&effect_idx);
     u8 spark_count;
     u8 i;
 

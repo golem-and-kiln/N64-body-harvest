@@ -70,14 +70,14 @@ typedef union BhAmericaAddrConv {
 } BhAmericaAddrConv;
 
 /* Leading position fields of the active player/entity work struct at gBhState_0019. */
-typedef struct BhAmericaPlayerView {
+typedef struct EraAmericaStateBhAmericaPlayerView {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
-} BhAmericaPlayerView;
+} EraAmericaStateBhAmericaPlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhAmericaActor {
+typedef struct EraAmericaStateBhAmericaActor {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -111,10 +111,10 @@ typedef struct BhAmericaActor {
     u8 slot_4a;                     /* 0x4A: Reserved trailing byte */
     u8 slot_4b;                     /* 0x4B: Secondary reset byte */
     u32 slot_4c;                    /* 0x4C: Reserved trailing word */
-} BhAmericaActor;
+} EraAmericaStateBhAmericaActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002 (rot_z alias at gArenaWork_0004). */
-typedef struct BhAmericaPart {
+typedef struct EraAmericaStateBhAmericaPart {
     s16 offset_x;                   /* 0x00: Local/joint X offset */
     s16 offset_y;                   /* 0x02: Local/joint Y offset */
     s16 offset_z;                   /* 0x04: Local/joint Z offset */
@@ -123,7 +123,7 @@ typedef struct BhAmericaPart {
     s8 child_idx;                   /* 0x0C: Primary child part index */
     s8 sibling_idx;                 /* 0x0D: Sibling/secondary part index */
     u8 data_0e[2];                  /* 0x0E..0x0F: Reserved trailing bytes */
-} BhAmericaPart;
+} EraAmericaStateBhAmericaPart;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010 (gArenaWork_0011 at +0x0C, gArenaWork_0012 at +0x3A). */
 typedef struct BhAmericaActorType {

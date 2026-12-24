@@ -250,25 +250,25 @@ typedef union BhGreeceAddrConv {
 } BhGreeceAddrConv;
 
 /* 0x5C-byte vehicle slot entry in gBhState_0011. */
-typedef struct BhGreeceVehicleSlot {
+typedef struct EraGreeceHelpersBhGreeceVehicleSlot {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
     u8 data_06[0x1A];   /* 0x06..0x1F: Intermediate vehicle fields */
     u16 flags_20;       /* 0x20: Vehicle status flags */
     u8 data_22[0x3A];   /* 0x22..0x5B: Trailing vehicle fields */
-} BhGreeceVehicleSlot;
+} EraGreeceHelpersBhGreeceVehicleSlot;
 
 /* 0x18-byte building slot entry in gBhState_0015. */
-typedef struct BhGreeceBuildingSlot {
+typedef struct EraGreeceHelpersBhGreeceBuildingSlot {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
     u8 data_06[0x12];   /* 0x06..0x17: Remaining building fields */
-} BhGreeceBuildingSlot;
+} EraGreeceHelpersBhGreeceBuildingSlot;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhGreeceActor {
+typedef struct EraGreeceHelpersBhGreeceActor {
     s16 pos_x;          /* 0x00: World X coordinate */
     s16 pos_y;          /* 0x02: World Y coordinate */
     s16 pos_z;          /* 0x04: World Z coordinate */
@@ -287,7 +287,7 @@ typedef struct BhGreeceActor {
     s16 rot_2A;         /* 0x2A: Secondary yaw angle */
     s16 timer_2C;       /* 0x2C: Sequence/lifespan timer */
     u8 data_2E[0x22];   /* 0x2E..0x4F: Trailing actor fields */
-} BhGreeceActor;
+} EraGreeceHelpersBhGreeceActor;
 
 /* 0x68-byte actor archetype tick entry anchored at gArenaWork_0058 (offset 0x48 of archetype). */
 typedef struct BhGreeceActorTickEntry {
@@ -302,7 +302,7 @@ typedef struct BhGreeceSequenceState {
 } BhGreeceSequenceState;
 
 /* Active player/vehicle dynamic struct view referenced by gBhState_0019. */
-typedef struct BhGreecePlayerView {
+typedef struct EraGreeceHelpersBhGreecePlayerView {
     u8 data_00[6];      /* 0x00..0x05: World position halfwords */
     u16 yaw;            /* 0x06: Facing yaw angle */
     u8 data_08[0x12];   /* 0x08..0x19: Intermediate fields */
@@ -311,7 +311,7 @@ typedef struct BhGreecePlayerView {
     f32 pos_fx;         /* 0x4C: Floating-point world X coordinate */
     f32 pos_fy;         /* 0x50: Floating-point world Y coordinate */
     f32 pos_fz;         /* 0x54: Floating-point world Z coordinate */
-} BhGreecePlayerView;
+} EraGreeceHelpersBhGreecePlayerView;
 
 /* 16-byte RSP Vtx layout for tread UV scrolling in Greece_Task_022. */
 typedef struct BhGreeceVtx {

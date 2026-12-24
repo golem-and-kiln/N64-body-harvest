@@ -103,16 +103,16 @@ typedef union BhBldAddrConv {
 } BhBldAddrConv;
 
 /* Active player/vehicle dynamic entity record pointed to by gBhState_0019. */
-typedef struct BhBldPlayerEntity {
+typedef struct BuildingsAndDoorsBhBldPlayerEntity {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
     u8 data_06[0x1A];           /* 0x06..0x1F: Intermediate player fields */
     u16 flags_20;               /* 0x20: Player status bitflags */
-} BhBldPlayerEntity;
+} BuildingsAndDoorsBhBldPlayerEntity;
 
 /* 0x50-byte dynamic actor slot entry in gBhState_0007. */
-typedef struct BhBldActor {
+typedef struct BuildingsAndDoorsBhBldActor {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -150,7 +150,7 @@ typedef struct BhBldActor {
     u8 data_48[3];              /* 0x48..0x4A: Intermediate actor bytes */
     u8 anim_phase_4B;           /* 0x4B: Alternating 0/1 keyframe phase index */
     u8 data_4C[4];              /* 0x4C..0x4F: Trailing actor bytes */
-} BhBldActor;
+} BuildingsAndDoorsBhBldActor;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
 typedef struct BhBldActorType {
@@ -168,12 +168,12 @@ typedef struct BhBldActorType {
 } BhBldActorType;
 
 /* 0x10-byte articulated part entry in gArenaWork_0002. */
-typedef struct BhBldPart {
+typedef struct BuildingsAndDoorsBhBldPart {
     u8 data_00[0x0C];           /* 0x00..0x0B: Local transform and joint angles */
     s8 child_c;                 /* 0x0C: Linked child part index C */
     s8 child_d;                 /* 0x0D: Linked child part index D */
     s16 state_0E;               /* 0x0E: Part animation state (0 when idle) */
-} BhBldPart;
+} BuildingsAndDoorsBhBldPart;
 
 /* 0x10-byte animation keyframe payload in gGameData_0063..gGameData_0068. */
 typedef struct BhBldPartKeyframe {

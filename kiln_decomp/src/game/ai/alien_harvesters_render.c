@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "ai/alien_harvesters_render.h"
 
-STATIC_ASSERT(sizeof(BhHarvesterVehicleSlot) == 0x5C, "BhHarvesterVehicleSlot must be 0x5C bytes");
-STATIC_ASSERT(sizeof(BhHarvesterVehicleTypeInfo) == 0x70, "BhHarvesterVehicleTypeInfo must be 0x70 bytes");
+STATIC_ASSERT(sizeof(AlienHarvestersRenderBhHarvesterVehicleSlot) == 0x5C, "BhHarvesterVehicleSlot must be 0x5C bytes");
+STATIC_ASSERT(sizeof(AlienHarvestersRenderBhHarvesterVehicleTypeInfo) == 0x70, "BhHarvesterVehicleTypeInfo must be 0x70 bytes");
 
 static void *BhHarvester_ResolvePtr(u32 addr) {
     BhHarvesterAddrConv conv = { 0 };
@@ -58,10 +58,10 @@ s16 AlienHarvesters_088(s16 pos_x, s16 pos_z) {
 
 void AlienHarvesters_089(s16 *vehicle_pos, s16 heading, s32 span) {
     void *vehicle_raw = vehicle_pos;
-    BhHarvesterVehicleSlot *vehicle = vehicle_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *vehicle = vehicle_raw;
     void *types_raw = &gArenaWork_0017;
-    BhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
-    BhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
     u16 angle = (u16)heading;
     f32 dx;
     f32 dz;
@@ -112,10 +112,10 @@ void AlienHarvesters_089(s16 *vehicle_pos, s16 heading, s32 span) {
 
 void AlienHarvesters_090(s16 *vehicle_pos, s16 heading, s32 span) {
     void *vehicle_raw = vehicle_pos;
-    BhHarvesterVehicleSlot *vehicle = vehicle_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *vehicle = vehicle_raw;
     void *types_raw = &gArenaWork_0017;
-    BhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
-    BhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
     u16 angle = (u16)heading;
     f32 dx;
     f32 dz;
@@ -166,10 +166,10 @@ void AlienHarvesters_091(s16 pos_x, s16 pos_z, s16 heading) {
 
 void AlienHarvesters_092(s16 *vehicle_pos, s16 heading, s32 span) {
     void *vehicle_raw = vehicle_pos;
-    BhHarvesterVehicleSlot *vehicle = vehicle_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *vehicle = vehicle_raw;
     void *types_raw = &gArenaWork_0017;
-    BhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
-    BhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_types = types_raw;
+    AlienHarvestersRenderBhHarvesterVehicleTypeInfo *vehicle_type = &vehicle_types[vehicle->type_id];
     u16 angle = (u16)heading;
     f32 dx;
     f32 dz;
@@ -237,8 +237,8 @@ s16 AlienHarvesters_094(s16 x0, s16 z0, s16 x1, s16 z1) {
 void AlienHarvesters_095(void) {
     void *slot_raw = &gBhState_0011;
     void *end_raw = &gBhState_0463;
-    BhHarvesterVehicleSlot *slot = slot_raw;
-    BhHarvesterVehicleSlot *end = end_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *slot = slot_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *end = end_raw;
 
     do {
         if (TerrainCollision_104(slot->pos_x, slot->pos_z, 0) != 0) {
@@ -252,7 +252,7 @@ void AlienHarvesters_095(void) {
 
 void AlienHarvesters_096(void) {
     void *slot_raw = &gBhState_0011;
-    BhHarvesterVehicleSlot *slots = slot_raw;
+    AlienHarvestersRenderBhHarvesterVehicleSlot *slots = slot_raw;
     void *active_raw = &gArenaWork_0535;
     u8 *active_indices = active_raw;
     s32 i;

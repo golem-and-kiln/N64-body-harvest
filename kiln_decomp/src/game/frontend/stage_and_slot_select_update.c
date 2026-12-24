@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "frontend/stage_and_slot_select_update.h"
 
-STATIC_ASSERT(sizeof(BhFeStageGfxCmd) == 8, "BhFeStageGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhFeStageVtx) == 0x10, "BhFeStageVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(StageAndSlotBhFeStageGfxCmdV2) == 8, "BhFeStageGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(StageAndSlotBhFeStageVtxV2) == 0x10, "BhFeStageVtx must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhFeStageBillboardAxes) == 0x18, "BhFeStageBillboardAxes must be 0x18 bytes");
 STATIC_ASSERT(sizeof(BhFeStageRgb) == 3, "BhFeStageRgb must be 3 bytes");
 STATIC_ASSERT(sizeof(BhFeStageEffectSlot) == 0x0C, "BhFeStageEffectSlot must be 0x0C bytes");
@@ -51,9 +51,9 @@ static BhFeStageParticleNode *Fe_GetStageParticlePool(void) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Fe_StageEmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Fe_StageAddrToPtr(gBhState_0023);
-    BhFeStageGfxCmd *cmd = cmd_raw;
+    StageAndSlotBhFeStageGfxCmdV2 *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeStageGfxCmd);
+    gBhState_0023 += (u32)sizeof(StageAndSlotBhFeStageGfxCmdV2);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }
@@ -61,7 +61,7 @@ static void Fe_StageEmitGfxCmd(u32 word0, u32 word1) {
 /* Appends one untextured streak vertex to the active vertex buffer cursor. */
 static void Fe_StageEmitStreakVtx(s16 x, s16 y, s16 z, u8 alpha) {
     void *vtx_raw = Fe_StageAddrToPtr(gBhState_0040);
-    BhFeStageVtx *vtx = vtx_raw;
+    StageAndSlotBhFeStageVtxV2 *vtx = vtx_raw;
 
     vtx->x = x;
     vtx->y = y;
@@ -74,13 +74,13 @@ static void Fe_StageEmitStreakVtx(s16 x, s16 y, s16 z, u8 alpha) {
     vtx->b = 0U;
     vtx->a = alpha;
 
-    gBhState_0040 += (u32)sizeof(BhFeStageVtx);
+    gBhState_0040 += (u32)sizeof(StageAndSlotBhFeStageVtxV2);
 }
 
 /* Appends one textured billboard vertex to the active vertex buffer cursor. */
 static void Fe_StageEmitBillboardVtx(f32 x, f32 y, f32 z, s16 s, s16 t, const BhFeStageRgb *rgb, u8 alpha) {
     void *vtx_raw = Fe_StageAddrToPtr(gBhState_0040);
-    BhFeStageVtx *vtx = vtx_raw;
+    StageAndSlotBhFeStageVtxV2 *vtx = vtx_raw;
 
     vtx->x = (s16)(s32)x;
     vtx->y = (s16)(s32)y;
@@ -93,13 +93,13 @@ static void Fe_StageEmitBillboardVtx(f32 x, f32 y, f32 z, s16 s, s16 t, const Bh
     vtx->b = rgb->b;
     vtx->a = alpha;
 
-    gBhState_0040 += (u32)sizeof(BhFeStageVtx);
+    gBhState_0040 += (u32)sizeof(StageAndSlotBhFeStageVtxV2);
 }
 
 /* Appends one colored 3D line vertex to the active vertex buffer cursor. */
 static void Fe_StageEmitLineVtx(s16 x, s16 y, s16 z, const BhFeBurstHeadData *head, u8 alpha) {
     void *vtx_raw = Fe_StageAddrToPtr(gBhState_0040);
-    BhFeStageVtx *vtx = vtx_raw;
+    StageAndSlotBhFeStageVtxV2 *vtx = vtx_raw;
 
     vtx->x = x;
     vtx->y = y;
@@ -112,7 +112,7 @@ static void Fe_StageEmitLineVtx(s16 x, s16 y, s16 z, const BhFeBurstHeadData *he
     vtx->b = head->b;
     vtx->a = alpha;
 
-    gBhState_0040 += (u32)sizeof(BhFeStageVtx);
+    gBhState_0040 += (u32)sizeof(StageAndSlotBhFeStageVtxV2);
 }
 
 /* Generates a signed random unit-axis jitter offset around base_val. */
@@ -371,7 +371,7 @@ void Fe_Task_145(s32 slot_id) {
             Fe_StageEmitGfxCmd(BH_FE_DL_G_RDPPIPESYNC, 0U);
             Fe_StageEmitGfxCmd(
                 BH_FE_DL_G_VTX_3,
-                (gBhState_0040 - (u32)(3 * (s32)sizeof(BhFeStageVtx))) & BH_FE_PHYS_ADDR_MASK
+                (gBhState_0040 - (u32)(3 * (s32)sizeof(StageAndSlotBhFeStageVtxV2))) & BH_FE_PHYS_ADDR_MASK
             );
             Fe_StageEmitGfxCmd(BH_FE_DL_G_TRI1_STREAK, BH_FE_DL_G_TRI1_STREAK_LO);
 
@@ -421,7 +421,7 @@ void Fe_Task_146(f32 *center_ptr, u8 *outer_rgb_ptr, void *center_rgb_ptr, u16 s
 
     Fe_StageEmitGfxCmd(
         BH_FE_DL_G_VTX_5,
-        (gBhState_0040 - (u32)(5 * (s32)sizeof(BhFeStageVtx))) & BH_FE_PHYS_ADDR_MASK
+        (gBhState_0040 - (u32)(5 * (s32)sizeof(StageAndSlotBhFeStageVtxV2))) & BH_FE_PHYS_ADDR_MASK
     );
     Fe_StageEmitGfxCmd(BH_FE_DL_G_TRI2_QUAD_HI, BH_FE_DL_G_TRI2_QUAD_LO);
     Fe_StageEmitGfxCmd(BH_FE_DL_G_TRI2_QUAD2_HI, BH_FE_DL_G_TRI2_QUAD2_LO);
@@ -713,7 +713,7 @@ void Fe_Task_152(s32 slot_id) {
 
         Fe_StageEmitGfxCmd(
             BH_FE_DL_G_VTX_2,
-            (gBhState_0040 - (u32)(2 * (s32)sizeof(BhFeStageVtx))) & BH_FE_PHYS_ADDR_MASK
+            (gBhState_0040 - (u32)(2 * (s32)sizeof(StageAndSlotBhFeStageVtxV2))) & BH_FE_PHYS_ADDR_MASK
         );
         Fe_StageEmitGfxCmd(BH_FE_DL_G_LINE3D, BH_FE_DL_G_LINE3D_LO);
         Fe_StageEmitGfxCmd(BH_FE_DL_G_RDPPIPESYNC, 0U);

@@ -2,21 +2,21 @@
 #include "game_api.h"
 #include "eras/era_america_state.h"
 
-STATIC_ASSERT(sizeof(BhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhAmericaPart) == 0x10, "BhAmericaPart must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraAmericaStateBhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraAmericaStateBhAmericaPart) == 0x10, "BhAmericaPart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhAmericaActorType) == 0x68, "BhAmericaActorType must be 0x68 bytes");
 
 /* Returns the actor table base pointer from gBhState_0007 without pointer casts. */
-static BhAmericaActor *BhAmerica_GetActors(void) {
+static EraAmericaStateBhAmericaActor *BhAmerica_GetActors(void) {
     void *raw = &gBhState_0007;
-    BhAmericaActor *actors = raw;
+    EraAmericaStateBhAmericaActor *actors = raw;
     return actors;
 }
 
 /* Returns the articulated part table base pointer from gArenaWork_0002 without pointer casts. */
-static BhAmericaPart *BhAmerica_GetParts(void) {
+static EraAmericaStateBhAmericaPart *BhAmerica_GetParts(void) {
     void *raw = &gArenaWork_0002;
-    BhAmericaPart *parts = raw;
+    EraAmericaStateBhAmericaPart *parts = raw;
     return parts;
 }
 
@@ -28,9 +28,9 @@ static BhAmericaActorType *BhAmerica_GetActorTypes(void) {
 }
 
 /* Converts the guest address in gBhState_0019 to a player view pointer without pointer casts. */
-static BhAmericaPlayerView *BhAmerica_GetActivePlayer(void) {
+static EraAmericaStateBhAmericaPlayerView *BhAmerica_GetActivePlayer(void) {
     BhAmericaAddrConv conv = { 0 };
-    BhAmericaPlayerView *player;
+    EraAmericaStateBhAmericaPlayerView *player;
 
     conv.addr = (uintptr_t)gBhState_0019;
     player = conv.ptr;
@@ -50,7 +50,7 @@ static f32 BhAmerica_CosNorm(u16 angle) {
 /* Detaches a two-part limb chain from the actor along the given yaw angle. */
 static void BhAmerica_DetachPartPair(
     u8 actor_idx,
-    const BhAmericaPart *parts,
+    const EraAmericaStateBhAmericaPart *parts,
     s16 outer_part,
     s16 inner_part,
     s16 base_part_a,
@@ -92,7 +92,7 @@ static void BhAmerica_DetachPartPair(
 /* Detaches a single articulated part relative to its parent base part. */
 static void BhAmerica_DetachSinglePart(
     u8 actor_idx,
-    const BhAmericaPart *parts,
+    const EraAmericaStateBhAmericaPart *parts,
     s16 part_idx,
     s16 parent_idx,
     u16 angle
@@ -113,8 +113,8 @@ static void BhAmerica_DetachSinglePart(
 }
 
 void America_Task_036(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
-    BhAmericaPart *parts = BhAmerica_GetParts();
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaPart *parts = BhAmerica_GetParts();
     BhAmericaActorType *types = BhAmerica_GetActorTypes();
     s16 part_ids[11];
     s8 part_0;
@@ -292,10 +292,10 @@ void America_Task_036(u8 actor_idx) {
 
 void America_Task_037(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
-    BhAmericaPart *parts = BhAmerica_GetParts();
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaPart *parts = BhAmerica_GetParts();
     BhAmericaActorType *types = BhAmerica_GetActorTypes();
-    BhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
+    EraAmericaStateBhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
     s8 part_a;
     s8 part_b;
     s8 part_c;
@@ -381,10 +381,10 @@ void America_Task_037(s32 actor_idx_arg) {
 }
 
 void America_Task_038(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
-    BhAmericaPart *parts = BhAmerica_GetParts();
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaPart *parts = BhAmerica_GetParts();
     BhAmericaActorType *types = BhAmerica_GetActorTypes();
-    BhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
+    EraAmericaStateBhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
     s16 part_root = actor->part_root;
     u8 type_id = actor->type_id;
     s8 part_child = parts[part_root].child_idx;
@@ -477,7 +477,7 @@ void America_Task_038(u8 actor_idx) {
 }
 
 void America_Task_039(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
 
     WaveAnd_062(actor_idx, 0x1C);
     CameraAnd_047(actor_idx);
@@ -485,7 +485,7 @@ void America_Task_039(u8 actor_idx) {
 }
 
 void America_Task_040(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     s16 height_offset = actor->height_offset;
     s32 ground_y = PlayerControl_012(actor->pos_x, actor->pos_z) >> 8;
     f32 raw_tilt_angle;
@@ -574,7 +574,7 @@ void America_Task_040(u8 actor_idx) {
 }
 
 void America_Task_041(u8 actor_idx, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s16 p6, s16 p7) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     s16 part_ids[7];
     s8 grid_step;
 
@@ -611,7 +611,7 @@ void America_Task_041(u8 actor_idx, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s16 
 }
 
 void America_Task_042(u8 actor_idx, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s16 p6, s16 p7) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     s16 part_ids[7];
 
     if ((actor->flags & BH_AMERICA_FLAG_AIRBORNE) == 0U) {
@@ -632,7 +632,7 @@ void America_Task_042(u8 actor_idx, s16 p1, s16 p2, s16 p3, s16 p4, s16 p5, s16 
 }
 
 void America_Task_043(s16 actor_idx, s32 heavy_fx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     s32 ground_y = PlayerControl_012(actor->pos_x, actor->pos_z) >> 8;
     f32 dir_x;
     f32 dir_y;
@@ -707,9 +707,9 @@ void America_Task_043(s16 actor_idx, s32 heavy_fx) {
 }
 
 void America_Task_044(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
-    BhAmericaPart *parts = BhAmerica_GetParts();
-    BhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaPart *parts = BhAmerica_GetParts();
+    EraAmericaStateBhAmericaPlayerView *player = BhAmerica_GetActivePlayer();
     s8 part_0 = parts[actor->part_root].child_idx;
     s8 part_1 = parts[part_0].child_idx;
     s8 part_2 = parts[part_1].child_idx;
@@ -778,7 +778,7 @@ void America_Task_044(u8 actor_idx) {
 }
 
 void America_Task_045(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
 
     actor->flags |= BH_AMERICA_FLAG_STATE_ACTIVE;
 
@@ -849,7 +849,7 @@ void America_Task_045(u8 actor_idx) {
 }
 
 void America_Task_046(s32 actor_idx_arg) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx_arg & 0xFF];
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx_arg & 0xFF];
 
     actor->timer_12 = 0;
     actor->ai_state = BH_AMERICA_AI_DESCENDING;
@@ -861,8 +861,8 @@ void America_Task_046(s32 actor_idx_arg) {
 }
 
 void America_Task_047(u8 actor_idx) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
-    BhAmericaPart *parts = BhAmerica_GetParts();
+    EraAmericaStateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaStateBhAmericaPart *parts = BhAmerica_GetParts();
     s8 part_0 = parts[actor->part_root].child_idx;
     s8 part_1 = parts[part_0].child_idx;
     s8 part_2 = parts[part_1].child_idx;

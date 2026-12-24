@@ -84,7 +84,7 @@ typedef void *(*BhJavaFindNodePtrFn)(u8 actor_idx, s16 part_idx);
 typedef void (*BhJavaCameraModeFn)(u8 actor_idx, s32 param_a, s32 param_b, s32 param_c, s32 param_d);
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhJavaActor {
+typedef struct EraJavaLogicBhJavaActor {
     s16 pos_x;              /* 0x00: World X coordinate */
     s16 pos_y;              /* 0x02: World Y coordinate */
     s16 pos_z;              /* 0x04: World Z coordinate */
@@ -104,34 +104,34 @@ typedef struct BhJavaActor {
     u8 slot_27[5];          /* 0x27..0x2B: Intermediate actor fields */
     s16 state_timer;        /* 0x2C: Phase/sequence timer */
     u8 slot_2e[0x22];       /* 0x2E..0x4F: Trailing actor fields */
-} BhJavaActor;
+} EraJavaLogicBhJavaActor;
 
 /* 0x50-byte group controller slot view in gBhState_0007. */
-typedef struct BhJavaGroupSlot {
+typedef struct EraJavaLogicBhJavaGroupSlot {
     u8 sub_actors[4];       /* 0x00..0x03: Linked sub-actor slot indices */
     u8 slot_04[0x4C];       /* 0x04..0x4F: Remaining group slot bytes */
-} BhJavaGroupSlot;
+} EraJavaLogicBhJavaGroupSlot;
 
 /* 0x10-byte articulated part node in gArenaWork_0002. */
-typedef struct BhJavaPart {
+typedef struct EraJavaLogicBhJavaPart {
     u8 slot_00[0x0C];       /* 0x00..0x0B: Offset and rotation fields */
     s8 child_idx;           /* 0x0C: Primary child part index */
     s8 sibling_idx;         /* 0x0D: Sibling part index */
     u16 slot_0e;            /* 0x0E: Trailing halfword */
-} BhJavaPart;
+} EraJavaLogicBhJavaPart;
 
 /* 0x68-byte actor archetype descriptor in gArenaWork_0010. */
-typedef struct BhJavaActorType {
+typedef struct EraJavaLogicBhJavaActorType {
     u8 slot_00[0x54];       /* 0x00..0x53: Leading archetype fields */
     u32 flags_54;           /* 0x54: Archetype runtime flag bitmask */
     u8 slot_58[0x10];       /* 0x58..0x67: Trailing archetype fields */
-} BhJavaActorType;
+} EraJavaLogicBhJavaActorType;
 
 /* 0x68-byte debris scale descriptor table at gArenaWork_0011 (+0x0C in archetype table). */
-typedef struct BhJavaDebrisInfo {
+typedef struct EraJavaLogicBhJavaDebrisInfo {
     u16 debris_scale;       /* 0x00: Debris effect radius/scale */
     u8 slot_02[0x66];       /* 0x02..0x67: Remaining archetype entry bytes */
-} BhJavaDebrisInfo;
+} EraJavaLogicBhJavaDebrisInfo;
 
 /* 0x68-byte archetype auxiliary parameter table at gArenaWork_0014 (+0x42 in archetype table). */
 typedef struct BhJavaTypeWork14 {

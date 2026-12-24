@@ -77,7 +77,7 @@
 typedef s16 (*BhSiberiaCalcAimPitchFn)(s16 pos_x, s16 pos_y, s16 pos_z);
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaRenderBhSiberiaActor {
     s16 pos_x;                  /* 0x00: World X coordinate */
     s16 pos_y;                  /* 0x02: World Y coordinate */
     s16 pos_z;                  /* 0x04: World Z coordinate */
@@ -102,10 +102,10 @@ typedef struct BhSiberiaActor {
     u8 slot_2e[14];             /* 0x2E..0x3B: Unidentified actor fields */
     s8 beam_timer;              /* 0x3C: Active beam / sub-part countdown timer */
     u8 slot_3d[19];             /* 0x3D..0x4F: Trailing actor fields */
-} BhSiberiaActor;
+} EraSiberiaRenderBhSiberiaActor;
 
 /* 0x10-byte articulated part entry in gArenaWork_0002. */
-typedef struct BhSiberiaPartNode {
+typedef struct EraSiberiaRenderBhSiberiaPartNode {
     s16 pos_x;                  /* 0x00: Local X offset */
     s16 pos_y;                  /* 0x02: Local Y offset */
     s16 pos_z;                  /* 0x04: Local Z offset */
@@ -115,7 +115,7 @@ typedef struct BhSiberiaPartNode {
     s8 child_idx;               /* 0x0C: Child part index */
     s8 sibling_idx;             /* 0x0D: Sibling part index */
     u16 slot_0e;                /* 0x0E: Trailing part state halfword */
-} BhSiberiaPartNode;
+} EraSiberiaRenderBhSiberiaPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
 typedef struct BhSiberiaActorTypeInfo {

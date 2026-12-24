@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "render/scene_and_models_update.h"
 
-STATIC_ASSERT(sizeof(BhSceneActor) == 0x50, "BhSceneActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(SceneAndModelsBhSceneActor) == 0x50, "BhSceneActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhSceneActorType) == 0x68, "BhSceneActorType must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhScenePartNode) == 0x10, "BhScenePartNode must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhScenePartAux) == 0x10, "BhScenePartAux must be 0x10 bytes");
@@ -11,11 +11,11 @@ STATIC_ASSERT(sizeof(BhSceneKeyframe) == 0x10, "BhSceneKeyframe must be 0x10 byt
 STATIC_ASSERT(sizeof(BhSceneSlot12) == 0x12, "BhSceneSlot12 must be 0x12 bytes");
 STATIC_ASSERT(sizeof(BhSceneRgbColor) == 3, "BhSceneRgbColor must be 3 bytes");
 STATIC_ASSERT(sizeof(BhSceneEraProgress) == 8, "BhSceneEraProgress must be 8 bytes");
-STATIC_ASSERT(offsetof(BhSceneActor, part_root) == 0x0C, "BhSceneActor.part_root must be at 0x0C");
-STATIC_ASSERT(offsetof(BhSceneActor, type_id) == 0x1A, "BhSceneActor.type_id must be at 0x1A");
-STATIC_ASSERT(offsetof(BhSceneActor, flags_20) == 0x20, "BhSceneActor.flags_20 must be at 0x20");
-STATIC_ASSERT(offsetof(BhSceneActor, spawn_type_3C) == 0x3C, "BhSceneActor.spawn_type_3C must be at 0x3C");
-STATIC_ASSERT(offsetof(BhSceneActor, keyframe_step_4B) == 0x4B, "BhSceneActor.keyframe_step_4B must be at 0x4B");
+STATIC_ASSERT(offsetof(SceneAndModelsBhSceneActor, part_root) == 0x0C, "BhSceneActor.part_root must be at 0x0C");
+STATIC_ASSERT(offsetof(SceneAndModelsBhSceneActor, type_id) == 0x1A, "BhSceneActor.type_id must be at 0x1A");
+STATIC_ASSERT(offsetof(SceneAndModelsBhSceneActor, flags_20) == 0x20, "BhSceneActor.flags_20 must be at 0x20");
+STATIC_ASSERT(offsetof(SceneAndModelsBhSceneActor, spawn_type_3C) == 0x3C, "BhSceneActor.spawn_type_3C must be at 0x3C");
+STATIC_ASSERT(offsetof(SceneAndModelsBhSceneActor, keyframe_step_4B) == 0x4B, "BhSceneActor.keyframe_step_4B must be at 0x4B");
 STATIC_ASSERT(offsetof(BhSceneActorType, slot_1C) == 0x1C, "BhSceneActorType.slot_1C must be at 0x1C");
 STATIC_ASSERT(offsetof(BhSceneActorType, max_health_3A) == 0x3A, "BhSceneActorType.max_health_3A must be at 0x3A");
 STATIC_ASSERT(offsetof(BhSceneActorType, turn_thresh_42) == 0x42, "BhSceneActorType.turn_thresh_42 must be at 0x42");
@@ -32,7 +32,7 @@ static void *BhScene_AddrToPtr(u32 addr) {
 }
 
 /* Returns the base pointer to the 0x50-byte actor slot table at gBhState_0007. */
-static BhSceneActor *BhScene_GetActors(void) {
+static SceneAndModelsBhSceneActor *BhScene_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -60,7 +60,7 @@ static BhScenePartAux *BhScene_GetPartAux(void) {
 }
 
 /* Returns the active player or vehicle entity referenced by gBhState_0019. */
-static const BhScenePlayerEntity *BhScene_GetActivePlayer(void) {
+static const SceneAndModelsBhScenePlayerEntity *BhScene_GetActivePlayer(void) {
     return BhScene_AddrToPtr(gBhState_0019);
 }
 
@@ -82,7 +82,7 @@ static void BhScene_UpdateActorGrid(u8 actor_idx) {
 
 /* Emits one rising hatch smoke puff along the spawner's facing direction. */
 static void BhScene_SpawnHatchSmoke(
-    const BhSceneActor *actor,
+    const SceneAndModelsBhSceneActor *actor,
     s16 y_offset,
     s8 dir_x,
     s8 dir_z,
@@ -105,7 +105,7 @@ static void BhScene_SpawnHatchSmoke(
 }
 
 /* Steps an actor's roll angle back toward zero by |roll_step|. */
-static void BhScene_DecayRoll(BhSceneActor *actor, s16 roll_step) {
+static void BhScene_DecayRoll(SceneAndModelsBhSceneActor *actor, s16 roll_step) {
     s16 abs_step = ((s16)(-roll_step) < roll_step) ? roll_step : (s16)(-roll_step);
     s16 cur_roll = actor->roll_08;
     s32 sign = (cur_roll > 0) ? 1 : ((cur_roll < 0) ? -1 : 0);
@@ -115,7 +115,7 @@ static void BhScene_DecayRoll(BhSceneActor *actor, s16 roll_step) {
 
 /* Steps an articulated part through its keyframe sequence, clearing the alert flag once done. */
 void SceneAnd_049(u8 actor_idx, s16 part_idx, s16 end_step, void *keyframes_raw) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     BhScenePartNode *parts = BhScene_GetParts();
     BhSceneKeyframe *keyframes = keyframes_raw;
 
@@ -136,13 +136,13 @@ void SceneAnd_049(u8 actor_idx, s16 part_idx, s16 end_step, void *keyframes_raw)
 
 /* Finds an active spawner actor with remaining spawn quota and consumes one unit. */
 u8 SceneAnd_050(void) {
-    BhSceneActor *actors = BhScene_GetActors();
+    SceneAndModelsBhSceneActor *actors = BhScene_GetActors();
     const u8 *active_indices = &gArenaWork_0069;
     s32 i;
 
     for (i = (s32)gArenaWork_0221; i < (s32)gArenaWork_0222; i++) {
         u8 candidate_idx = active_indices[i];
-        BhSceneActor *candidate = &actors[candidate_idx];
+        SceneAndModelsBhSceneActor *candidate = &actors[candidate_idx];
 
         if ((candidate->type_id == BH_SCENE_SPAWNER_TYPE_ID) && (candidate->spawn_type_3C != 0)) {
             candidate->spawn_type_3C = (s8)(candidate->spawn_type_3C - 1);
@@ -155,9 +155,9 @@ u8 SceneAnd_050(void) {
 
 /* Spawns a child alien actor in front of the spawner and assigns its initial heading and target. */
 s32 SceneAnd_051(u8 spawner_idx) {
-    BhSceneActor *actors = BhScene_GetActors();
-    BhSceneActor *spawner = &actors[spawner_idx];
-    BhSceneActor *child;
+    SceneAndModelsBhSceneActor *actors = BhScene_GetActors();
+    SceneAndModelsBhSceneActor *spawner = &actors[spawner_idx];
+    SceneAndModelsBhSceneActor *child;
     const BhSceneActorType *actor_types = BhScene_GetActorTypes();
     s32 spawn_type = (s32)spawner->spawn_type_3C;
     u8 child_idx;
@@ -212,7 +212,7 @@ s32 SceneAnd_051(u8 spawner_idx) {
 
 /* Transitions an active spawner into its hatch-closing phase once its burst is exhausted. */
 void SceneAnd_052(u8 actor_idx) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     u32 flags = actor->flags_20;
 
     if (((flags & BH_SCENE_FLAG_DEAD) == 0U) &&
@@ -226,7 +226,7 @@ void SceneAnd_052(u8 actor_idx) {
 
 /* Animates spawner hatch doors, emits burst smoke/spawns, and fires periodic era-tinted shots. */
 void SceneAnd_053(u8 actor_idx, s8 unused_part) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     const BhSceneActorType *actor_types = BhScene_GetActorTypes();
     BhScenePartNode *parts = BhScene_GetParts();
     s16 root_part = actor->part_root;
@@ -421,7 +421,7 @@ void SceneAnd_053(u8 actor_idx, s8 unused_part) {
 
 /* Coordinates multi-part boss aiming, engagement bursts, and spawner updates for the actor. */
 void SceneAnd_054(u8 actor_idx) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     BhSceneActorType *actor_types = BhScene_GetActorTypes();
     BhScenePartNode *parts = BhScene_GetParts();
     BhScenePartAux *part_aux = BhScene_GetPartAux();
@@ -584,7 +584,7 @@ void SceneAnd_054(u8 actor_idx) {
 
 /* Adjusts an actor's vertical climb pitch toward target_y within +/- max_pitch bounds. */
 s32 SceneAnd_055(s32 actor_idx, s32 pitch_step, s32 max_pitch, s32 target_y) {
-    BhSceneActor *actor = &BhScene_GetActors()[(u8)actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[(u8)actor_idx];
     s16 cur_pitch = actor->pitch_10;
     s32 delta = 0;
 
@@ -611,7 +611,7 @@ s32 SceneAnd_055(s32 actor_idx, s32 pitch_step, s32 max_pitch, s32 target_y) {
 
 /* Ramps and clamps an actor's roll angle based on steering yaw delta or decay mode. */
 void SceneAnd_056(u8 actor_idx, s16 roll_step, s16 max_roll) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     const BhSceneActorType *actor_types = BhScene_GetActorTypes();
     s16 cur_roll;
     s16 neg_limit;
@@ -642,10 +642,10 @@ void SceneAnd_056(u8 actor_idx, s16 roll_step, s16 max_roll) {
 
 /* Updates airborne unit banking, rotor tilt, terrain-relative altitude, and rotor spin. */
 void SceneAnd_057(u8 actor_idx, s32 hover_offset, s32 unused_param, s16 rotor_part_idx) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
     const BhSceneActorType *actor_types = BhScene_GetActorTypes();
     BhScenePartNode *parts = BhScene_GetParts();
-    const BhScenePlayerEntity *player = BhScene_GetActivePlayer();
+    const SceneAndModelsBhScenePlayerEntity *player = BhScene_GetActivePlayer();
     u8 type_id = actor->type_id;
     s32 follow_player_y = 0;
     s16 cur_speed;
@@ -716,8 +716,8 @@ void SceneAnd_057(u8 actor_idx, s32 hover_offset, s32 unused_param, s16 rotor_pa
 
 /* Steers an airborne unit around the player's flank when facing them, or pursues at range. */
 void SceneAnd_058(u8 actor_idx) {
-    BhSceneActor *actor = &BhScene_GetActors()[actor_idx];
-    const BhScenePlayerEntity *player = BhScene_GetActivePlayer();
+    SceneAndModelsBhSceneActor *actor = &BhScene_GetActors()[actor_idx];
+    const SceneAndModelsBhScenePlayerEntity *player = BhScene_GetActivePlayer();
     s16 dx = (s16)(actor->pos_x - player->pos_x);
     s16 dz = (s16)(actor->pos_z - player->pos_z);
     s16 rel_angle = (s16)(Core_Routine_035((f32)dx, (f32)dz) - player->heading_yaw);

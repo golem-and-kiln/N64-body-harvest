@@ -83,16 +83,16 @@ typedef struct BhJavaKeyframe {
 } BhJavaKeyframe;
 
 /* Runtime view of the active player/vehicle entity pointed to by gBhState_0019. */
-typedef struct BhJavaPlayerView {
+typedef struct EraJavaUpdateBhJavaPlayerView {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
     u8 slot_06[0x14];               /* 0x06..0x19: Intermediate player fields */
     u8 type_id;                     /* 0x1A: Vehicle/player archetype index */
-} BhJavaPlayerView;
+} EraJavaUpdateBhJavaPlayerView;
 
 /* 0x50-byte actor slot entry in gBhState_0007 (flags alias at gBhState_0030). */
-typedef struct BhJavaActor {
+typedef struct EraJavaUpdateBhJavaActor {
     s16 pos_x;                      /* 0x00: World X coordinate */
     s16 pos_y;                      /* 0x02: World Y coordinate */
     s16 pos_z;                      /* 0x04: World Z coordinate */
@@ -128,7 +128,7 @@ typedef struct BhJavaActor {
     u8 slot_4c[2];                  /* 0x4C..0x4D: Reserved actor bytes */
     s8 has_los;                     /* 0x4E: Line-of-sight engagement flag */
     u8 slot_4f;                     /* 0x4F: Trailing reserved byte */
-} BhJavaActor;
+} EraJavaUpdateBhJavaActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002. */
 typedef struct BhJavaPartNode {
@@ -144,7 +144,7 @@ typedef struct BhJavaPartNode {
 } BhJavaPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhJavaActorType {
+typedef struct EraJavaUpdateBhJavaActorType {
     u8 slot_00[0x0C];               /* 0x00..0x0B: Leading archetype fields */
     u16 explosion_scale;            /* 0x0C: Explosion/blast scale (gArenaWork_0011) */
     u8 slot_0e[0x12];               /* 0x0E..0x1F: Intermediate archetype fields */
@@ -156,12 +156,12 @@ typedef struct BhJavaActorType {
     u8 slot_3c[4];                  /* 0x3C..0x3F: Intermediate archetype fields */
     s16 move_speed;                 /* 0x40: Chase movement speed (gArenaWork_0057) */
     u8 slot_42[0x26];               /* 0x42..0x67: Trailing archetype fields */
-} BhJavaActorType;
+} EraJavaUpdateBhJavaActorType;
 
 /* 0x70-byte player/vehicle archetype entry in gArenaWork_0018. */
-typedef struct BhJavaVehicleType {
+typedef struct EraJavaUpdateBhJavaVehicleType {
     s16 hit_radius;                 /* 0x00: Collision radius threshold */
     u8 slot_02[0x6E];               /* 0x02..0x6F: Remaining vehicle archetype fields */
-} BhJavaVehicleType;
+} EraJavaUpdateBhJavaVehicleType;
 
 #endif /* ERAS_ERA_JAVA_UPDATE_H */

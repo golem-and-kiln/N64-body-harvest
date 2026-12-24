@@ -6,7 +6,7 @@ STATIC_ASSERT(sizeof(BhCsProp) == 0x30, "BhCsProp must be 0x30 bytes");
 STATIC_ASSERT(offsetof(BhCsProp, switch_spec) == 0x2C, "BhCsProp.switch_spec must be at 0x2C");
 STATIC_ASSERT(sizeof(BhCsPropType) == 0x48, "BhCsPropType must be 0x48 bytes");
 STATIC_ASSERT(offsetof(BhCsPropType, flags) == 0x40, "BhCsPropType.flags must be at 0x40");
-STATIC_ASSERT(offsetof(BhCsActorState, position) == 0x4C, "BhCsActorState.position must be at 0x4C");
+STATIC_ASSERT(offsetof(ActorChoreographyOpsBhCsActorState, position) == 0x4C, "BhCsActorState.position must be at 0x4C");
 STATIC_ASSERT(sizeof(BhCsCollisionHit) == 0x20, "BhCsCollisionHit must be 0x20 bytes");
 STATIC_ASSERT(sizeof(BhCsSwitchClearEntry) == 4, "BhCsSwitchClearEntry must be 4 bytes");
 
@@ -133,7 +133,7 @@ void Cs_Task_083(s32 prop_idx) {
     void *step_raw = &gCsData_0154;
     Vec3f *step_vel = step_raw;
     void *actor_raw = &gCsData_0193;
-    const BhCsActorState *actor = actor_raw;
+    const ActorChoreographyOpsBhCsActorState *actor = actor_raw;
     s16 pos_x = prop->pos_x;
     s16 pos_y = prop->pos_y;
     s16 pos_z = prop->pos_z;

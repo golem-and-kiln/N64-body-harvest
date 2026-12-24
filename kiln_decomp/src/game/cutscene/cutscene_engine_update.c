@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "cutscene/cutscene_engine_update.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsObjectTypeInfo) == 0x48, "BhCsObjectTypeInfo must be 0x48 bytes");
-STATIC_ASSERT(sizeof(BhCsObjectInstance) == 0x30, "BhCsObjectInstance must be 0x30 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineUpdateBhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineUpdateBhCsObjectTypeInfo) == 0x48, "BhCsObjectTypeInfo must be 0x48 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineUpdateBhCsObjectInstance) == 0x30, "BhCsObjectInstance must be 0x30 bytes");
 
 /* Converts a 32-bit guest virtual address integer into an opaque pointer without casts. */
 static void *Cs_AddrToPtr(u32 addr) {
@@ -33,9 +33,9 @@ static s32 Cs_TestBitmaskPair(s32 group_idx, s32 bit_idx) {
 /* Appends one 8-byte F3DEX display list command to gBhState_0023. */
 static void Cs_EmitGfxCmd(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    CutsceneEngineUpdateBhCsGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(CutsceneEngineUpdateBhCsGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
@@ -102,8 +102,8 @@ static void Cs_SetIdentityUpper3x3(s32 mtx[BH_CS_MTX_DIM][BH_CS_MTX_DIM]) {
 
 /* Computes an object's facing-adjusted room effect spawn coordinates relative to room origin. */
 static void Cs_CalcFacingEffectOrigin(
-    const BhCsObjectInstance *inst,
-    const BhCsObjectTypeInfo *type_info,
+    const CutsceneEngineUpdateBhCsObjectInstance *inst,
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info,
     s16 *out_x,
     s16 *out_y,
     s16 *out_z,
@@ -156,7 +156,7 @@ static void Cs_CalcFacingEffectOrigin(
 }
 
 /* Plays a spatialized object sound effect using the instance's position block. */
-static void Cs_PlayObjectSfx(BhCsObjectInstance *inst, s16 sfx_id) {
+static void Cs_PlayObjectSfx(CutsceneEngineUpdateBhCsObjectInstance *inst, s16 sfx_id) {
     void *inst_raw = inst;
     f32 *inst_pos_f32 = inst_raw;
 
@@ -164,7 +164,7 @@ static void Cs_PlayObjectSfx(BhCsObjectInstance *inst, s16 sfx_id) {
 }
 
 /* Triggers one-shot or limited-repeat spatialized SFX on an object instance. */
-static void Cs_PlayObjectLoopSfx(BhCsObjectInstance *inst, const BhCsObjectTypeInfo *type_info, s16 sfx_id) {
+static void Cs_PlayObjectLoopSfx(CutsceneEngineUpdateBhCsObjectInstance *inst, const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info, s16 sfx_id) {
     if ((type_info->flags_40 & BH_CS_OBJ_F40_LIMITED_SFX) != 0U) {
         if ((s32)inst->sfx_count_0C < (s32)type_info->sfx_limit_16) {
             Cs_PlayObjectSfx(inst, sfx_id);
@@ -262,11 +262,11 @@ void Cs_Task_050(void *dl_ptr, s32 pos_x, s32 pos_y, s32 pos_z, u16 rot_z, u16 r
 
 void Cs_Task_051(u8 inst_idx, f32 *out_width, f32 *out_depth) {
     void *insts_raw = &gCsData_0169;
-    const BhCsObjectInstance *instances = insts_raw;
-    const BhCsObjectInstance *inst = &instances[inst_idx];
+    const CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
+    const CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[inst_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[inst->type_id];
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info = &obj_types[inst->type_id];
 
     if ((inst->facing == BH_CS_QUADRANT_0) || (inst->facing == BH_CS_QUADRANT_2)) {
         *out_width = (f32)type_info->width;
@@ -280,11 +280,11 @@ void Cs_Task_051(u8 inst_idx, f32 *out_width, f32 *out_depth) {
 
 void Cs_Task_052(s32 inst_idx, u8 type_id) {
     void *insts_raw = &gCsData_0169;
-    const BhCsObjectInstance *instances = insts_raw;
-    const BhCsObjectInstance *inst = &instances[inst_idx];
+    const CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
+    const CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[inst_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[type_id];
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info = &obj_types[type_id];
     s16 fx_x;
     s16 fx_y;
     s16 fx_z;
@@ -300,11 +300,11 @@ void Cs_Task_052(s32 inst_idx, u8 type_id) {
 
 void Cs_Task_053(s32 inst_idx, u8 type_id) {
     void *insts_raw = &gCsData_0169;
-    BhCsObjectInstance *instances = insts_raw;
-    BhCsObjectInstance *inst = &instances[inst_idx];
+    CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
+    CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[inst_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[type_id];
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info = &obj_types[type_id];
     s16 fx_x;
     s16 fx_y;
     s16 fx_z;
@@ -363,11 +363,11 @@ void Cs_Task_053(s32 inst_idx, u8 type_id) {
 
 void Cs_Task_054(s32 inst_idx, u8 type_id) {
     void *insts_raw = &gCsData_0169;
-    const BhCsObjectInstance *instances = insts_raw;
-    const BhCsObjectInstance *inst = &instances[inst_idx];
+    const CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
+    const CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[inst_idx];
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
-    const BhCsObjectTypeInfo *type_info = &obj_types[type_id];
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info = &obj_types[type_id];
 
     switch (type_info->effect_type) {
     case BH_CS_FX_FIRE:
@@ -395,8 +395,8 @@ void Cs_Task_054(s32 inst_idx, u8 type_id) {
 
 void Cs_Task_055(s32 inst_idx) {
     void *insts_raw = &gCsData_0169;
-    const BhCsObjectInstance *instances = insts_raw;
-    const BhCsObjectInstance *inst = &instances[inst_idx];
+    const CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
+    const CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[inst_idx];
     u8 type_id = inst->type_id;
 
     if ((inst->flags_2E & BH_CS_INST_FLAG_ACTIVE) != 0U) {
@@ -409,9 +409,9 @@ void Cs_Task_055(s32 inst_idx) {
 
 void Cs_Task_056(void) {
     void *insts_raw = &gCsData_0169;
-    BhCsObjectInstance *instances = insts_raw;
+    CutsceneEngineUpdateBhCsObjectInstance *instances = insts_raw;
     void *types_raw = Cs_AddrToPtr(gCsData_0121);
-    const BhCsObjectTypeInfo *obj_types = types_raw;
+    const CutsceneEngineUpdateBhCsObjectTypeInfo *obj_types = types_raw;
     void *masks_raw = &gBhState_0151;
     const s16 *stage_masks = masks_raw;
     s32 idx;
@@ -444,7 +444,7 @@ void Cs_Task_056(void) {
     }
 
     for (idx = 0; idx < gCsData_0161; idx++) {
-        BhCsObjectInstance *inst = &instances[idx];
+        CutsceneEngineUpdateBhCsObjectInstance *inst = &instances[idx];
         u8 type_id = inst->type_id;
         u8 bitmask_ref = inst->bitmask_idx_2D;
         s32 bitmask_idx = (s32)(bitmask_ref & BH_CS_BITMASK_IDX_MASK);
@@ -468,7 +468,7 @@ void Cs_Task_056(void) {
         }
 
         {
-            const BhCsObjectTypeInfo *type_info = &obj_types[type_id];
+            const CutsceneEngineUpdateBhCsObjectTypeInfo *type_info = &obj_types[type_id];
             f32 anim_delta = 0.0f;
             s16 sfx_id;
 

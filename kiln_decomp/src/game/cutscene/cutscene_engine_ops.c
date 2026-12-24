@@ -2,13 +2,13 @@
 #include "game_api.h"
 #include "cutscene/cutscene_engine_ops.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsVtx) == 0x10, "BhCsVtx must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhCsSceneObject) == 0x30, "BhCsSceneObject must be 0x30 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineOpsBhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineOpsBhCsVtx) == 0x10, "BhCsVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(CutsceneEngineOpsBhCsSceneObject) == 0x30, "BhCsSceneObject must be 0x30 bytes");
 STATIC_ASSERT(sizeof(BhCsSavedObjectState) == 0x1C, "BhCsSavedObjectState must be 0x1C bytes");
 STATIC_ASSERT(sizeof(BhCsSavedRoomState) == 0x1D0, "BhCsSavedRoomState must be 0x1D0 bytes");
-STATIC_ASSERT(sizeof(BhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
-STATIC_ASSERT(offsetof(BhCsDoorState, frame_dl) == 0x2C, "BhCsDoorState.frame_dl must be at 0x2C");
+STATIC_ASSERT(sizeof(CutsceneEngineOpsBhCsActorState) == 0x58, "BhCsActorState must be 0x58 bytes");
+STATIC_ASSERT(offsetof(CutsceneEngineOpsBhCsDoorState, frame_dl) == 0x2C, "BhCsDoorState.frame_dl must be at 0x2C");
 
 static const BhCsSkyBandStop sSkyPaletteDay[BH_CS_SKY_BAND_COUNT] = {
     { 0x00, 0x29U, 0x23U, 0xFFU, BH_CS_ALPHA_OPAQUE },
@@ -53,9 +53,9 @@ static s32 Cs_TestBitmaskPair(s32 group_idx, s32 bit_idx) {
 /* Appends one 8-byte F3DEX display list command to gBhState_0023. */
 static void Cs_EmitGfx(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    CutsceneEngineOpsBhCsGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(CutsceneEngineOpsBhCsGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
@@ -69,7 +69,7 @@ static s32 Cs_AllocMtxAddr(void) {
 }
 
 /* Initializes one vertex in the dynamic vertex buffer. */
-static void Cs_SetVtx(BhCsVtx *vtx, s16 x, s16 y, s16 z, u8 r, u8 g, u8 b, u8 a) {
+static void Cs_SetVtx(CutsceneEngineOpsBhCsVtx *vtx, s16 x, s16 y, s16 z, u8 r, u8 g, u8 b, u8 a) {
     vtx->x = x;
     vtx->y = y;
     vtx->z = z;
@@ -125,9 +125,9 @@ void Cs_Task_026(void) {
     void *saved_raw = &gBhState_0152;
     const BhCsSavedRoomState *saved = saved_raw;
     void *objs_raw = &gCsData_0169;
-    BhCsSceneObject *objects = objs_raw;
+    CutsceneEngineOpsBhCsSceneObject *objects = objs_raw;
     void *actor_raw = &gCsData_0193;
-    BhCsActorState *actor = actor_raw;
+    CutsceneEngineOpsBhCsActorState *actor = actor_raw;
     s32 i;
 
     for (i = 0; i < BH_CS_SAVED_OBJ_COUNT; i++) {
@@ -148,9 +148,9 @@ void Cs_Task_027(void) {
     void *saved_raw = &gBhState_0152;
     BhCsSavedRoomState *saved = saved_raw;
     void *objs_raw = &gCsData_0169;
-    const BhCsSceneObject *objects = objs_raw;
+    const CutsceneEngineOpsBhCsSceneObject *objects = objs_raw;
     void *actor_raw = &gCsData_0193;
-    const BhCsActorState *actor = actor_raw;
+    const CutsceneEngineOpsBhCsActorState *actor = actor_raw;
     s32 i;
 
     saved->has_saved_state = 1;
@@ -171,7 +171,7 @@ void Cs_Task_027(void) {
 
 void Cs_Task_028(void) {
     void *objs_raw = &gCsData_0169;
-    BhCsSceneObject *objects = objs_raw;
+    CutsceneEngineOpsBhCsSceneObject *objects = objs_raw;
     s32 i;
 
     for (i = 0; i < gCsData_0161; i++) {
@@ -183,7 +183,7 @@ void Cs_Task_028(void) {
 
 void Cs_Task_029(s32 width, s32 depth, s32 center_x, s16 pos_y, s32 center_z, u8 red, u8 green, u8 blue) {
     void *vtx_raw = Cs_AddrToPtr(gBhState_0040);
-    BhCsVtx *vtx = vtx_raw;
+    CutsceneEngineOpsBhCsVtx *vtx = vtx_raw;
     s32 half_w = width / 2;
     s32 half_d = depth / 2;
     s16 x0 = (s16)(center_x - half_w);
@@ -209,7 +209,7 @@ void Cs_Task_029(s32 width, s32 depth, s32 center_x, s16 pos_y, s32 center_z, u8
     Cs_EmitGfx(BH_CS_GFX_DP_PIPESYNC, 0U);
     Cs_EmitGfx(BH_CS_GFX_SP_SET_GEOM, BH_CS_QUAD_GEOM_SET_ZBUF);
 
-    gBhState_0040 += (u32)(sizeof(BhCsVtx) * BH_CS_QUAD_VTX_COUNT);
+    gBhState_0040 += (u32)(sizeof(CutsceneEngineOpsBhCsVtx) * BH_CS_QUAD_VTX_COUNT);
 }
 
 void Cs_Task_030(void) {
@@ -217,7 +217,7 @@ void Cs_Task_030(void) {
 
 void Cs_Task_031(void) {
     void *vtx_raw = Cs_AddrToPtr(gBhState_0040);
-    BhCsVtx *vtx = vtx_raw;
+    CutsceneEngineOpsBhCsVtx *vtx = vtx_raw;
     s16 dx = (s16)(s32)(BH_CS_SKY_TARGET_X - gCsFlt_0011);
     s16 dz = (s16)(s32)(BH_CS_SKY_TARGET_Z - gCsFlt_0013);
     s16 horiz_dist = (s16)(s32)sqrtf((f32)((dx * dx) + (dz * dz)));
@@ -269,7 +269,7 @@ void Cs_Task_031(void) {
     }
 
     Cs_EmitGfx(BH_CS_GFX_DP_PIPESYNC, 0U);
-    gBhState_0040 += (u32)(sizeof(BhCsVtx) * BH_CS_SKY_VTX_COUNT);
+    gBhState_0040 += (u32)(sizeof(CutsceneEngineOpsBhCsVtx) * BH_CS_SKY_VTX_COUNT);
     Cs_EmitGfx(BH_CS_GFX_DP_SETOTHERMODE_L, BH_CS_SKY_OM_L_AA_ZB_OPA);
     Cs_EmitGfx(BH_CS_GFX_SP_SET_GEOM, BH_CS_SKY_GEOM_RESTORE);
 }
@@ -288,7 +288,7 @@ void Cs_Task_032(s32 col, s32 row) {
     void *mesh_table_raw;
     const u32 *mesh_table;
     void *door_raw;
-    const BhCsDoorState *door;
+    const CutsceneEngineOpsBhCsDoorState *door;
     s32 tile_type;
     u16 rot_y;
 

@@ -2,9 +2,9 @@
 #include "game_api.h"
 #include "eras/era_greece_helpers.h"
 
-STATIC_ASSERT(sizeof(BhGreeceVehicleSlot) == 0x5C, "BhGreeceVehicleSlot must be 0x5C bytes");
-STATIC_ASSERT(sizeof(BhGreeceBuildingSlot) == 0x18, "BhGreeceBuildingSlot must be 0x18 bytes");
-STATIC_ASSERT(sizeof(BhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraGreeceHelpersBhGreeceVehicleSlot) == 0x5C, "BhGreeceVehicleSlot must be 0x5C bytes");
+STATIC_ASSERT(sizeof(EraGreeceHelpersBhGreeceBuildingSlot) == 0x18, "BhGreeceBuildingSlot must be 0x18 bytes");
+STATIC_ASSERT(sizeof(EraGreeceHelpersBhGreeceActor) == 0x50, "BhGreeceActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhGreeceActorTickEntry) == 0x68, "BhGreeceActorTickEntry must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhGreeceSequenceState) == 4, "BhGreeceSequenceState must be 4 bytes");
 STATIC_ASSERT(sizeof(BhGreeceVtx) == 0x10, "BhGreeceVtx must be 0x10 bytes");
@@ -77,10 +77,10 @@ static void Greece_SpawnBeamEffect(s16 pos_x, s16 pos_y, s16 pos_z, s32 param_a,
 /* Advances the active cutscene actor and runs its archetype tick callback from gArenaWork_0058. */
 static void Greece_TickCutsceneActor(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhGreeceActor *actors = actors_raw;
+    EraGreeceHelpersBhGreeceActor *actors = actors_raw;
     void *tick_raw = &gArenaWork_0058;
     const BhGreeceActorTickEntry *tick_table = tick_raw;
-    BhGreeceActor *actor = &actors[actor_idx];
+    EraGreeceHelpersBhGreeceActor *actor = &actors[actor_idx];
     BhGreeceAddrConv conv = { 0 };
 
     WorldGrid_053(actor_idx);
@@ -164,8 +164,8 @@ static void Greece_UpdateTrackTexCoords(BhGreeceVtx *verts, f32 track_x, f32 tra
 
 void Greece_Task_012(void) {
     void *veh_raw = &gBhState_0011;
-    BhGreeceVehicleSlot *vehicles = veh_raw;
-    BhGreeceVehicleSlot *tracked = &vehicles[BH_GREECE_TASK12_VEHICLE_IDX];
+    EraGreeceHelpersBhGreeceVehicleSlot *vehicles = veh_raw;
+    EraGreeceHelpersBhGreeceVehicleSlot *tracked = &vehicles[BH_GREECE_TASK12_VEHICLE_IDX];
 
     if ((tracked->flags_20 & BH_GREECE_VEHICLE_ACTIVE_FLAG) == 0U) {
         Greece_UnregisterOverlayTask(Greece_Task_012);
@@ -225,7 +225,7 @@ s32 Greece_Task_018(void) {
     void *grid_raw = Greece_AddrToPtr((u32)gBhState_0018);
     u16 *tile_grid = grid_raw;
     void *bld_raw = &gBhState_0015;
-    BhGreeceBuildingSlot *buildings = bld_raw;
+    EraGreeceHelpersBhGreeceBuildingSlot *buildings = bld_raw;
     s16 tick;
 
     gArenaWork_0027 = 0;
@@ -327,7 +327,7 @@ s32 Greece_Task_018(void) {
         break;
 
     case BH_GREECE_ERUPT_PHASE_FINISH: {
-        BhGreeceBuildingSlot *target_bld = &buildings[gArenaWork_0032];
+        EraGreeceHelpersBhGreeceBuildingSlot *target_bld = &buildings[gArenaWork_0032];
 
         target_bld->pos_y = (s16)(PlayerControl_012(target_bld->pos_x, target_bld->pos_z) >> BH_GREECE_TERRAIN_SHIFT);
         gArenaWork_0034 = 0U;
@@ -347,9 +347,9 @@ s32 Greece_Task_019(void) {
     void *seq_raw = &gArenaWork_0007;
     BhGreeceSequenceState *seq = seq_raw;
     void *actors_raw = &gBhState_0007;
-    BhGreeceActor *actors = actors_raw;
+    EraGreeceHelpersBhGreeceActor *actors = actors_raw;
     void *bld_raw = &gBhState_0015;
-    const BhGreeceBuildingSlot *buildings = bld_raw;
+    const EraGreeceHelpersBhGreeceBuildingSlot *buildings = bld_raw;
 
     gArenaWork_0027 = 0;
     if (gArenaWork_0008 != (s16)BH_GREECE_SLOT_NONE) {
@@ -359,8 +359,8 @@ s32 Greece_Task_019(void) {
     switch (seq->phase) {
     case BH_GREECE_SINK_PHASE_SPAWN: {
         u8 actor_idx;
-        BhGreeceActor *actor;
-        const BhGreeceBuildingSlot *ref_bld;
+        EraGreeceHelpersBhGreeceActor *actor;
+        const EraGreeceHelpersBhGreeceBuildingSlot *ref_bld;
         u32 flags;
 
         gArenaWork_0032 = (u8)VehiclePhysics_174(BH_GREECE_T19_PROBE_X, BH_GREECE_T19_PROBE_Z);
@@ -456,7 +456,7 @@ s32 Greece_Task_020(void) {
     void *seq_raw = &gArenaWork_0007;
     BhGreeceSequenceState *seq = seq_raw;
     void *actors_raw = &gBhState_0007;
-    BhGreeceActor *actors = actors_raw;
+    EraGreeceHelpersBhGreeceActor *actors = actors_raw;
 
     gArenaWork_0027 = 0;
     gArenaWork_0048 = BH_GREECE_T20_WORK_48;
@@ -476,7 +476,7 @@ s32 Greece_Task_020(void) {
     switch (seq->phase) {
     case BH_GREECE_TRANS_PHASE_SPAWN: {
         u8 actor_idx;
-        const BhGreeceActor *tracked;
+        const EraGreeceHelpersBhGreeceActor *tracked;
 
         seq->timer = 0;
         seq->phase = (s16)(seq->phase + 1);
@@ -488,7 +488,7 @@ s32 Greece_Task_020(void) {
 
         actor_idx = WorldGrid_016(BH_GREECE_CUTSCENE_ACTOR_TYPE);
         if (actor_idx != BH_GREECE_SLOT_NONE) {
-            BhGreeceActor *actor = &actors[actor_idx];
+            EraGreeceHelpersBhGreeceActor *actor = &actors[actor_idx];
             u32 flags = actor->flags & BH_GREECE_ACTOR_FLAG_SPAWN_CLEAR;
 
             actor->flags = flags;
@@ -537,7 +537,7 @@ s32 Greece_Task_020(void) {
         break;
 
     case BH_GREECE_TRANS_PHASE_ASCEND: {
-        BhGreeceActor *tracked = &actors[gArenaWork_0008];
+        EraGreeceHelpersBhGreeceActor *tracked = &actors[gArenaWork_0008];
 
         osSyncPrintf("transport up point %d,%d,%d\n", tracked->pos_x + BH_GREECE_T20_LOG_X_OFFSET,
                      (s32)tracked->pos_y, (s32)tracked->pos_z);
@@ -597,7 +597,7 @@ void Greece_Task_021(void) {
 
     case BH_GREECE_OBJ_STAGE_5: {
         void *player_raw = Greece_AddrToPtr(gBhState_0019);
-        const BhGreecePlayerView *player = player_raw;
+        const EraGreeceHelpersBhGreecePlayerView *player = player_raw;
 
         if (player->type_id == BH_GREECE_PLAYER_TYPE_7) {
             World_Routine_007(BH_GREECE_OBJ_STAGE_6);
@@ -672,7 +672,7 @@ s32 Greece_Task_022(void) {
     void *right_raw = Core_Routine_055((s32)Greece_PtrToSegAddr(gRspSegment_0010));
     BhGreeceVtx *right_verts = right_raw;
     void *player_raw = Greece_AddrToPtr(gBhState_0019);
-    const BhGreecePlayerView *player = player_raw;
+    const EraGreeceHelpersBhGreecePlayerView *player = player_raw;
     f32 left_x = (f32)((((f64)(f32)sins(player->yaw) / BH_GREECE_TRIG_SCALE) * half_width) + (f64)player->pos_fx);
     f32 left_z = (f32)((f64)player->pos_fz - (((f64)(f32)coss(player->yaw) / BH_GREECE_TRIG_SCALE) * half_width));
     f32 right_x;

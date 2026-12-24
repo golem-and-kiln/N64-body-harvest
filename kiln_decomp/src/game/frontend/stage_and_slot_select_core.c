@@ -4,7 +4,7 @@
 
 STATIC_ASSERT(sizeof(BhFeStageGfxCmd) == 8, "BhFeStageGfxCmd must be 8 bytes");
 STATIC_ASSERT(sizeof(BhFeStageVtx) == 0x10, "BhFeStageVtx must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhFeRgbColor) == 3, "BhFeRgbColor must be 3 bytes");
+STATIC_ASSERT(sizeof(StageAndSlotBhFeRgbColor) == 3, "BhFeRgbColor must be 3 bytes");
 STATIC_ASSERT(sizeof(BhFeLightPreset) == 5, "BhFeLightPreset must be 5 bytes");
 STATIC_ASSERT(sizeof(BhFeLightSlot) == 0x1C, "BhFeLightSlot must be 0x1C bytes");
 STATIC_ASSERT(offsetof(BhFeLightSlot, enabled) == 0x18, "BhFeLightSlot.enabled must be at 0x18");
@@ -183,10 +183,10 @@ void Fe_Task_097(s32 preset_idx) {
 
     if (preset->ambient_idx != BH_FE_LIGHT_INDEX_NONE) {
         void *palette_raw = Fe_AddrToPtr(gFeData_0212);
-        const BhFeRgbColor *palette = palette_raw;
-        const BhFeRgbColor *src_rgb = &palette[preset->ambient_idx];
+        const StageAndSlotBhFeRgbColor *palette = palette_raw;
+        const StageAndSlotBhFeRgbColor *src_rgb = &palette[preset->ambient_idx];
         void *amb_raw = &gFeData_0225;
-        BhFeRgbColor *amb = amb_raw;
+        StageAndSlotBhFeRgbColor *amb = amb_raw;
 
         amb->r = src_rgb->r;
         amb->g = src_rgb->g;

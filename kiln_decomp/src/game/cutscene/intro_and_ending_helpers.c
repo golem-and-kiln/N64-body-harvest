@@ -2,16 +2,16 @@
 #include "game_api.h"
 #include "cutscene/intro_and_ending_helpers.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsVtx) == 0x10, "BhCsVtx must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhCsBillboardAxes) == 0x18, "BhCsBillboardAxes must be 0x18 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsGfxCmdV2) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsVtxV2) == 0x10, "BhCsVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsBillboardAxesV2) == 0x18, "BhCsBillboardAxes must be 0x18 bytes");
 STATIC_ASSERT(sizeof(BhCsFlatEffect) == 0x14, "BhCsFlatEffect must be 0x14 bytes");
 STATIC_ASSERT(offsetof(BhCsFlatEffect, size) == 0x0A, "BhCsFlatEffect.size must be at 0x0A");
 STATIC_ASSERT(offsetof(BhCsFlatEffect, fade_step) == 0x12, "BhCsFlatEffect.fade_step must be at 0x12");
 STATIC_ASSERT(sizeof(BhCsFlatEffectDesc) == 0x08, "BhCsFlatEffectDesc must be 0x08 bytes");
 STATIC_ASSERT(sizeof(BhCsFlatEffectColor) == 0x04, "BhCsFlatEffectColor must be 0x04 bytes");
-STATIC_ASSERT(sizeof(BhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
-STATIC_ASSERT(sizeof(BhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsEffectSlotV2) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
+STATIC_ASSERT(sizeof(IntroAndEndingBhCsEffectUnitV2) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
 
 /* Converts a 32-bit guest address into a generic pointer without plain pointer casts. */
 static void *Cs_AddrToPtr(u32 addr) {
@@ -51,23 +51,23 @@ static const BhCsFlatEffectDesc *Cs_GetFlatEffectDescs(void) {
 /* Appends one 64-bit RSP/RDP display-list command to gBhState_0023. */
 static void Cs_EmitGfx(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    IntroAndEndingBhCsGfxCmdV2 *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(IntroAndEndingBhCsGfxCmdV2);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
 
 /* Allocates four contiguous RSP vertices from gBhState_0040. */
-static BhCsVtx *Cs_AllocQuadVertices(void) {
+static IntroAndEndingBhCsVtxV2 *Cs_AllocQuadVertices(void) {
     void *vtx_raw = Cs_AddrToPtr(gBhState_0040);
 
-    gBhState_0040 += BH_CS_FLAT_VTX_PER_QUAD * (u32)sizeof(BhCsVtx);
+    gBhState_0040 += BH_CS_FLAT_VTX_PER_QUAD * (u32)sizeof(IntroAndEndingBhCsVtxV2);
     return vtx_raw;
 }
 
 /* Writes one billboard quad vertex from floating-point world coordinates and shared RGB/alpha. */
-static void Cs_WriteBillboardVtx(BhCsVtx *vtx, f32 x, f32 y, f32 z, s16 s, s16 t, const u8 *rgb, u8 alpha) {
+static void Cs_WriteBillboardVtx(IntroAndEndingBhCsVtxV2 *vtx, f32 x, f32 y, f32 z, s16 s, s16 t, const u8 *rgb, u8 alpha) {
     vtx->x = (s16)(s32)x;
     vtx->y = (s16)(s32)y;
     vtx->z = (s16)(s32)z;
@@ -99,7 +99,7 @@ static void Cs_EmitFlatTextureSetup(u32 tex_phys_addr, u32 settimg_hi, u32 setti
 }
 
 /* Initializes one pre-allocated special-effect slot in gCsData_0259. */
-static void Cs_InitDedicatedSlot(BhCsEffectSlot *slots, s32 slot_idx, u8 effect_type) {
+static void Cs_InitDedicatedSlot(IntroAndEndingBhCsEffectSlotV2 *slots, s32 slot_idx, u8 effect_type) {
     slots[slot_idx].type = effect_type;
     slots[slot_idx].unit_count = 0U;
     slots[slot_idx].head_unit = BH_CS_UNIT_LIST_EMPTY;
@@ -108,7 +108,7 @@ static void Cs_InitDedicatedSlot(BhCsEffectSlot *slots, s32 slot_idx, u8 effect_
 
 void Cs_Task_207(void) {
     void *axes_raw = &gCsData_0250;
-    const BhCsBillboardAxes *axes = axes_raw;
+    const IntroAndEndingBhCsBillboardAxesV2 *axes = axes_raw;
     const u8 *rgb = Cs_AddrToPtr(gCsData_0253);
     f32 scale = gCsFlt_0031;
     f32 rx = scale * axes->right.x;
@@ -119,7 +119,7 @@ void Cs_Task_207(void) {
     f32 uz = scale * axes->up.z;
     s16 tex_s = (s16)(gCsData_0255 << BH_CS_FLAT_TEX_COORD_SHIFT);
     s16 tex_t = (s16)(gCsData_0256 << BH_CS_FLAT_TEX_COORD_SHIFT);
-    BhCsVtx *vtx = Cs_AllocQuadVertices();
+    IntroAndEndingBhCsVtxV2 *vtx = Cs_AllocQuadVertices();
 
     Cs_WriteBillboardVtx(&vtx[0], gCsFlt_0028 + rx, gCsFlt_0029 + ry, gCsFlt_0030 + rz, 0, 0, rgb, gCsData_0254);
     Cs_WriteBillboardVtx(&vtx[1], gCsFlt_0028 + ux, gCsFlt_0029 + uy, gCsFlt_0030 + uz, tex_s, 0, rgb, gCsData_0254);
@@ -375,9 +375,9 @@ void Cs_Task_217(s32 p0) {
 
 void Cs_Task_218(void) {
     void *slots_raw = &gCsData_0259;
-    BhCsEffectSlot *slots = slots_raw;
+    IntroAndEndingBhCsEffectSlotV2 *slots = slots_raw;
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
+    IntroAndEndingBhCsEffectUnitV2 *units = units_raw;
     s32 i;
 
     Cs_Task_208();

@@ -49,7 +49,7 @@ typedef enum BhCsSparkMode {
 #define BH_CS_SPARK_COUNT_CAP    0x33
 
 /* Active special effect descriptor slot in gCsData_0259 (15 entries, 0x0C bytes each). */
-typedef struct BhCsEffectSlot {
+typedef struct CameraPathsStateBhCsEffectSlot {
     u8 type;
     u8 slot_01;      /* Reserved/unused byte at offset 0x01. */
     s16 slot_02;     /* Sub-field written by auxiliary effect helpers at offset 0x02. */
@@ -58,10 +58,10 @@ typedef struct BhCsEffectSlot {
     s16 head_unit;
     s16 tail_unit;
     s16 emitter_unit;
-} BhCsEffectSlot;
+} CameraPathsStateBhCsEffectSlot;
 
 /* Individual special effect or particle unit in gCsData_0270 (200 entries, 0x16 bytes each). */
-typedef struct BhCsEffectUnit {
+typedef struct CameraPathsStateBhCsEffectUnit {
     u8 active;
     u8 slot_01;      /* Alignment byte at offset 0x01. */
     s16 param_02;
@@ -77,6 +77,6 @@ typedef struct BhCsEffectUnit {
     u8 mode;
     u8 slot_13;      /* Alignment byte at offset 0x13. */
     s16 radius;
-} BhCsEffectUnit;
+} CameraPathsStateBhCsEffectUnit;
 
 #endif /* CUTSCENE_CAMERA_PATHS_STATE_H */

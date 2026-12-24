@@ -101,13 +101,13 @@ typedef union BhCsAddrConv {
 } BhCsAddrConv;
 
 /* 8-byte RSP/RDP display-list command record. */
-typedef struct BhCsGfxCmd {
+typedef struct IntroAndEndingBhCsGfxCmd {
     u32 w0;                 /* 0x00: Primary command word */
     u32 w1;                 /* 0x04: Secondary parameter or physical address */
-} BhCsGfxCmd;
+} IntroAndEndingBhCsGfxCmd;
 
 /* 16-byte N64 RSP textured/colored vertex entry. */
-typedef struct BhCsVtx {
+typedef struct IntroAndEndingBhCsVtx {
     s16 x;                  /* 0x00: World-space X coordinate */
     s16 y;                  /* 0x02: World-space Y coordinate */
     s16 z;                  /* 0x04: World-space Z coordinate */
@@ -118,16 +118,16 @@ typedef struct BhCsVtx {
     u8 g;                   /* 0x0D: Vertex green component */
     u8 b;                   /* 0x0E: Vertex blue component */
     u8 a;                   /* 0x0F: Vertex alpha component */
-} BhCsVtx;
+} IntroAndEndingBhCsVtx;
 
 /* Camera-aligned billboard basis vectors stored at gCsData_0250 (0x18 bytes). */
-typedef struct BhCsBillboardAxes {
+typedef struct IntroAndEndingBhCsBillboardAxes {
     Vec3f right;            /* 0x00: Camera right vector */
     Vec3f up;               /* 0x0C: Camera up vector */
-} BhCsBillboardAxes;
+} IntroAndEndingBhCsBillboardAxes;
 
 /* 12-byte special-effect slot descriptor in the table at gCsData_0259. */
-typedef struct BhCsEffectSlot {
+typedef struct IntroAndEndingBhCsEffectSlot {
     u8 type;                /* 0x00: Effect type ID (0xFA when free) */
     u8 slot_01[3];          /* 0x01: Auxiliary slot configuration bytes */
     u8 unit_count;          /* 0x04: Active linked unit count */
@@ -135,10 +135,10 @@ typedef struct BhCsEffectSlot {
     s16 head_unit;          /* 0x06: First unit index in gCsData_0270 */
     s16 tail_unit;          /* 0x08: Last unit index in gCsData_0270 */
     s16 aux_unit;           /* 0x0A: Auxiliary anchor unit index */
-} BhCsEffectSlot;
+} IntroAndEndingBhCsEffectSlot;
 
 /* 22-byte generic pooled effect unit record in gCsData_0270. */
-typedef struct BhCsEffectUnit {
+typedef struct IntroAndEndingBhCsEffectUnit {
     s16 active;             /* 0x00: Nonzero while allocated */
     s16 size;               /* 0x02: Quad or sprite scale parameter */
     s16 next_unit;          /* 0x04: Next linked unit index (-5/-6 terminates) */
@@ -152,7 +152,7 @@ typedef struct BhCsEffectUnit {
     u8 alpha;               /* 0x11: Opacity / lifetime byte */
     u8 phase_12;            /* 0x12: Effect phase or secondary opacity byte */
     u8 data_13[3];          /* 0x13: Trailing unit bytes */
-} BhCsEffectUnit;
+} IntroAndEndingBhCsEffectUnit;
 
 /* 22-byte oscillating sprite unit used by Cs_Task_195 (effect type 4). */
 typedef struct BhCsOscSpriteUnit {
@@ -208,7 +208,7 @@ typedef struct BhCsSpurtAnchorUnit {
 } BhCsSpurtAnchorUnit;
 
 /* 22-byte spurt controller unit checked by Cs_Task_198. */
-typedef struct BhCsSpurtCtrlUnit {
+typedef struct IntroAndEndingBhCsSpurtCtrlUnit {
     s16 active;             /* 0x00: Nonzero while allocated */
     s16 size;               /* 0x02: Controller scale */
     s16 next_unit;          /* 0x04: First droplet unit index */
@@ -216,7 +216,7 @@ typedef struct BhCsSpurtCtrlUnit {
     u8 data_08[6];          /* 0x08: Emitter parameters */
     u16 spawn_delay;        /* 0x0E: Countdown before particles become visible */
     u8 data_10[6];          /* 0x10: Trailing controller bytes */
-} BhCsSpurtCtrlUnit;
+} IntroAndEndingBhCsSpurtCtrlUnit;
 
 /* 22-byte jet-stream emitter head unit used by Cs_Task_200..Cs_Task_205. */
 typedef struct BhCsJetEmitterUnit {

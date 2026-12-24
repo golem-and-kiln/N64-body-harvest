@@ -106,7 +106,7 @@ typedef union BhCometAddrConv {
 } BhCometAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometTablesBhCometActor {
     s16 pos_x;             /* 0x00: World X coordinate */
     s16 pos_y;             /* 0x02: World Y coordinate */
     s16 pos_z;             /* 0x04: World Z coordinate */
@@ -130,35 +130,35 @@ typedef struct BhCometActor {
     u8 slot_37;            /* 0x37: State byte */
     s16 fx_handle;         /* 0x38: Persistent HUD beam effect handle */
     u8 slot_3A[0x16];      /* 0x3A..0x4F: Trailing actor state bytes */
-} BhCometActor;
+} EraCometTablesBhCometActor;
 
 /* 0x50-byte grandparent boss view in gBhState_0007 storing child turret indices in bytes 0..3. */
-typedef struct BhCometLinkedActor {
+typedef struct EraCometTablesBhCometLinkedActor {
     u8 links[4];           /* 0x00..0x03: Linked sub-actor slot indices (0xFF when detached) */
     u8 slot_04[0x1C];      /* 0x04..0x1F: Intermediate actor bytes */
     u32 flags;             /* 0x20: Actor state bitmask */
     u8 slot_24;            /* 0x24: State byte */
     u8 parent_idx;         /* 0x25: Linked parent actor index */
     u8 slot_26[0x2A];      /* 0x26..0x4F: Trailing actor bytes */
-} BhCometLinkedActor;
+} EraCometTablesBhCometLinkedActor;
 
 /* 0x10-byte articulated part entry in gArenaWork_0002. */
-typedef struct BhCometPartNode {
+typedef struct EraCometTablesBhCometPartNode {
     u8 slot_00[6];         /* 0x00..0x05: Local offset fields */
     u16 rot_z;             /* 0x06: Joint Z rotation angle */
     u8 slot_08[4];         /* 0x08..0x0B: Secondary rotation fields */
     s8 child_idx;          /* 0x0C: Child part index */
     s8 sibling_idx;        /* 0x0D: Sibling part index */
     u16 slot_0E;           /* 0x0E: Trailing part flags */
-} BhCometPartNode;
+} EraCometTablesBhCometPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhCometActorType {
+typedef struct EraCometTablesBhCometActorType {
     u32 model_addr;        /* 0x00: Guest address of HUD debris model */
     u8 slot_04[8];         /* 0x04..0x0B: Intermediate archetype fields */
     u16 explosion_scale;   /* 0x0C: Explosion radius / debris parameter */
     u8 slot_0E[0x5A];      /* 0x0E..0x67: Trailing archetype fields */
-} BhCometActorType;
+} EraCometTablesBhCometActorType;
 
 /* Runtime state view pointed to by gGameData_0007. */
 typedef struct BhCometCamView {

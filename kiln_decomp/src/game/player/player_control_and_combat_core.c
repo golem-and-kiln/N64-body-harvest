@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "player/player_control_and_combat_core.h"
 
-STATIC_ASSERT(sizeof(BhGfxCmd) == 8, "BhGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(PlayerControlAndBhGfxCmd) == 8, "BhGfxCmd must be 8 bytes");
 STATIC_ASSERT(sizeof(BhTerrainVtx) == 16, "BhTerrainVtx must be 16 bytes");
 STATIC_ASSERT(sizeof(BhTerrainCell) == 6, "BhTerrainCell must be 6 bytes");
 STATIC_ASSERT(sizeof(BhTerrainRing) == 0x968, "BhTerrainRing must be 0x968 bytes");
@@ -30,9 +30,9 @@ static u32 PlayerControl_K0PhysAddr(const void *ptr) {
 
 static void PlayerControl_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = PlayerControl_AddrToPtr(gBhState_0023);
-    BhGfxCmd *cmd = cmd_raw;
+    PlayerControlAndBhGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhGfxCmd);
+    gBhState_0023 += (u32)sizeof(PlayerControlAndBhGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }

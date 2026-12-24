@@ -3,10 +3,10 @@
 #include "eras/era_america_update.h"
 
 STATIC_ASSERT(sizeof(BhAmericaColor3) == 3, "BhAmericaColor3 must be 3 bytes");
-STATIC_ASSERT(sizeof(BhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraAmericaUpdateBhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhAmericaPairActor) == 0x50, "BhAmericaPairActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhAmericaPartNode) == 0x10, "BhAmericaPartNode must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhAmericaActorTypeInfo) == 0x68, "BhAmericaActorTypeInfo must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraAmericaUpdateBhAmericaActorTypeInfo) == 0x68, "BhAmericaActorTypeInfo must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhAmericaVehicleTypeEntry) == 0x70, "BhAmericaVehicleTypeEntry must be 0x70 bytes");
 
 /* Converts a 32-bit N64 virtual address integer into a generic pointer without pointer casts. */
@@ -26,7 +26,7 @@ static s32 BhAmerica_PtrToSegAddr(void *ptr) {
 }
 
 /* Returns the typed actor table at gBhState_0007. */
-static BhAmericaActor *BhAmerica_GetActors(void) {
+static EraAmericaUpdateBhAmericaActor *BhAmerica_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
@@ -47,7 +47,7 @@ static BhAmericaPartNode *BhAmerica_GetParts(void) {
 }
 
 /* Returns the actor archetype table at gArenaWork_0010. */
-static BhAmericaActorTypeInfo *BhAmerica_GetActorTypes(void) {
+static EraAmericaUpdateBhAmericaActorTypeInfo *BhAmerica_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
@@ -63,7 +63,7 @@ static BhAmericaPlayerEntity *BhAmerica_GetPlayer(void) {
  * Note: CameraAnd_035 performs this exact calculation and returns Core_Routine_035's
  * s16 pitch in $v0, but bh_prototypes.h declares CameraAnd_035 returning void.
  */
-static s16 BhAmerica_CalcAimPitch(const BhAmericaActor *actor) {
+static s16 BhAmerica_CalcAimPitch(const EraAmericaUpdateBhAmericaActor *actor) {
     const BhAmericaPlayerEntity *player = BhAmerica_GetPlayer();
     s16 dx = (s16)(player->pos_x - actor->pos_x);
     s16 dy = (s16)(player->pos_y - actor->pos_y);
@@ -78,7 +78,7 @@ static s16 BhAmerica_CalcAimPitch(const BhAmericaActor *actor) {
  * but bh_prototypes.h declares CameraAnd_041 returning void.
  */
 static s32 BhAmerica_FireAimedRay(u8 actor_idx, s32 weapon_slot, s16 yaw_offset, s16 pitch) {
-    const BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    const EraAmericaUpdateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     u16 aim_yaw = (u16)(actor->yaw + (u16)yaw_offset);
     s32 target_x = (s32)((f64)actor->pos_x + (15000.0 * ((f64)(f32)coss(aim_yaw) / BH_AMERICA_FIXED16_SCALE)));
     s32 target_z = (s32)((f64)actor->pos_z + (15000.0 * ((f64)(f32)sins(aim_yaw) / BH_AMERICA_FIXED16_SCALE)));
@@ -99,7 +99,7 @@ static s32 BhAmerica_TestBeamProbe(
     const BhAmericaPartNode *target_part,
     Vec3s *probe
 ) {
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     s32 out_vec[3];
     s16 tmp_vec[3];
 
@@ -120,10 +120,10 @@ static s32 BhAmerica_TestBeamProbe(
 }
 
 void America_Task_048(u8 actor_idx) {
-    BhAmericaActor *actors = BhAmerica_GetActors();
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaUpdateBhAmericaActor *actors = BhAmerica_GetActors();
+    EraAmericaUpdateBhAmericaActor *actor = &actors[actor_idx];
     BhAmericaPartNode *parts = BhAmerica_GetParts();
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     BhAmericaPlayerEntity *player = BhAmerica_GetPlayer();
     void *color_raw = &gAmericaData_0016;
     const BhAmericaColor3 *color_src = color_raw;
@@ -220,7 +220,7 @@ void America_Task_048(u8 actor_idx) {
 
 void America_Task_049(s32 actor_idx_arg) {
     s32 actor_idx = actor_idx_arg & 0xFF;
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaUpdateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     u32 flags = actor->flags;
 
     if ((flags & BH_AMERICA_FLAG_BIT_1000) != 0U) {
@@ -234,9 +234,9 @@ void America_Task_049(s32 actor_idx_arg) {
 }
 
 void America_Task_050(s32 actor_idx_arg) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx_arg & 0xFF];
+    EraAmericaUpdateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx_arg & 0xFF];
     BhAmericaPartNode *parts = BhAmerica_GetParts();
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     u32 flags = actor->flags;
     s16 child_part_idx = (s16)parts[actor->root_part_idx].child_idx;
 
@@ -267,11 +267,11 @@ void America_Task_051(
     s16 max_roll,
     f32 speed_damping
 ) {
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaUpdateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     BhAmericaPartNode *parts = BhAmerica_GetParts();
     BhAmericaPartNode *part_a = &parts[part_a_idx];
     BhAmericaPartNode *part_b = &parts[part_b_idx];
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     s32 level_pitch = 0;
     s32 level_roll = 0;
     f64 lift = (f64)actor->lift_vel;
@@ -378,17 +378,17 @@ void America_Task_051(
 
 void America_Task_052(u8 actor_idx, s32 rate_x, s32 rate_y) {
     u8 type_id = BhAmerica_GetActors()[actor_idx].type_id;
-    BhAmericaActorTypeInfo *type_info = &BhAmerica_GetActorTypes()[type_id];
+    EraAmericaUpdateBhAmericaActorTypeInfo *type_info = &BhAmerica_GetActorTypes()[type_id];
 
     type_info->turn_rate_x = (s16)(s32)((f32)rate_x * 1.0f);
     type_info->turn_rate_y = (s16)(s32)((f32)rate_y * 1.0f);
 }
 
 void America_Task_053(u8 actor_idx) {
-    BhAmericaActor *actors = BhAmerica_GetActors();
+    EraAmericaUpdateBhAmericaActor *actors = BhAmerica_GetActors();
     BhAmericaPairActor *pair_actors = BhAmerica_GetPairActors();
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActor *actor = &actors[actor_idx];
     BhAmericaPairActor *link = &pair_actors[actor->parent_idx];
     u8 child_a = link->child_a;
     u8 child_b = link->child_b;
@@ -430,8 +430,8 @@ void America_Task_053(u8 actor_idx) {
                     HudAnd_012(pos_x, pos_y, pos_z, 0x320U, 0xF, 0xA, 0x28);
                 }
             } else {
-                BhAmericaActor *actor_a = &actors[child_a];
-                BhAmericaActor *actor_b = &actors[child_b];
+                EraAmericaUpdateBhAmericaActor *actor_a = &actors[child_a];
+                EraAmericaUpdateBhAmericaActor *actor_b = &actors[child_b];
 
                 actor_a->flags &= ~BH_AMERICA_FLAG_BIT_400000;
                 actor_b->flags &= ~BH_AMERICA_FLAG_BIT_400000;
@@ -456,10 +456,10 @@ void America_Task_053(u8 actor_idx) {
 }
 
 void America_Task_054(u8 actor_idx) {
-    BhAmericaActor *actors = BhAmerica_GetActors();
-    BhAmericaActor *actor = &actors[actor_idx];
-    BhAmericaActor *parent = &actors[actor->parent_idx];
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActor *actors = BhAmerica_GetActors();
+    EraAmericaUpdateBhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaUpdateBhAmericaActor *parent = &actors[actor->parent_idx];
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     BhAmericaPlayerEntity *player = BhAmerica_GetPlayer();
     void *veh_raw = &gArenaWork_0018;
     const BhAmericaVehicleTypeEntry *vehicle_types = veh_raw;
@@ -549,9 +549,9 @@ void America_Task_055(s32 actor_idx_arg) {
 
 void America_Task_056(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
-    BhAmericaActor *actors = BhAmerica_GetActors();
-    BhAmericaActor *actor = &actors[actor_idx];
-    BhAmericaActor *parent = &actors[actor->parent_idx];
+    EraAmericaUpdateBhAmericaActor *actors = BhAmerica_GetActors();
+    EraAmericaUpdateBhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaUpdateBhAmericaActor *parent = &actors[actor->parent_idx];
     BhAmericaPartNode *parts = BhAmerica_GetParts();
     BhAmericaPlayerEntity *player = BhAmerica_GetPlayer();
     s32 target_height = 0x190;
@@ -666,7 +666,7 @@ s32 America_Task_057(u8 actor_idx) {
     void *probe_c_raw = &gAmericaData_0027;
     const Vec3s *probe_c_src = probe_c_raw;
     Vec3s probe_c = *probe_c_src;
-    BhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
+    EraAmericaUpdateBhAmericaActor *actor = &BhAmerica_GetActors()[actor_idx];
     BhAmericaPartNode *parts = BhAmerica_GetParts();
     s8 root_idx = (s8)actor->root_part_idx;
     s8 child_idx = parts[actor->root_part_idx].child_idx;
@@ -689,14 +689,14 @@ s32 America_Task_057(u8 actor_idx) {
 }
 
 void America_Task_058(u8 actor_idx, s32 offset_x, s32 offset_y, s32 offset_z, s32 direction) {
-    BhAmericaActor *actors = BhAmerica_GetActors();
+    EraAmericaUpdateBhAmericaActor *actors = BhAmerica_GetActors();
     BhAmericaPairActor *pair_actors = BhAmerica_GetPairActors();
     BhAmericaPartNode *parts = BhAmerica_GetParts();
-    BhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
+    EraAmericaUpdateBhAmericaActorTypeInfo *actor_types = BhAmerica_GetActorTypes();
     BhAmericaPlayerEntity *player = BhAmerica_GetPlayer();
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaUpdateBhAmericaActor *actor = &actors[actor_idx];
     u8 type_id = actor->type_id;
-    BhAmericaActor *parent = &actors[actor->parent_idx];
+    EraAmericaUpdateBhAmericaActor *parent = &actors[actor->parent_idx];
     BhAmericaPairActor *grandparent = &pair_actors[parent->parent_idx];
     u8 twin_a = grandparent->child_a;
     u8 twin_b = grandparent->child_b;
@@ -812,8 +812,8 @@ void America_Task_058(u8 actor_idx, s32 offset_x, s32 offset_y, s32 offset_z, s3
                 (actor->phase_timer >= -0x2B) &&
                 (America_Task_057(actor_idx) != 0) &&
                 ((actor->flags & BH_AMERICA_FLAG_BIT_1000) == 0U)) {
-                BhAmericaActor *twin_actor_a = &actors[twin_a];
-                BhAmericaActor *twin_actor_b = &actors[twin_b];
+                EraAmericaUpdateBhAmericaActor *twin_actor_a = &actors[twin_a];
+                EraAmericaUpdateBhAmericaActor *twin_actor_b = &actors[twin_b];
 
                 VehiclePhysics_035(&player->pos_x, (u16)(actor->yaw + BH_AMERICA_ANGLE_180_DEG), 0, 60.0f);
                 WaveAnd_062(actor_idx, 0x135);

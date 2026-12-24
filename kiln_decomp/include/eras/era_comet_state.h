@@ -52,7 +52,7 @@ typedef union BhCometAddrConv {
 } BhCometAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometStateBhCometActor {
     s16 pos_x;             /* 0x00: World X coordinate */
     s16 pos_y;             /* 0x02: World Y coordinate */
     s16 pos_z;             /* 0x04: World Z coordinate */
@@ -96,10 +96,10 @@ typedef struct BhCometActor {
     u8 slot_4C[2];         /* 0x4C..0x4D: Reserved runtime bytes */
     s8 active_flag;        /* 0x4E: Non-zero when enemy attack logic is enabled */
     u8 slot_4F;            /* 0x4F: Reserved trailing byte */
-} BhCometActor;
+} EraCometStateBhCometActor;
 
 /* 0x10-byte articulated part node in gArenaWork_0002 (rot_y alias at gArenaWork_0004). */
-typedef struct BhCometPartNode {
+typedef struct EraCometStateBhCometPartNode {
     s16 pos_x;             /* 0x00: Local X offset */
     s16 pos_y;             /* 0x02: Local Y offset */
     s16 pos_z;             /* 0x04: Local Z offset */
@@ -109,7 +109,7 @@ typedef struct BhCometPartNode {
     s8 child_idx;          /* 0x0C: Primary child part index */
     s8 sibling_idx;        /* 0x0D: Sibling part index */
     u16 slot_0E;           /* 0x0E: Reserved trailing halfword */
-} BhCometPartNode;
+} EraCometStateBhCometPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
 typedef struct BhCometActorType {
@@ -126,7 +126,7 @@ typedef struct BhCometActorType {
 } BhCometActorType;
 
 /* Runtime view of the active player/vehicle struct pointed to by gBhState_0019. */
-typedef struct BhCometPlayer {
+typedef struct EraCometStateBhCometPlayer {
     s16 pos_x;             /* 0x00: World X coordinate */
     s16 pos_y;             /* 0x02: World Y coordinate */
     s16 pos_z;             /* 0x04: World Z coordinate */
@@ -134,6 +134,6 @@ typedef struct BhCometPlayer {
     u8 type_id;            /* 0x1A: Vehicle/player archetype ID (0 = on foot) */
     u8 slot_1B;            /* 0x1B: Reserved byte */
     s16 health;            /* 0x1C: Current player/vehicle hit points */
-} BhCometPlayer;
+} EraCometStateBhCometPlayer;
 
 #endif /* ERAS_ERA_COMET_STATE_H */

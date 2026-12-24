@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "eras/era_america_ops.h"
 
-STATIC_ASSERT(sizeof(BhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraAmericaOpsBhAmericaActor) == 0x50, "BhAmericaActor must be 0x50 bytes");
 STATIC_ASSERT(sizeof(BhAmericaPart) == 0x10, "BhAmericaPart must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhAmericaAuxWork) == 0x68, "BhAmericaAuxWork must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhAmericaTrackEntry) == 0x18, "BhAmericaTrackEntry must be 0x18 bytes");
@@ -38,7 +38,7 @@ static void BhAmerica_EmitImpactSparks(const BhAmericaPlayerTarget *player, s16 
 
 void America_Task_024(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
     void *aux_raw = &gArenaWork_0010;
@@ -46,7 +46,7 @@ void America_Task_024(u8 actor_idx) {
     void *frames_raw = &gAmericaData_0002;
     BhAmericaAnimFrame16 *anim_frames = frames_raw;
 
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     u8 step = actor->anim_step;
     u8 root_child = (u8)parts[actor->root_part_idx].child_c;
     s8 part_id = parts[root_child].child_d;
@@ -105,10 +105,10 @@ void America_Task_024(u8 actor_idx) {
 
 void America_Task_025(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *entries_raw = &gBhState_0016;
     BhAmericaTrackEntry *entries = entries_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     s32 flags;
 
     BuildingsAnd_048(actor_idx);
@@ -132,10 +132,10 @@ void America_Task_025(u8 actor_idx) {
 void America_Task_026(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     s32 range_param = 0x1C2;
     s8 part_child = parts[actor->root_part_idx].child_c;
     s32 dx;
@@ -184,8 +184,8 @@ void America_Task_026(s32 actor_idx_arg) {
 
 void America_Task_027(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
 
     WaveAnd_062(actor_idx, 0x1C);
     actor->flags &= ~BH_AMERICA_FLAG_BIT_04;
@@ -195,14 +195,14 @@ void America_Task_027(u8 actor_idx) {
 
 void America_Task_028(u8 actor_idx) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
     void *aux_raw = &gArenaWork_0010;
     BhAmericaAuxWork *aux_table = aux_raw;
     BhAmericaPlayerTarget *player = BhAmerica_GetPlayerTarget();
 
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     s16 part0_idx = (s16)parts[actor->root_part_idx].child_c;
     BhAmericaPart *part0 = &parts[part0_idx];
     BhAmericaPart *part1 = &parts[part0->child_d];
@@ -405,13 +405,13 @@ void America_Task_028(u8 actor_idx) {
 void America_Task_029(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
     void *aux_raw = &gArenaWork_0010;
     BhAmericaAuxWork *aux_table = aux_raw;
 
-    BhAmericaActor *actor;
+    EraAmericaOpsBhAmericaActor *actor;
     s8 part0_id;
     s8 part1_id;
     s8 part2_id;
@@ -464,10 +464,10 @@ void America_Task_029(s32 actor_idx_arg) {
 s32 America_Task_030(s32 actor_idx_arg, s16 part_idx) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
 
     if (actor->flags & BH_AMERICA_FLAG_BIT_13) {
         s16 joints[4];
@@ -500,8 +500,8 @@ s32 America_Task_030(s32 actor_idx_arg, s16 part_idx) {
 
 void America_Task_031(u8 actor_idx, s16 j0, s16 j1, s16 j2, s16 j3) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
 
     if (actor->flags & BH_AMERICA_FLAG_BITS_14_15) {
         s16 joints[4];
@@ -541,8 +541,8 @@ void America_Task_031(u8 actor_idx, s16 j0, s16 j1, s16 j2, s16 j3) {
 
 void America_Task_032(u8 actor_idx, s16 j0, s16 j1, s16 j2, s16 j3, s16 j4, s16 j5, s16 j6) {
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
 
     if (actor->flags & BH_AMERICA_FLAG_BIT_12) {
         s16 joints[7];
@@ -570,10 +570,10 @@ void America_Task_032(u8 actor_idx, s16 j0, s16 j1, s16 j2, s16 j3, s16 j4, s16 
 u8 America_Task_033(s32 actor_idx_arg, s32 dist_sq, s16 unused_part, s16 j0, s16 j1, s16 j2, s16 j3) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *aux_raw = &gArenaWork_0010;
     BhAmericaAuxWork *aux_table = aux_raw;
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
 
     (void)unused_part;
 
@@ -633,12 +633,12 @@ u8 America_Task_033(s32 actor_idx_arg, s32 dist_sq, s16 unused_part, s16 j0, s16
 void America_Task_034(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
     BhAmericaPlayerTarget *player = BhAmerica_GetPlayerTarget();
 
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     s16 part0 = (s16)parts[actor->root_part_idx].child_c;
     s16 part1 = (s16)parts[part0].child_d;
     s16 part0_c = (s16)parts[part0].child_c;
@@ -721,14 +721,14 @@ void America_Task_034(s32 actor_idx_arg) {
 void America_Task_035(s32 actor_idx_arg) {
     u8 actor_idx = (u8)(actor_idx_arg & 0xFF);
     void *actors_raw = &gBhState_0007;
-    BhAmericaActor *actors = actors_raw;
+    EraAmericaOpsBhAmericaActor *actors = actors_raw;
     void *parts_raw = &gArenaWork_0002;
     BhAmericaPart *parts = parts_raw;
     BhAmericaPlayerTarget *player = BhAmerica_GetPlayerTarget();
     void *attack_fn_raw = CameraAnd_045;
     BhAmericaAttackStartFn attack_start_fn = attack_fn_raw;
 
-    BhAmericaActor *actor = &actors[actor_idx];
+    EraAmericaOpsBhAmericaActor *actor = &actors[actor_idx];
     s16 part0 = (s16)parts[actor->root_part_idx].child_c;
     s16 part1 = (s16)parts[part0].child_d;
     s16 part2 = (s16)parts[part1].child_d;

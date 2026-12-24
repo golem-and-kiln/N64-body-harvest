@@ -60,13 +60,13 @@ typedef union BhCsAddrConv {
 } BhCsAddrConv;
 
 /* 8-byte RSP/RDP display-list command record. */
-typedef struct BhCsGfxCmd {
+typedef struct CameraPathsHandlersBhCsGfxCmd {
     u32 w0;                 /* 0x00: Primary command word */
     u32 w1;                 /* 0x04: Secondary parameter or physical address */
-} BhCsGfxCmd;
+} CameraPathsHandlersBhCsGfxCmd;
 
 /* 16-byte N64 RSP textured/colored vertex entry. */
-typedef struct BhCsVtx {
+typedef struct CameraPathsHandlersBhCsVtx {
     s16 x;                  /* 0x00: World-space X coordinate */
     s16 y;                  /* 0x02: World-space Y coordinate */
     s16 z;                  /* 0x04: World-space Z coordinate */
@@ -77,7 +77,7 @@ typedef struct BhCsVtx {
     u8 g;                   /* 0x0D: Vertex green component */
     u8 b;                   /* 0x0E: Vertex blue component */
     u8 a;                   /* 0x0F: Vertex alpha component */
-} BhCsVtx;
+} CameraPathsHandlersBhCsVtx;
 
 /* Camera-aligned billboard basis vectors stored at gCsData_0250 (0x18 bytes). */
 typedef struct BhCsBillboardAxes {
@@ -86,7 +86,7 @@ typedef struct BhCsBillboardAxes {
 } BhCsBillboardAxes;
 
 /* 12-byte special-effect slot header in the table at gCsData_0259. */
-typedef struct BhCsEffectSlot {
+typedef struct CameraPathsHandlersBhCsEffectSlot {
     u8 type;                /* 0x00: Effect type ID (0xFA when free) */
     u8 slot_01[3];          /* 0x01: Auxiliary effect configuration bytes */
     u8 unit_count;          /* 0x04: Active linked unit count */
@@ -94,10 +94,10 @@ typedef struct BhCsEffectSlot {
     s16 head_unit;          /* 0x06: First unit index in gCsData_0270 */
     s16 tail_unit;          /* 0x08: Last unit index in gCsData_0270 */
     u8 slot_0a[2];          /* 0x0A: Trailing slot bytes */
-} BhCsEffectSlot;
+} CameraPathsHandlersBhCsEffectSlot;
 
 /* 22-byte pooled effect unit record in gCsData_0270. */
-typedef struct BhCsEffectUnit {
+typedef struct CameraPathsHandlersBhCsEffectUnit {
     s16 active;             /* 0x00: Nonzero while unit is allocated */
     s16 size;               /* 0x02: Quad or sprite scale parameter */
     s16 next_unit;          /* 0x04: Next linked unit index (-5/-6 terminates) */
@@ -113,7 +113,7 @@ typedef struct BhCsEffectUnit {
     u8 height_a;            /* 0x13: Trail quad A height / lifetime */
     u8 width_b;             /* 0x14: Trail quad B width */
     u8 height_b;            /* 0x15: Trail quad B height */
-} BhCsEffectUnit;
+} CameraPathsHandlersBhCsEffectUnit;
 
 /* 22-byte primary head unit layout carrying split top/bottom RGB colors in Cs_Task_191. */
 typedef struct BhCsEffectHeadUnit {

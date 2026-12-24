@@ -169,10 +169,10 @@ typedef enum BhHudAlignSentinel {
 } BhHudAlignSentinel;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhHudGfxCmd {
+typedef struct HudAndRadarBhHudGfxCmd {
     u32 word0;
     u32 word1;
-} BhHudGfxCmd;
+} HudAndRadarBhHudGfxCmd;
 
 /* Per-character font metric entry (2 bytes). */
 typedef struct BhHudFontGlyph {

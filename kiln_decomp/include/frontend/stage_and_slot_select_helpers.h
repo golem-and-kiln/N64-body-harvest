@@ -127,13 +127,13 @@ typedef union BhFeStageAddrConv {
 } BhFeStageAddrConv;
 
 /* 64-bit RSP/RDP display list command pair. */
-typedef struct BhFeStageGfxCmd {
+typedef struct StageAndSlotBhFeStageGfxCmd {
     u32 word0;
     u32 word1;
-} BhFeStageGfxCmd;
+} StageAndSlotBhFeStageGfxCmd;
 
 /* 16-byte N64 RSP vertex record. */
-typedef struct BhFeStageVtx {
+typedef struct StageAndSlotBhFeStageVtx {
     s16 x;      /* 0x00: X coordinate */
     s16 y;      /* 0x02: Y coordinate */
     s16 z;      /* 0x04: Z coordinate */
@@ -144,7 +144,7 @@ typedef struct BhFeStageVtx {
     u8 g;       /* 0x0D: Vertex green */
     u8 b;       /* 0x0E: Vertex blue */
     u8 a;       /* 0x0F: Vertex alpha */
-} BhFeStageVtx;
+} StageAndSlotBhFeStageVtx;
 
 /* 16-byte RSP viewport structure accessed by Fe_Task_113. */
 typedef struct BhFeStageViewport {

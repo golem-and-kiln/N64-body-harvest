@@ -2,14 +2,14 @@
 #include "game_api.h"
 #include "cutscene/camera_paths_handlers.h"
 
-STATIC_ASSERT(sizeof(BhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhCsVtx) == 0x10, "BhCsVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(CameraPathsHandlersBhCsGfxCmd) == 8, "BhCsGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(CameraPathsHandlersBhCsVtx) == 0x10, "BhCsVtx must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhCsBillboardAxes) == 0x18, "BhCsBillboardAxes must be 0x18 bytes");
-STATIC_ASSERT(sizeof(BhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
-STATIC_ASSERT(offsetof(BhCsEffectSlot, head_unit) == 0x06, "BhCsEffectSlot.head_unit must be at 0x06");
-STATIC_ASSERT(sizeof(BhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
-STATIC_ASSERT(offsetof(BhCsEffectUnit, a) == 0x11, "BhCsEffectUnit.a must be at 0x11");
-STATIC_ASSERT(offsetof(BhCsEffectUnit, width_a) == 0x12, "BhCsEffectUnit.width_a must be at 0x12");
+STATIC_ASSERT(sizeof(CameraPathsHandlersBhCsEffectSlot) == 0x0C, "BhCsEffectSlot must be 0x0C bytes");
+STATIC_ASSERT(offsetof(CameraPathsHandlersBhCsEffectSlot, head_unit) == 0x06, "BhCsEffectSlot.head_unit must be at 0x06");
+STATIC_ASSERT(sizeof(CameraPathsHandlersBhCsEffectUnit) == 0x16, "BhCsEffectUnit must be 0x16 bytes");
+STATIC_ASSERT(offsetof(CameraPathsHandlersBhCsEffectUnit, a) == 0x11, "BhCsEffectUnit.a must be at 0x11");
+STATIC_ASSERT(offsetof(CameraPathsHandlersBhCsEffectUnit, width_a) == 0x12, "BhCsEffectUnit.width_a must be at 0x12");
 STATIC_ASSERT(sizeof(BhCsEffectHeadUnit) == 0x16, "BhCsEffectHeadUnit must be 0x16 bytes");
 STATIC_ASSERT(offsetof(BhCsEffectHeadUnit, bottom_b) == 0x13, "BhCsEffectHeadUnit.bottom_b must be at 0x13");
 STATIC_ASSERT(sizeof(BhCsEffectMetaUnit) == 0x16, "BhCsEffectMetaUnit must be 0x16 bytes");
@@ -45,23 +45,23 @@ static s32 Cs_HasMoreUnits(s16 unit_idx) {
 /* Appends one 64-bit RSP/RDP command word pair to the active display list. */
 static void Cs_EmitGfx(u32 w0, u32 w1) {
     void *cmd_raw = Cs_AddrToPtr(gBhState_0023);
-    BhCsGfxCmd *cmd = cmd_raw;
+    CameraPathsHandlersBhCsGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhCsGfxCmd);
+    gBhState_0023 += (u32)sizeof(CameraPathsHandlersBhCsGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }
 
 /* Allocates four contiguous RSP vertices from the frame vertex buffer. */
-static BhCsVtx *Cs_AllocQuadVertices(void) {
+static CameraPathsHandlersBhCsVtx *Cs_AllocQuadVertices(void) {
     void *vtx_raw = Cs_AddrToPtr(gBhState_0040);
 
-    gBhState_0040 += BH_CS_EFFECT_VTX_PER_QUAD * (u32)sizeof(BhCsVtx);
+    gBhState_0040 += BH_CS_EFFECT_VTX_PER_QUAD * (u32)sizeof(CameraPathsHandlersBhCsVtx);
     return vtx_raw;
 }
 
 /* Populates a single 16-byte RSP textured vertex entry. */
-static void Cs_WriteVtx(BhCsVtx *vtx, s16 x, s16 y, s16 z, s16 s, s16 t, u8 r, u8 g, u8 b, u8 a) {
+static void Cs_WriteVtx(CameraPathsHandlersBhCsVtx *vtx, s16 x, s16 y, s16 z, s16 s, s16 t, u8 r, u8 g, u8 b, u8 a) {
     vtx->x = x;
     vtx->y = y;
     vtx->z = z;
@@ -87,9 +87,9 @@ static void Cs_EmitI4TextureLoad(u32 tex_phys_addr, u32 loadblock_w1, u32 settil
 
 void Cs_Task_191(s32 p0) {
     void *effects_raw = &gCsData_0259;
-    const BhCsEffectSlot *effects = effects_raw;
+    const CameraPathsHandlersBhCsEffectSlot *effects = effects_raw;
     void *units_raw = &gCsData_0270;
-    const BhCsEffectUnit *units = units_raw;
+    const CameraPathsHandlersBhCsEffectUnit *units = units_raw;
     const BhCsEffectHeadUnit *head_units = units_raw;
     const BhCsEffectMetaUnit *meta_units = units_raw;
     void *axes_raw = &gCsData_0250;
@@ -106,7 +106,7 @@ void Cs_Task_191(s32 p0) {
     f32 bx = scale * axes->up.x;
     f32 by = scale * axes->up.y;
     f32 bz = scale * axes->up.z;
-    BhCsVtx *head_vtx;
+    CameraPathsHandlersBhCsVtx *head_vtx;
     s16 unit_idx;
 
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
@@ -150,12 +150,12 @@ void Cs_Task_191(s32 p0) {
 
     unit_idx = meta->next_unit;
     while (Cs_HasMoreUnits(unit_idx)) {
-        const BhCsEffectUnit *unit = &units[unit_idx];
+        const CameraPathsHandlersBhCsEffectUnit *unit = &units[unit_idx];
         f32 width_a = (f32)unit->width_a;
         f32 height_a = (f32)unit->height_a;
         f32 width_b = (f32)unit->width_b;
         f32 height_b = (f32)unit->height_b;
-        BhCsVtx *quad_vtx = Cs_AllocQuadVertices();
+        CameraPathsHandlersBhCsVtx *quad_vtx = Cs_AllocQuadVertices();
 
         Cs_WriteVtx(&quad_vtx[0],
                     unit->pos_x, unit->pos_y, unit->pos_z,
@@ -186,9 +186,9 @@ void Cs_Task_191(s32 p0) {
 
 void Cs_Task_192(s32 p0) {
     void *effects_raw = &gCsData_0259;
-    const BhCsEffectSlot *effects = effects_raw;
+    const CameraPathsHandlersBhCsEffectSlot *effects = effects_raw;
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
+    CameraPathsHandlersBhCsEffectUnit *units = units_raw;
     s16 unit_idx = effects[p0 & BH_CS_EFFECT_INDEX_MASK].head_unit;
 
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
@@ -201,7 +201,7 @@ void Cs_Task_192(s32 p0) {
     gCsData_0256 = BH_CS_TEX_SIZE_32;
 
     while (Cs_HasMoreUnits(unit_idx)) {
-        BhCsEffectUnit *unit = &units[unit_idx];
+        CameraPathsHandlersBhCsEffectUnit *unit = &units[unit_idx];
 
         gCsFlt_0028 = (f32)unit->pos_x;
         gCsFlt_0029 = (f32)unit->pos_y;
@@ -216,11 +216,11 @@ void Cs_Task_192(s32 p0) {
 
 void Cs_Task_193(s32 p0) {
     void *effects_raw = &gCsData_0259;
-    const BhCsEffectSlot *effects = effects_raw;
+    const CameraPathsHandlersBhCsEffectSlot *effects = effects_raw;
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
-    const BhCsEffectSlot *effect = &effects[p0 & BH_CS_EFFECT_INDEX_MASK];
-    BhCsEffectUnit *head = &units[effect->head_unit];
+    CameraPathsHandlersBhCsEffectUnit *units = units_raw;
+    const CameraPathsHandlersBhCsEffectSlot *effect = &effects[p0 & BH_CS_EFFECT_INDEX_MASK];
+    CameraPathsHandlersBhCsEffectUnit *head = &units[effect->head_unit];
     s16 unit_idx = head->next_unit;
 
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
@@ -228,7 +228,7 @@ void Cs_Task_193(s32 p0) {
     Cs_EmitGfx(BH_CS_GFX_PIPE_SYNC, 0U);
 
     while (Cs_HasMoreUnits(unit_idx)) {
-        const BhCsEffectUnit *unit = &units[unit_idx];
+        const CameraPathsHandlersBhCsEffectUnit *unit = &units[unit_idx];
         Vec3f pos;
 
         pos.x = (f32)unit->pos_x;
@@ -241,9 +241,9 @@ void Cs_Task_193(s32 p0) {
 
 void Cs_Task_194(void) {
     void *effects_raw = &gCsData_0259;
-    const BhCsEffectSlot *effects = effects_raw;
+    const CameraPathsHandlersBhCsEffectSlot *effects = effects_raw;
     void *units_raw = &gCsData_0270;
-    BhCsEffectUnit *units = units_raw;
+    CameraPathsHandlersBhCsEffectUnit *units = units_raw;
     s16 unit_idx = effects[BH_CS_EFFECT_SLOT_TRAIL].head_unit;
 
     gCsData_0255 = BH_CS_TEX_SIZE_16;
@@ -253,7 +253,7 @@ void Cs_Task_194(void) {
     Cs_EmitGfx(BH_CS_GFX_SET_COMBINE_MOD_HI, BH_CS_GFX_SET_COMBINE_MOD_LO);
 
     while (Cs_HasMoreUnits(unit_idx)) {
-        BhCsEffectUnit *unit = &units[unit_idx];
+        CameraPathsHandlersBhCsEffectUnit *unit = &units[unit_idx];
         u32 frame_tex_addr = (Cs_PtrToAddr(gRspSegment_0030) +
                               ((u32)unit->width_a << BH_CS_TEX_STRIDE_SHIFT_16)) & BH_CS_K0_PHYS_MASK;
         f32 radial_offset;

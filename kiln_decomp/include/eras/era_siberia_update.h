@@ -86,7 +86,7 @@ typedef union BhSiberiaAddrConv {
 } BhSiberiaAddrConv;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaUpdateBhSiberiaActor {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -124,10 +124,10 @@ typedef struct BhSiberiaActor {
     u8 slot_4c[2];               /* 0x4C..0x4D: Unidentified byte fields */
     s8 engaged;                  /* 0x4E: Target engagement flag */
     u8 slot_4f;                  /* 0x4F: Trailing unidentified byte */
-} BhSiberiaActor;
+} EraSiberiaUpdateBhSiberiaActor;
 
 /* 0x10-byte articulated part entry in gArenaWork_0002. */
-typedef struct BhSiberiaPartNode {
+typedef struct EraSiberiaUpdateBhSiberiaPartNode {
     s16 pos_x;                   /* 0x00: Local X offset */
     s16 pos_y;                   /* 0x02: Local Y offset */
     s16 pos_z;                   /* 0x04: Local Z offset */
@@ -137,10 +137,10 @@ typedef struct BhSiberiaPartNode {
     s8 child_idx;                /* 0x0C: Child part index */
     s8 sibling_idx;              /* 0x0D: Sibling part index */
     u16 slot_0e;                 /* 0x0E: Trailing halfword */
-} BhSiberiaPartNode;
+} EraSiberiaUpdateBhSiberiaPartNode;
 
 /* 0x68-byte actor archetype entry in gArenaWork_0010. */
-typedef struct BhSiberiaActorTypeInfo {
+typedef struct EraSiberiaUpdateBhSiberiaActorTypeInfo {
     u8 slot_00[0x0C];            /* 0x00..0x0B: Leading archetype fields */
     s16 explosion_scale;         /* 0x0C: Explosion radius scale (gArenaWork_0011) */
     u8 slot_0e[0x2A];            /* 0x0E..0x37: Intermediate archetype fields */
@@ -152,15 +152,15 @@ typedef struct BhSiberiaActorTypeInfo {
     u8 slot_42[0x16];            /* 0x42..0x57: Intermediate archetype fields */
     s16 hover_height;            /* 0x58: Base hover height offset (gArenaWork_0015) */
     u8 slot_5a[0x0E];            /* 0x5A..0x67: Trailing archetype fields */
-} BhSiberiaActorTypeInfo;
+} EraSiberiaUpdateBhSiberiaActorTypeInfo;
 
 /* Runtime view of the active player/vehicle entity pointed to by gBhState_0019. */
-typedef struct BhSiberiaPlayer {
+typedef struct EraSiberiaUpdateBhSiberiaPlayer {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
     u8 slot_06[0x14];            /* 0x06..0x19: Intermediate player fields */
     u8 type_id;                  /* 0x1A: Vehicle/player form identifier */
-} BhSiberiaPlayer;
+} EraSiberiaUpdateBhSiberiaPlayer;
 
 #endif /* ERAS_ERA_SIBERIA_UPDATE_H */

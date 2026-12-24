@@ -163,13 +163,13 @@ typedef union BhSceneArchetypeFnBridge {
 } BhSceneArchetypeFnBridge;
 
 /* 8-byte RSP/RDP display list command pair emitted into gBhState_0023. */
-typedef struct BhSceneGfxCmd {
+typedef struct SceneAndModelsBhSceneGfxCmd {
     u32 word0; /* 0x00: Upper display list command word */
     u32 word1; /* 0x04: Lower display list command word / address */
-} BhSceneGfxCmd;
+} SceneAndModelsBhSceneGfxCmd;
 
 /* 16-byte F3DEX textured/colored vertex emitted into gBhState_0040. */
-typedef struct BhSceneVtx {
+typedef struct SceneAndModelsBhSceneVtx {
     s16 x;    /* 0x00: World X coordinate */
     s16 y;    /* 0x02: World Y coordinate */
     s16 z;    /* 0x04: World Z coordinate */
@@ -180,7 +180,7 @@ typedef struct BhSceneVtx {
     u8 g;     /* 0x0D: Green channel */
     u8 b;     /* 0x0E: Blue channel */
     u8 a;     /* 0x0F: Alpha channel */
-} BhSceneVtx;
+} SceneAndModelsBhSceneVtx;
 
 /* 6-byte signed 16-bit 3D vector matching gBhState_0020 / gBhState_0021 / gBhState_0022. */
 typedef struct BhSceneVec3s {

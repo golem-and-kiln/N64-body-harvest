@@ -134,7 +134,7 @@ typedef union BhCometAddrConv {
 } BhCometAddrConv;
 
 /* 0x50-byte actor slot entry at gBhState_0007. */
-typedef struct BhCometActor {
+typedef struct EraCometOpsBhCometActor {
     s16 pos_x;          /* 0x00: World X position */
     s16 pos_y;          /* 0x02: World Y position */
     s16 pos_z;          /* 0x04: World Z position */
@@ -165,10 +165,10 @@ typedef struct BhCometActor {
     u8 data_3E[9];      /* 0x3E..0x46: Actor bytes */
     u8 slot_47;         /* 0x47: Contact/status bitfield */
     u8 data_48[8];      /* 0x48..0x4F: Trailing actor bytes */
-} BhCometActor;
+} EraCometOpsBhCometActor;
 
 /* 0x10-byte articulated part entry at gArenaWork_0002. */
-typedef struct BhCometPart {
+typedef struct EraCometOpsBhCometPart {
     s16 pos_x;          /* 0x00: Local X offset */
     s16 pos_y;          /* 0x02: Local Y offset */
     s16 pos_z;          /* 0x04: Local Z offset */
@@ -178,7 +178,7 @@ typedef struct BhCometPart {
     s8 child_c;         /* 0x0C: Linked child part index C */
     s8 child_d;         /* 0x0D: Linked child part index D */
     s16 state_0E;       /* 0x0E: Part state flag */
-} BhCometPart;
+} EraCometOpsBhCometPart;
 
 /* 0x68-byte auxiliary actor definition entry at gArenaWork_0010. */
 typedef struct BhCometAuxWork {
@@ -203,7 +203,7 @@ typedef struct BhCometBuilding {
 } BhCometBuilding;
 
 /* View of the active player/vehicle record referenced by gBhState_0019. */
-typedef struct BhCometPlayer {
+typedef struct EraCometOpsBhCometPlayer {
     s16 pos_x;          /* 0x00: World X position */
     s16 pos_y;          /* 0x02: World Y position */
     s16 pos_z;          /* 0x04: World Z position */
@@ -214,7 +214,7 @@ typedef struct BhCometPlayer {
     f32 vel_x;          /* 0x30: Linear velocity X */
     f32 vel_y;          /* 0x34: Linear velocity Y */
     f32 vel_z;          /* 0x38: Linear velocity Z */
-} BhCometPlayer;
+} EraCometOpsBhCometPlayer;
 
 /* View of the camera/world orientation record referenced by gGameData_0007. */
 typedef struct BhCometCameraState {

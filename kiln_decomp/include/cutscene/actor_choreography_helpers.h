@@ -153,10 +153,10 @@ typedef struct BhCsPlayerView {
 } BhCsPlayerView;
 
 /* 0x70-byte vehicle archetype entry in gArenaWork_0017. */
-typedef struct BhCsVehicleTypeInfo {
+typedef struct ActorChoreographyHelpersBhCsVehicleTypeInfo {
     u8 data_00[0x3A];
     u16 max_health;
     u8 data_3c[0x34];
-} BhCsVehicleTypeInfo;
+} ActorChoreographyHelpersBhCsVehicleTypeInfo;
 
 #endif /* CUTSCENE_ACTOR_CHOREOGRAPHY_HELPERS_H */

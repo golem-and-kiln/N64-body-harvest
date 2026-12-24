@@ -115,7 +115,7 @@ typedef union BhSiberiaAddrConv {
 } BhSiberiaAddrConv;
 
 /* 0x50-byte actor slot entry anchored at gBhState_0007. */
-typedef struct BhSiberiaActor {
+typedef struct EraSiberiaHandlersBhSiberiaActor {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -158,7 +158,7 @@ typedef struct BhSiberiaActor {
     s16 slot_4a;                 /* 0x4A: Intermediate halfword */
     s16 recoil_offset_4c;        /* 0x4C: Turret/beam recoil offset */
     u8 slot_4e[2];               /* 0x4E..0x4F: Trailing alignment bytes */
-} BhSiberiaActor;
+} EraSiberiaHandlersBhSiberiaActor;
 
 /* 0x50-byte parent anchor actor layout read by Siberia_Task_077 at 0x24/0x26. */
 typedef struct BhSiberiaAnchorActor {
@@ -178,7 +178,7 @@ typedef struct BhSiberiaMasterActor {
 } BhSiberiaMasterActor;
 
 /* 0x10-byte articulated part entry anchored at gArenaWork_0002. */
-typedef struct BhSiberiaPartNode {
+typedef struct EraSiberiaHandlersBhSiberiaPartNode {
     s16 pos_x;                   /* 0x00: Local X offset */
     s16 pos_y;                   /* 0x02: Local Y offset */
     s16 pos_z;                   /* 0x04: Local Z offset */
@@ -188,10 +188,10 @@ typedef struct BhSiberiaPartNode {
     s8 child_idx;                /* 0x0C: Child part index */
     s8 sibling_idx;              /* 0x0D: Sibling part index */
     s16 state_0e;                /* 0x0E: Part animation/phase state */
-} BhSiberiaPartNode;
+} EraSiberiaHandlersBhSiberiaPartNode;
 
 /* 0x68-byte actor archetype entry anchored at gArenaWork_0010. */
-typedef struct BhSiberiaEnemyDef {
+typedef struct EraSiberiaHandlersBhSiberiaEnemyDef {
     u8 slot_00[0x0C];            /* 0x00..0x0B: Leading archetype fields */
     s16 explosion_scale;         /* 0x0C: Explosion radius / height offset */
     u8 slot_0e[0x12];            /* 0x0E..0x1F: Intermediate archetype bytes */
@@ -212,7 +212,7 @@ typedef struct BhSiberiaEnemyDef {
     u32 flags_54;                /* 0x54: Archetype capability bitflags */
     s16 hover_height;            /* 0x58: Base hover height offset */
     u8 slot_5a[0x0E];            /* 0x5A..0x67: Trailing archetype bytes */
-} BhSiberiaEnemyDef;
+} EraSiberiaHandlersBhSiberiaEnemyDef;
 
 /* 0x70-byte player/vehicle archetype entry anchored at gArenaWork_0018. */
 typedef struct BhSiberiaVehicleDef {
@@ -221,7 +221,7 @@ typedef struct BhSiberiaVehicleDef {
 } BhSiberiaVehicleDef;
 
 /* Runtime view of the active player/vehicle entity pointed to by gBhState_0019. */
-typedef struct BhSiberiaPlayer {
+typedef struct EraSiberiaHandlersBhSiberiaPlayer {
     s16 pos_x;                   /* 0x00: World X coordinate */
     s16 pos_y;                   /* 0x02: World Y coordinate */
     s16 pos_z;                   /* 0x04: World Z coordinate */
@@ -231,6 +231,6 @@ typedef struct BhSiberiaPlayer {
     s16 shake_x_22;              /* 0x22: Camera/impact jitter X */
     s16 shake_y_24;              /* 0x24: Camera/impact jitter Y */
     s16 shake_z_26;              /* 0x26: Camera/impact jitter Z */
-} BhSiberiaPlayer;
+} EraSiberiaHandlersBhSiberiaPlayer;
 
 #endif /* ERAS_ERA_SIBERIA_HANDLERS_H */

@@ -40,7 +40,7 @@ typedef enum BhWalkerLegState {
 #define BH_WALKER_STEP_SCALE_LARGE       2.0f
 
 /* 0x24-byte articulated leg entry inside BhWalker.legs[]. */
-typedef struct BhWalkerLeg {
+typedef struct AlienHarvestersUpdateBhWalkerLeg {
     s16 foot_start_x;               /* 0x00: Foot X position at start of step */
     s16 foot_cur_y;                 /* 0x02: Current foot Y elevation */
     s16 foot_start_z;               /* 0x04: Foot Z position at start of step */
@@ -60,10 +60,10 @@ typedef struct BhWalkerLeg {
     s16 hip_cur_z;                  /* 0x20: Current interpolated hip socket Z */
     u8 debris_fx_id;                /* 0x22: Detached-leg debris effect slot */
     u8 leg_state;                   /* 0x23: Leg attachment state (BhWalkerLegState) */
-} BhWalkerLeg;
+} AlienHarvestersUpdateBhWalkerLeg;
 
 /* 0x170-byte alien walker instance in gArenaWork_0516. */
-typedef struct BhWalker {
+typedef struct AlienHarvestersUpdateBhWalker {
     s32 pos_start_x;                /* 0x00: Body X at start of step cycle */
     s32 pos_start_z;                /* 0x04: Body Z at start of step cycle */
     s32 pos_target_x;               /* 0x08: Projected target body X */
@@ -77,7 +77,7 @@ typedef struct BhWalker {
     s16 aux_param;                  /* 0x20: Auxiliary parameter (gArenaWork_0517) */
     u8 mode_flags;                  /* 0x22: Gait/collapse mode and flags (gArenaWork_0518) */
     u8 config_id;                   /* 0x23: Index into active BhWalkerConfig table */
-    BhWalkerLeg legs[BH_WALKER_MAX_LEGS]; /* 0x24..0x143: Articulated leg slots */
+    AlienHarvestersUpdateBhWalkerLeg legs[BH_WALKER_MAX_LEGS]; /* 0x24..0x143: Articulated leg slots */
     u8 actor_idx;                   /* 0x144: Owner actor index in gBhState_0007 */
     u8 slot_145[0x23];              /* 0x145..0x167: Reserved walker state bytes */
     u8 collapse_tick;               /* 0x168: Frame counter during collapse/detachment */
@@ -85,7 +85,7 @@ typedef struct BhWalker {
     s16 body_y;                     /* 0x16A: Body elevation during idle/collapse */
     s16 fall_vel_y;                 /* 0x16C: Vertical velocity during collapse */
     s16 slot_16e;                   /* 0x16E: Trailing halfword in walker entry */
-} BhWalker;
+} AlienHarvestersUpdateBhWalker;
 
 /* 0x16-byte walker archetype configuration in gArenaWork_0797. */
 typedef struct BhWalkerConfig {

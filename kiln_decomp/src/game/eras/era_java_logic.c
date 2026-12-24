@@ -2,48 +2,48 @@
 #include "game_api.h"
 #include "eras/era_java_logic.h"
 
-STATIC_ASSERT(sizeof(BhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
-STATIC_ASSERT(offsetof(BhJavaActor, type_id) == 0x1A, "BhJavaActor.type_id must be at 0x1A");
-STATIC_ASSERT(offsetof(BhJavaActor, flags) == 0x20, "BhJavaActor.flags must be at 0x20");
-STATIC_ASSERT(offsetof(BhJavaActor, state_timer) == 0x2C, "BhJavaActor.state_timer must be at 0x2C");
-STATIC_ASSERT(sizeof(BhJavaGroupSlot) == 0x50, "BhJavaGroupSlot must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhJavaPart) == 0x10, "BhJavaPart must be 0x10 bytes");
-STATIC_ASSERT(offsetof(BhJavaPart, child_idx) == 0x0C, "BhJavaPart.child_idx must be at 0x0C");
-STATIC_ASSERT(sizeof(BhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
-STATIC_ASSERT(offsetof(BhJavaActorType, flags_54) == 0x54, "BhJavaActorType.flags_54 must be at 0x54");
-STATIC_ASSERT(sizeof(BhJavaDebrisInfo) == 0x68, "BhJavaDebrisInfo must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraJavaLogicBhJavaActor) == 0x50, "BhJavaActor must be 0x50 bytes");
+STATIC_ASSERT(offsetof(EraJavaLogicBhJavaActor, type_id) == 0x1A, "BhJavaActor.type_id must be at 0x1A");
+STATIC_ASSERT(offsetof(EraJavaLogicBhJavaActor, flags) == 0x20, "BhJavaActor.flags must be at 0x20");
+STATIC_ASSERT(offsetof(EraJavaLogicBhJavaActor, state_timer) == 0x2C, "BhJavaActor.state_timer must be at 0x2C");
+STATIC_ASSERT(sizeof(EraJavaLogicBhJavaGroupSlot) == 0x50, "BhJavaGroupSlot must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraJavaLogicBhJavaPart) == 0x10, "BhJavaPart must be 0x10 bytes");
+STATIC_ASSERT(offsetof(EraJavaLogicBhJavaPart, child_idx) == 0x0C, "BhJavaPart.child_idx must be at 0x0C");
+STATIC_ASSERT(sizeof(EraJavaLogicBhJavaActorType) == 0x68, "BhJavaActorType must be 0x68 bytes");
+STATIC_ASSERT(offsetof(EraJavaLogicBhJavaActorType, flags_54) == 0x54, "BhJavaActorType.flags_54 must be at 0x54");
+STATIC_ASSERT(sizeof(EraJavaLogicBhJavaDebrisInfo) == 0x68, "BhJavaDebrisInfo must be 0x68 bytes");
 STATIC_ASSERT(sizeof(BhJavaTypeWork14) == 0x68, "BhJavaTypeWork14 must be 0x68 bytes");
 
 /* Returns the 0x50-byte actor table base pointer from gBhState_0007 without pointer casts. */
-static BhJavaActor *Java_GetActors(void) {
+static EraJavaLogicBhJavaActor *Java_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the group-controller slot view of gBhState_0007 without pointer casts. */
-static BhJavaGroupSlot *Java_GetGroupSlots(void) {
+static EraJavaLogicBhJavaGroupSlot *Java_GetGroupSlots(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the articulated part table base pointer from gArenaWork_0002 without pointer casts. */
-static BhJavaPart *Java_GetParts(void) {
+static EraJavaLogicBhJavaPart *Java_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the actor archetype table base pointer from gArenaWork_0010 without pointer casts. */
-static BhJavaActorType *Java_GetActorTypes(void) {
+static EraJavaLogicBhJavaActorType *Java_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
 }
 
 /* Returns the debris scale table base pointer from gArenaWork_0011 without pointer casts. */
-static BhJavaDebrisInfo *Java_GetDebrisTypes(void) {
+static EraJavaLogicBhJavaDebrisInfo *Java_GetDebrisTypes(void) {
     void *raw = &gArenaWork_0011;
 
     return raw;
@@ -74,15 +74,15 @@ static void Java_SetCameraMode(u8 actor_idx, s32 param_a, s32 param_b, s32 param
 
 /* Shared handler for twin-limb actors (Java_Task_100 and Java_Task_101) parameterized by parent flag bit. */
 static void Java_UpdateTwinLimb(u8 actor_idx, u32 parent_flag_mask) {
-    BhJavaActor *actors = Java_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaLogicBhJavaActor *actors = Java_GetActors();
+    EraJavaLogicBhJavaActor *actor = &actors[actor_idx];
     s16 type_id = (s16)actor->type_id;
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
-        BhJavaActor *parent = &actors[actor->parent_idx];
+        EraJavaLogicBhJavaActor *parent = &actors[actor->parent_idx];
 
         if ((parent->flags & parent_flag_mask) != 0U) {
-            const BhJavaGroupSlot *group = &Java_GetGroupSlots()[parent->parent_idx];
+            const EraJavaLogicBhJavaGroupSlot *group = &Java_GetGroupSlots()[parent->parent_idx];
             u8 linked_idx = group->sub_actors[0];
 
             actors[linked_idx].flags &= ~BH_JAVA_FLAG_LINKED_CHILD;
@@ -95,8 +95,8 @@ static void Java_UpdateTwinLimb(u8 actor_idx, u32 parent_flag_mask) {
     }
 
     if (actor->state_timer == BH_JAVA_TIMER_STAGE_1) {
-        const BhJavaPart *parts = Java_GetParts();
-        const BhJavaDebrisInfo *debris_types = Java_GetDebrisTypes();
+        const EraJavaLogicBhJavaPart *parts = Java_GetParts();
+        const EraJavaLogicBhJavaDebrisInfo *debris_types = Java_GetDebrisTypes();
         s8 child_idx = parts[actor->part_root].child_idx;
         s8 grandchild_idx = parts[child_idx].child_idx;
         void *node_ptr = Java_FindNodePtr(actor_idx, (s16)grandchild_idx);
@@ -144,13 +144,13 @@ static void Java_UpdateTwinLimb(u8 actor_idx, u32 parent_flag_mask) {
 
 void Java_Task_096(s32 actor_arg) {
     u8 actor_idx = (u8)((u32)actor_arg & BH_JAVA_ACTOR_INDEX_MASK);
-    BhJavaActor *actors = Java_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaLogicBhJavaActor *actors = Java_GetActors();
+    EraJavaLogicBhJavaActor *actor = &actors[actor_idx];
     u32 flags = actor->flags;
     u8 parent_idx = actor->parent_idx;
     u8 type_id = actor->type_id;
-    BhJavaActorType *actor_types;
-    BhJavaActor *parent;
+    EraJavaLogicBhJavaActorType *actor_types;
+    EraJavaLogicBhJavaActor *parent;
     s32 min_y;
 
     if ((flags & BH_JAVA_FLAG_AIRBORNE) != 0U) {
@@ -206,7 +206,7 @@ void Java_Task_096(s32 actor_arg) {
 
 void Java_Task_097(s32 actor_arg) {
     u8 actor_idx = (u8)((u32)actor_arg & BH_JAVA_ACTOR_INDEX_MASK);
-    BhJavaActor *actor = &Java_GetActors()[actor_idx];
+    EraJavaLogicBhJavaActor *actor = &Java_GetActors()[actor_idx];
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
         WeaponsAnd_079();
@@ -220,11 +220,11 @@ void Java_Task_097(s32 actor_arg) {
 }
 
 void Java_Task_098(u8 actor_idx) {
-    BhJavaActor *actors = Java_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaLogicBhJavaActor *actors = Java_GetActors();
+    EraJavaLogicBhJavaActor *actor = &actors[actor_idx];
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
-        BhJavaActor *parent = &actors[actor->parent_idx];
+        EraJavaLogicBhJavaActor *parent = &actors[actor->parent_idx];
 
         parent->attack_counter = (u8)(parent->attack_counter - 1U);
         WaveAnd_062(actor_idx, BH_JAVA_WAVE_000F);
@@ -234,15 +234,15 @@ void Java_Task_098(u8 actor_idx) {
 }
 
 void Java_Task_099(u8 actor_idx) {
-    BhJavaActor *actors = Java_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaLogicBhJavaActor *actors = Java_GetActors();
+    EraJavaLogicBhJavaActor *actor = &actors[actor_idx];
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
         WaveAnd_062(actor_idx, BH_JAVA_WAVE_0011);
     }
 
     if (actor->state_timer == BH_JAVA_TIMER_STAGE_1) {
-        BhJavaActor *parent = &actors[actor->parent_idx];
+        EraJavaLogicBhJavaActor *parent = &actors[actor->parent_idx];
         BhJavaTypeWork14 *type_work14 = Java_GetTypeWork14();
 
         parent->flags &= ~BH_JAVA_FLAG_WATER_ALT;
@@ -268,16 +268,16 @@ void Java_Task_101(u8 actor_idx) {
 
 void Java_Task_102(s32 actor_arg) {
     u8 actor_idx = (u8)((u32)actor_arg & BH_JAVA_ACTOR_INDEX_MASK);
-    BhJavaActor *actors = Java_GetActors();
-    BhJavaActor *actor = &actors[actor_idx];
+    EraJavaLogicBhJavaActor *actors = Java_GetActors();
+    EraJavaLogicBhJavaActor *actor = &actors[actor_idx];
     s16 pos_x;
     s16 pos_y;
     s16 pos_z;
     s32 ground_y;
 
     if ((actor->flags & BH_JAVA_FLAG_INITIALIZED) == 0U) {
-        BhJavaActor *parent = &actors[actor->parent_idx];
-        const BhJavaGroupSlot *group = &Java_GetGroupSlots()[parent->parent_idx];
+        EraJavaLogicBhJavaActor *parent = &actors[actor->parent_idx];
+        const EraJavaLogicBhJavaGroupSlot *group = &Java_GetGroupSlots()[parent->parent_idx];
         u8 child_a = group->sub_actors[1];
         u8 child_b = group->sub_actors[2];
 

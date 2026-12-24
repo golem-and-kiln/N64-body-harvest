@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "ai/wave_and_boss_ai_helpers.h"
 
-STATIC_ASSERT(sizeof(BhWaveGfxCmd) == 8, "BhWaveGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(WaveAndBossBhWaveGfxCmd) == 8, "BhWaveGfxCmd must be 8 bytes");
 STATIC_ASSERT(sizeof(BhWaveRgb) == 3, "BhWaveRgb must be 3 bytes");
 STATIC_ASSERT(sizeof(BhWaveEraProgress) == 8, "BhWaveEraProgress must be 8 bytes");
 STATIC_ASSERT(sizeof(BhWaveBonusTimer) == 4, "BhWaveBonusTimer must be 4 bytes");
@@ -32,9 +32,9 @@ static s8 *WaveAnd_S8TextArg(void *str) {
 /* Appends one 64-bit RSP/RDP display list command to the global display list cursor. */
 static void WaveAnd_EmitGfxCmd(u32 w0, u32 w1) {
     void *cmd_raw = WaveAnd_AddrToPtr(gBhState_0023);
-    BhWaveGfxCmd *cmd = cmd_raw;
+    WaveAndBossBhWaveGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhWaveGfxCmd);
+    gBhState_0023 += (u32)sizeof(WaveAndBossBhWaveGfxCmd);
     cmd->w0 = w0;
     cmd->w1 = w1;
 }

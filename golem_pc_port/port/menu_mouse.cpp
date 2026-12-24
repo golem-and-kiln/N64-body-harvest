@@ -96,6 +96,37 @@ void BhMenuMouse_FeedIntroKey(int sdl_scancode, bool is_repeat) {
 
 extern "C" uint32_t bh_overlays_find_ram_by_rom(uint32_t rom_addr);
 
+static constexpr uint32_t kBhRdramBase = 0x80000000u;
+static constexpr uint32_t kBhRdramSize = 0x00800000u;
+
+static inline bool bh_mm_read_u16(const uint8_t *rdram, uint32_t vram, uint16_t *out) {
+    if (!rdram || vram < kBhRdramBase || (vram - kBhRdramBase) + 2u > kBhRdramSize) return false;
+    const uint32_t off = (vram - kBhRdramBase) ^ 2u;
+    std::memcpy(out, rdram + off, sizeof(uint16_t));
+    return true;
+}
+
+static inline bool bh_mm_read_s16(const uint8_t *rdram, uint32_t vram, int16_t *out) {
+    uint16_t u = 0;
+    if (!bh_mm_read_u16(rdram, vram, &u)) return false;
+    *out = static_cast<int16_t>(u);
+    return true;
+}
+
+static inline bool bh_mm_read_u32(const uint8_t *rdram, uint32_t vram, uint32_t *out) {
+    if (!rdram || vram < kBhRdramBase || (vram - kBhRdramBase) + 4u > kBhRdramSize) return false;
+    const uint32_t off = vram - kBhRdramBase;
+    std::memcpy(out, rdram + off, sizeof(uint32_t));
+    return true;
+}
+
+static inline bool bh_mm_read_s32(const uint8_t *rdram, uint32_t vram, int32_t *out) {
+    uint32_t u = 0;
+    if (!bh_mm_read_u32(rdram, vram, &u)) return false;
+    *out = static_cast<int32_t>(u);
+    return true;
+}
+
 static bool is_in_boot_or_frontend_intro(const uint8_t *rdram) {
     if (!rdram) return false;
     /* Active during boot/logos/title/frontend/credits; never active in ovl_game (0x07F220) or ovl_cutscene (0x158330). */
@@ -106,7 +137,81 @@ static bool is_in_boot_or_frontend_intro(const uint8_t *rdram) {
 bool BhMenuMouse_IsInMenu(const uint8_t *rdram) {
     if (!rdram) return true;
     /* Enable Menu Mouse LMB=A / RMB=B while ovl_frontend (0x040720) is loaded */
-    return bh_overlays_find_ram_by_rom(0x040720u) != 0u;
+    if (bh_overlays_find_ram_by_rom(0x040720u) != 0u) return true;
+
+    const bool in_game_ovl = (bh_overlays_find_ram_by_rom(0x07F220u) != 0u);
+    const bool in_cs_ovl   = (bh_overlays_find_ram_by_rom(0x158330u) != 0u);
+    if (!in_game_ovl && !in_cs_ovl) return true;
+
+    uint32_t pause_flag = 0u;
+    uint16_t sub_menu = 0u;
+    if (bh_mm_read_u32(rdram, 0x8003449Cu, &pause_flag) && pause_flag != 0u) return true;
+    if (bh_mm_read_u16(rdram, 0x8006C55Eu, &sub_menu) && sub_menu == 1u) return true;
+
+    if (in_game_ovl) {
+        int32_t loop_mode = 0;
+        if (bh_mm_read_s32(rdram, 0x80052ADCu, &loop_mode) && loop_mode != 1) return true;
+    } else if (in_cs_ovl) {
+        uint32_t cs_flags = 0u;
+        if (bh_mm_read_u32(rdram, 0x800E65A8u, &cs_flags) && (cs_flags & 0x000A63FEu) != 0u) return true;
+    }
+    return false;
+}
+
+bool BhMenuMouse_IsInGameplay(const uint8_t *rdram) {
+    if (!rdram) return false;
+
+    /* Layer 1: Overlay & attract/demo gate */
+    if (bh_overlays_find_ram_by_rom(0x040720u) != 0u) return false;
+    const bool in_game_ovl = (bh_overlays_find_ram_by_rom(0x07F220u) != 0u);
+    const bool in_cs_ovl   = (bh_overlays_find_ram_by_rom(0x158330u) != 0u);
+    if (!in_game_ovl && !in_cs_ovl) return false;
+
+    uint32_t demo_bits = 0u, demo_mode = 0u;
+    if (bh_mm_read_u32(rdram, 0x800313C8u, &demo_bits) && (demo_bits & 0x02u) != 0u) return false;
+    if (bh_mm_read_u32(rdram, 0x80048034u, &demo_mode) && demo_mode == 1u) return false;
+
+    uint32_t pause_flag = 0u;
+    uint16_t sub_menu = 0u;
+    if (!bh_mm_read_u32(rdram, 0x8003449Cu, &pause_flag) || pause_flag != 0u) return false;
+    if (!bh_mm_read_u16(rdram, 0x8006C55Eu, &sub_menu) || sub_menu == 1u) return false;
+
+    if (in_game_ovl) {
+        /* Layer 2: ovl_game active play loop mode */
+        int32_t loop_mode = 0;
+        if (!bh_mm_read_s32(rdram, 0x80052ADCu, &loop_mode) || loop_mode != 1) return false;
+
+        /* Layer 3: Pause/fade/cutscene/camera-override gates */
+        int16_t s56 = 0, fade = 0, cam_status = 0, cs_timer = 0, s147 = 0;
+        int32_t s565 = 0;
+        if (!bh_mm_read_s16(rdram, 0x800476A2u, &s56) || s56 == 0) return false;
+        if (!bh_mm_read_s16(rdram, 0x8014ED56u, &fade) || fade >= 0x1E) return false;
+        if (!bh_mm_read_s16(rdram, 0x80157590u, &cam_status) || cam_status != 0) return false;
+        if (!bh_mm_read_s16(rdram, 0x80157F68u, &cs_timer) || cs_timer > 0) return false;
+        if (!bh_mm_read_s32(rdram, 0x801591ACu, &s565) || s565 != 0) return false;
+        if (!bh_mm_read_s16(rdram, 0x801493E2u, &s147) || s147 == 0) return false;
+
+        /* Layer 4: Valid live player entity & active control */
+        uint32_t player_ptr = 0u, flags467 = 0u;
+        int32_t s67 = 0, s433 = 0;
+        int16_t health = 0;
+        if (!bh_mm_read_u32(rdram, 0x80052B34u, &player_ptr)) return false;
+        if (player_ptr < kBhRdramBase || (player_ptr - kBhRdramBase) + 0x20u > kBhRdramSize) return false;
+        if (!bh_mm_read_s32(rdram, 0x80052AD0u, &s67) || s67 == 0) return false;
+        if (!bh_mm_read_s16(rdram, player_ptr + 0x1Cu, &health) || health <= 0) return false;
+        if (!bh_mm_read_u32(rdram, 0x80157A28u, &flags467) || (flags467 & 0x10u) != 0u) return false;
+        if (!bh_mm_read_s32(rdram, 0x80048188u, &s433) || s433 != 0) return false;
+        return true;
+    }
+
+    /* Layer 5: ovl_cutscene building-interior gameplay */
+    uint32_t cs_flags = 0u, cs_189 = 0u;
+    int16_t cs_fade = 0;
+    if (!bh_mm_read_u32(rdram, 0x800E65A8u, &cs_flags)) return false;
+    if ((cs_flags & 0x000A63FEu) != 0u || (cs_flags & 1u) == 0u) return false;
+    if (!bh_mm_read_s16(rdram, 0x800FCA92u, &cs_fade) || cs_fade >= 0x1E) return false;
+    if (!bh_mm_read_u32(rdram, 0x800E6A68u, &cs_189) || (cs_189 & 1u) != 0u) return false;
+    return true;
 }
 
 bool BhMenuMouse_IsTypingMode(const uint8_t *rdram) {
@@ -159,10 +264,12 @@ void BhMenuMouse_ApplyToPad(const uint8_t *rdram,
             *inout_buttons |= BH_N64_B;
         }
         const int wy = g_wheel_accum.exchange(0);
-        if (wy > 0 && inout_y) {
-            *inout_y = 0.85f;
-        } else if (wy < 0 && inout_y) {
-            *inout_y = -0.85f;
+        if (BhMenuMouse_IsInMenu(rdram)) {
+            if (wy > 0 && inout_y) {
+                *inout_y = 0.85f;
+            } else if (wy < 0 && inout_y) {
+                *inout_y = -0.85f;
+            }
         }
     }
 }

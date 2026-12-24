@@ -83,7 +83,7 @@ typedef struct BhAmericaPlayerPosView {
 } BhAmericaPlayerPosView;
 
 /* 0x50-byte actor slot entry in gBhState_0007. */
-typedef struct BhAmericaActorSlot {
+typedef struct EraAmericaHandlersBhAmericaActorSlot {
     s16 pos_x;
     s16 pos_y;
     s16 pos_z;
@@ -96,7 +96,7 @@ typedef struct BhAmericaActorSlot {
     u8 data_24[0x08];
     s16 state_timer;
     u8 data_2e[0x22];
-} BhAmericaActorSlot;
+} EraAmericaHandlersBhAmericaActorSlot;
 
 /* 0x68-byte actor archetype descriptor in gArenaWork_0011. */
 typedef struct BhAmericaActorTypeInfo {

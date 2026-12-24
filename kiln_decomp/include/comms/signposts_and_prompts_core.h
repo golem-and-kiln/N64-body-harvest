@@ -47,10 +47,10 @@ typedef enum BhCommsMouthFrame {
 #define BH_PHYS_ADDR_MASK            0x1FFFFFFFU
 
 /* Raw 64-bit RSP/RDP display list command pair. */
-typedef struct BhGfxCmd {
+typedef struct SignpostsAndPromptsBhGfxCmd {
     u32 w0;                     /* 0x00: Upper 32-bit GBI command word */
     u32 w1;                     /* 0x04: Lower 32-bit GBI data/address word */
-} BhGfxCmd;
+} SignpostsAndPromptsBhGfxCmd;
 
 /* Per-portrait facial overlay and mouth sprite offsets (8 bytes). */
 typedef struct BhPortraitOverlayInfo {

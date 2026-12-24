@@ -2,8 +2,8 @@
 #include "game_api.h"
 #include "frontend/frontend_render_update.h"
 
-STATIC_ASSERT(sizeof(BhFeRenderGfxCmd) == 8, "BhFeRenderGfxCmd must be 8 bytes");
-STATIC_ASSERT(sizeof(BhFeRenderVtx) == 0x10, "BhFeRenderVtx must be 0x10 bytes");
+STATIC_ASSERT(sizeof(FrontendRenderUpdateBhFeRenderGfxCmd) == 8, "BhFeRenderGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(FrontendRenderUpdateBhFeRenderVtx) == 0x10, "BhFeRenderVtx must be 0x10 bytes");
 STATIC_ASSERT(sizeof(BhFeRgb) == 3, "BhFeRgb must be 3 bytes");
 STATIC_ASSERT(sizeof(BhFeRgbAligned) == 4, "BhFeRgbAligned must be 4 bytes");
 STATIC_ASSERT(sizeof(BhFeRgba) == 4, "BhFeRgba must be 4 bytes");
@@ -34,9 +34,9 @@ static u32 Fe_PtrToAddr(void *ptr) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Fe_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Fe_AddrToPtr(gBhState_0023);
-    BhFeRenderGfxCmd *cmd = cmd_raw;
+    FrontendRenderUpdateBhFeRenderGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeRenderGfxCmd);
+    gBhState_0023 += (u32)sizeof(FrontendRenderUpdateBhFeRenderGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }
@@ -241,7 +241,7 @@ void Fe_Task_210(u8 quad_idx) {
 
     for (i = 0; i < BH_FE_RENDER_QUAD_VERTS; i++) {
         void *vtx_raw = Fe_AddrToPtr(gBhState_0040);
-        BhFeRenderVtx *vtx = vtx_raw;
+        FrontendRenderUpdateBhFeRenderVtx *vtx = vtx_raw;
 
         vtx->x = (s16)(s32)pos_entry->verts[i].x;
         vtx->y = (s16)(s32)pos_entry->verts[i].y;
@@ -254,12 +254,12 @@ void Fe_Task_210(u8 quad_idx) {
         vtx->b = color_entry->verts[i].b;
         vtx->a = color_entry->verts[i].a;
 
-        gBhState_0040 += (u32)sizeof(BhFeRenderVtx);
+        gBhState_0040 += (u32)sizeof(FrontendRenderUpdateBhFeRenderVtx);
     }
 
     Fe_EmitGfxCmd(
         BH_FE_G_DL_SP_VTX_QUAD_HI,
-        (gBhState_0040 - (u32)(BH_FE_RENDER_QUAD_VERTS * (s32)sizeof(BhFeRenderVtx))) &
+        (gBhState_0040 - (u32)(BH_FE_RENDER_QUAD_VERTS * (s32)sizeof(FrontendRenderUpdateBhFeRenderVtx))) &
             BH_FE_KSEG0_PHYS_MASK
     );
     Fe_EmitGfxCmd(BH_FE_G_DL_SP_2TRIS_HI, BH_FE_G_DL_SP_2TRIS_LO);

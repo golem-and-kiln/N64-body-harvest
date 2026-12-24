@@ -2,33 +2,33 @@
 #include "game_api.h"
 #include "eras/era_comet_update.h"
 
-STATIC_ASSERT(sizeof(BhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
-STATIC_ASSERT(sizeof(BhCometPart) == 0x10, "BhCometPart must be 0x10 bytes");
-STATIC_ASSERT(sizeof(BhCometActorType) == 0x68, "BhCometActorType must be 0x68 bytes");
+STATIC_ASSERT(sizeof(EraCometUpdateBhCometActor) == 0x50, "BhCometActor must be 0x50 bytes");
+STATIC_ASSERT(sizeof(EraCometUpdateBhCometPart) == 0x10, "BhCometPart must be 0x10 bytes");
+STATIC_ASSERT(sizeof(EraCometUpdateBhCometActorType) == 0x68, "BhCometActorType must be 0x68 bytes");
 
 /* Returns the actor table base pointer from gBhState_0007 without pointer casts. */
-static BhCometActor *BhComet_GetActors(void) {
+static EraCometUpdateBhCometActor *BhComet_GetActors(void) {
     void *raw = &gBhState_0007;
 
     return raw;
 }
 
 /* Returns the articulated part table base pointer from gArenaWork_0002 without pointer casts. */
-static BhCometPart *BhComet_GetParts(void) {
+static EraCometUpdateBhCometPart *BhComet_GetParts(void) {
     void *raw = &gArenaWork_0002;
 
     return raw;
 }
 
 /* Returns the actor archetype table base pointer from gArenaWork_0010 without pointer casts. */
-static BhCometActorType *BhComet_GetActorTypes(void) {
+static EraCometUpdateBhCometActorType *BhComet_GetActorTypes(void) {
     void *raw = &gArenaWork_0010;
 
     return raw;
 }
 
 /* Converts the guest address in gBhState_0019 to a player view pointer without pointer casts. */
-static BhCometPlayerView *BhComet_GetActivePlayer(void) {
+static EraCometUpdateBhCometPlayerView *BhComet_GetActivePlayer(void) {
     BhCometAddrConv conv = { 0 };
 
     conv.addr = (uintptr_t)gBhState_0019;
@@ -63,7 +63,7 @@ static void BhComet_DetachPart(
 }
 
 /* Computes terrain-clamped hover Y with sinusoidal bobbing for airborne Comet actors. */
-static s16 BhComet_CalcHoverY(const BhCometActor *actor, const BhCometActorType *actor_type) {
+static s16 BhComet_CalcHoverY(const EraCometUpdateBhCometActor *actor, const EraCometUpdateBhCometActorType *actor_type) {
     s32 ground_y = PlayerControl_012(actor->pos_x, actor->pos_z) >> 8;
     f64 bob;
 
@@ -75,9 +75,9 @@ static s16 BhComet_CalcHoverY(const BhCometActor *actor, const BhCometActorType 
 }
 
 /* Decrements the parent actor's active child counter if owned by a type-27 spawner. */
-static void BhComet_DecrementParentCount(BhCometActor *actors, u8 parent_idx) {
+static void BhComet_DecrementParentCount(EraCometUpdateBhCometActor *actors, u8 parent_idx) {
     if (parent_idx != BH_COMET_ACTOR_NONE) {
-        BhCometActor *parent = &actors[parent_idx];
+        EraCometUpdateBhCometActor *parent = &actors[parent_idx];
 
         if (parent->type_id == BH_COMET_SPECIAL_TYPE_27) {
             parent->child_count = (u8)(parent->child_count - 1U);
@@ -86,20 +86,20 @@ static void BhComet_DecrementParentCount(BhCometActor *actors, u8 parent_idx) {
 }
 
 /* Notifies the grid spawner when a child owned by a type-27 parent is destroyed. */
-static void BhComet_NotifyParentOnKill(BhCometActor *actors, u8 actor_idx, u8 parent_idx) {
+static void BhComet_NotifyParentOnKill(EraCometUpdateBhCometActor *actors, u8 actor_idx, u8 parent_idx) {
     if ((parent_idx != BH_COMET_ACTOR_NONE) && (actors[parent_idx].type_id == BH_COMET_SPECIAL_TYPE_27)) {
         WorldGrid_017((s32)actor_idx, (u8)((Core_Routine_037() % 4) + 0x14));
     }
 }
 
 void Comet_Task_048(u8 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometActor *actor = &actors[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometActor *actors = BhComet_GetActors();
+    EraCometUpdateBhCometActor *actor = &actors[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
     s8 child_part = parts[actor->root_part_idx].child_idx;
     s16 limb_idx = (s16)parts[child_part].sibling_idx;
-    BhCometPart *limb = &parts[limb_idx];
+    EraCometUpdateBhCometPart *limb = &parts[limb_idx];
     s8 outer_part = limb->sibling_idx;
 
     if ((actor->flags & BH_COMET_FLAG_INITIALIZED) == 0U) {
@@ -137,7 +137,7 @@ void Comet_Task_048(u8 actor_idx) {
     }
 
     if (actor->phase_timer == 1) {
-        BhCometActorType *actor_type = &actor_types[actor->type_id];
+        EraCometUpdateBhCometActorType *actor_type = &actor_types[actor->type_id];
 
         if ((actor_type->type_flags & BH_COMET_TYPE_FLAG_TRAIL_FX) != 0U) {
             if (actor->trail_fx_a != BH_COMET_TRAIL_FX_NONE) {
@@ -152,9 +152,9 @@ void Comet_Task_048(u8 actor_idx) {
 }
 
 s32 Comet_Task_049(u8 actor_idx, s16 part_base_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
     s16 part_ids[5];
     s8 grid_step;
 
@@ -172,7 +172,7 @@ s32 Comet_Task_049(u8 actor_idx, s16 part_base_idx) {
         if (grid_step == BH_COMET_GRID_STEP_2) {
             void *attack_raw = CameraAnd_045;
             BhCometMoveQueryFn attack_fn = attack_raw;
-            BhCometActorType *actor_type = &actor_types[actor->type_id];
+            EraCometUpdateBhCometActorType *actor_type = &actor_types[actor->type_id];
             s32 world_x;
             s32 world_y;
             s32 world_z;
@@ -226,7 +226,7 @@ s32 Comet_Task_049(u8 actor_idx, s16 part_base_idx) {
 }
 
 void Comet_Task_050(u8 actor_idx, s16 part_a0, s16 part_a1, s16 part_b0, s16 part_b1, s32 dist) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
     u32 flags = actor->flags;
     s32 end_sequence = 0;
 
@@ -264,15 +264,15 @@ void Comet_Task_050(u8 actor_idx, s16 part_a0, s16 part_a1, s16 part_b0, s16 par
 }
 
 void Comet_Task_051(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
-    BhCometPlayerView *player = BhComet_GetActivePlayer();
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometPlayerView *player = BhComet_GetActivePlayer();
     s8 part_root_child = parts[actor->root_part_idx].child_idx;
     s8 part_sib_a = parts[part_root_child].sibling_idx;
-    BhCometPart *node_sib_a = &parts[part_sib_a];
+    EraCometUpdateBhCometPart *node_sib_a = &parts[part_sib_a];
     s8 part_sib_b = node_sib_a->sibling_idx;
-    BhCometPart *node_sib_b = &parts[part_sib_b];
+    EraCometUpdateBhCometPart *node_sib_b = &parts[part_sib_b];
     s16 part_c = (s16)part_root_child;
     s16 part_a0 = (s16)part_sib_a;
     s16 part_b0 = (s16)part_sib_b;
@@ -333,7 +333,7 @@ void Comet_Task_051(u8 actor_idx) {
         actor->speed = 0;
         WaveAnd_062(actor_idx, 0x261);
         if (actor->phase_timer >= 6) {
-            BhCometActorType *actor_type = &actor_types[actor->type_id];
+            EraCometUpdateBhCometActorType *actor_type = &actor_types[actor->type_id];
             s32 world_x;
             s32 world_y;
             s32 world_z;
@@ -373,18 +373,18 @@ void Comet_Task_051(u8 actor_idx) {
 }
 
 void Comet_Task_052(u8 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometActor *actor = &actors[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometActor *actors = BhComet_GetActors();
+    EraCometUpdateBhCometActor *actor = &actors[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
     u32 flags = actor->flags;
     u8 parent_idx = actor->parent_idx;
     s8 part_0;
-    BhCometPart *node_0;
+    EraCometUpdateBhCometPart *node_0;
     s8 part_1_sib;
-    BhCometPart *node_1_sib;
+    EraCometUpdateBhCometPart *node_1_sib;
     s8 part_2_sib;
-    BhCometPart *node_2_sib;
+    EraCometUpdateBhCometPart *node_2_sib;
     s8 part_3_sib;
     s8 part_4_child;
     s16 part_ids[5];
@@ -449,7 +449,7 @@ void Comet_Task_052(u8 actor_idx) {
         grid_step = (u8)WorldGrid_075(actor_idx, 5U, 6, part_ids, &gCometData_0021);
         switch (grid_step) {
         case BH_COMET_GRID_STEP_2: {
-            BhCometPart *limb = &parts[part_3_child];
+            EraCometUpdateBhCometPart *limb = &parts[part_3_child];
 
             BhComet_DetachPart(
                 actor_idx,
@@ -464,7 +464,7 @@ void Comet_Task_052(u8 actor_idx) {
             return;
         }
         case BH_COMET_GRID_STEP_3: {
-            BhCometPart *limb = &parts[part_2_child];
+            EraCometUpdateBhCometPart *limb = &parts[part_2_child];
 
             BhComet_DetachPart(
                 actor_idx,
@@ -479,7 +479,7 @@ void Comet_Task_052(u8 actor_idx) {
             return;
         }
         case BH_COMET_GRID_STEP_5: {
-            BhCometActorType *actor_type = &actor_types[actor->type_id];
+            EraCometUpdateBhCometActorType *actor_type = &actor_types[actor->type_id];
 
             actor_type->target_offset.z = 0x96;
             CameraAnd_040(actor_idx, 1, world_x, world_y, world_z);
@@ -554,15 +554,15 @@ void Comet_Task_052(u8 actor_idx) {
 }
 
 void Comet_Task_053(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
-    BhCometPlayerView *player = BhComet_GetActivePlayer();
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometPlayerView *player = BhComet_GetActivePlayer();
     void *aim_pitch_raw = CameraAnd_030;
     BhCometAimPitchFn aim_pitch_fn = aim_pitch_raw;
     u8 type_id = actor->type_id;
     s8 head_part_idx = parts[actor->root_part_idx].child_idx;
-    BhCometPart *head_part = &parts[head_part_idx];
+    EraCometUpdateBhCometPart *head_part = &parts[head_part_idx];
     s16 dist;
     s16 rel_yaw;
     f32 dx;
@@ -603,7 +603,7 @@ void Comet_Task_053(u8 actor_idx) {
     if ((dist >= 0x12D) && (in_fov != 0) && (actor->has_los != 0)) {
         s16 muzzle_local[3] = { -0x50, 0x1E, 0xCC };
         s32 muzzle_world[3];
-        BhCometActorType *actor_type = &actor_types[type_id];
+        EraCometUpdateBhCometActorType *actor_type = &actor_types[type_id];
 
         SceneAnd_080(head_part_idx, muzzle_local, muzzle_world);
         actor_type->target_offset.x = (s16)muzzle_world[0];
@@ -631,8 +631,8 @@ void Comet_Task_053(u8 actor_idx) {
 }
 
 void Comet_Task_054(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    BhCometPlayerView *player = BhComet_GetActivePlayer();
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometPlayerView *player = BhComet_GetActivePlayer();
 
     if ((CameraAnd_012(&player->pos_x, &actor->pos_x) < 0x1388) && (CameraAnd_014(actor_idx, 0x8000U) != 0)) {
         if (CameraAnd_046(actor_idx, 0, 0U) != 0) {
@@ -648,7 +648,7 @@ void Comet_Task_054(u8 actor_idx) {
 }
 
 void Comet_Task_055(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
 
     if ((actor->flags & BH_COMET_FLAG_INITIALIZED) == 0U) {
         DestructiblesAnd_035(actor->pos_x, actor->pos_y, actor->pos_z, 0x96U, 8U);
@@ -669,7 +669,7 @@ void Comet_Task_055(u8 actor_idx) {
 }
 
 void Comet_Task_056(u8 actor_idx, s16 part_a_idx, s16 part_b_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
 
     if ((actor->flags & BH_COMET_FLAG_BIT_1000) != 0U) {
         s16 pair_ids[2];
@@ -695,10 +695,10 @@ void Comet_Task_056(u8 actor_idx, s16 part_a_idx, s16 part_b_idx) {
 }
 
 void Comet_Task_057(u8 actor_idx) {
-    BhCometActor *actor = &BhComet_GetActors()[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
-    BhCometPlayerView *player = BhComet_GetActivePlayer();
+    EraCometUpdateBhCometActor *actor = &BhComet_GetActors()[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometPlayerView *player = BhComet_GetActivePlayer();
     s8 part_0 = parts[parts[actor->root_part_idx].child_idx].sibling_idx;
     s16 part_a = (s16)part_0;
     s16 part_b = (s16)parts[part_0].child_idx;
@@ -757,14 +757,14 @@ void Comet_Task_058(u8 actor_idx) {
 }
 
 void Comet_Task_059(u8 actor_idx) {
-    BhCometActor *actors = BhComet_GetActors();
-    BhCometActor *actor = &actors[actor_idx];
-    BhCometPart *parts = BhComet_GetParts();
-    BhCometActorType *actor_types = BhComet_GetActorTypes();
+    EraCometUpdateBhCometActor *actors = BhComet_GetActors();
+    EraCometUpdateBhCometActor *actor = &actors[actor_idx];
+    EraCometUpdateBhCometPart *parts = BhComet_GetParts();
+    EraCometUpdateBhCometActorType *actor_types = BhComet_GetActorTypes();
     u8 parent_idx = actor->parent_idx;
-    BhCometActorType *actor_type;
+    EraCometUpdateBhCometActorType *actor_type;
     s8 part_0_idx;
-    BhCometPart *part_0;
+    EraCometUpdateBhCometPart *part_0;
     s16 child_part_idx;
 
     if ((actor->flags & BH_COMET_FLAG_ACTIVE_MASK) == 0U) {
@@ -797,7 +797,7 @@ void Comet_Task_059(u8 actor_idx) {
 
     actor->yaw = (s16)((actor->yaw - (actor->phase_timer * 0x96)) + 0x3A98);
     if (actor->phase_timer == 0x32) {
-        BhCometPart *child_part = &parts[child_part_idx];
+        EraCometUpdateBhCometPart *child_part = &parts[child_part_idx];
 
         BhComet_DetachPart(
             actor_idx,

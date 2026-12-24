@@ -2,7 +2,7 @@
 #include "game_api.h"
 #include "frontend/frontend_render_core.h"
 
-STATIC_ASSERT(sizeof(BhFeGfxCmd) == 8, "BhFeGfxCmd must be 8 bytes");
+STATIC_ASSERT(sizeof(FrontendRenderCoreBhFeGfxCmd) == 8, "BhFeGfxCmd must be 8 bytes");
 STATIC_ASSERT(sizeof(BhFeFxList) == 0x0C, "BhFeFxList must be 0x0C bytes");
 STATIC_ASSERT(sizeof(BhFeFxNode) == 0x1C, "BhFeFxNode must be 0x1C bytes");
 STATIC_ASSERT(offsetof(BhFeFxNode, payload) == 0x08, "BhFeFxNode.payload must be at 0x08");
@@ -26,9 +26,9 @@ static u32 Fe_PtrToAddr(void *ptr) {
 /* Appends one 64-bit RSP/RDP command pair to the active display list cursor. */
 static void Fe_EmitGfxCmd(u32 word0, u32 word1) {
     void *cmd_raw = Fe_AddrToPtr(gBhState_0023);
-    BhFeGfxCmd *cmd = cmd_raw;
+    FrontendRenderCoreBhFeGfxCmd *cmd = cmd_raw;
 
-    gBhState_0023 += (u32)sizeof(BhFeGfxCmd);
+    gBhState_0023 += (u32)sizeof(FrontendRenderCoreBhFeGfxCmd);
     cmd->word0 = word0;
     cmd->word1 = word1;
 }

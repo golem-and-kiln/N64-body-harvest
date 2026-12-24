@@ -75,6 +75,7 @@ bool BhMenuMouse_IsIntroSkipScancode(int sdl_scancode);
 void BhMenuMouse_FeedIntroKey(int sdl_scancode, bool is_repeat);
 void BhMenuMouse_ClearInput(void);
 bool BhMenuMouse_IsInMenu(const uint8_t *rdram);
+bool BhMenuMouse_IsInGameplay(const uint8_t *rdram);
 bool BhMenuMouse_IsTypingMode(const uint8_t *rdram);
 void BhMenuMouse_ApplyToPad(const uint8_t *rdram,
                              bool widescreen,
